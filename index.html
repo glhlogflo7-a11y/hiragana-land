@@ -7,13 +7,13 @@
    タブレットの たて＝大きく（さいだい1.9倍）／タブレットの よこ＝高さに あわせて ひかえめ（さいだい1.4倍・Gemini hira40）／はば360未満の スマホ＝0.86倍まで小さく／ふつうの スマホ＝そのまま */
 (function(){function fit(){try{var m=document.querySelector('meta[name=viewport]');if(!m)return;var a=screen.width,b=screen.height;if(!a||!b)return;
 var land=a>b,sw=Math.min(a,b),sh=Math.max(a,b),w=land?sh:sw,s=1;
-if(sw>=600&&!land){s=Math.min(sw/412,sh/860,1.9);}else if(sw>=600&&land){s=Math.min(sw/700,1.4);}else if(sw<360&&!land){s=sw/360;}
+if(sw>=600&&!land){s=Math.min(sw/412,sh/860,1.9);}else if(sw>=600&&land){s=Math.min(sw/700,1.4);}else if(sw<360){s=sw/360;}
 s=Math.max(.86,s);if(Math.abs(s-1)<.04)s=1;
 var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no':'width='+Math.round(w/s)+', initial-scale='+s.toFixed(3)+', minimum-scale='+s.toFixed(3)+', maximum-scale='+s.toFixed(3)+', user-scalable=no';
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-31">
+<meta name="app-version" content="1218-32">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -575,7 +575,7 @@ body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#3
 @media (max-height:680px) and (orientation:portrait){#s-home .menu.has-weak button:not(.m5):not(.m6){min-height:90px;padding:6px 8px}}
 @media (max-height:620px) and (orientation:portrait){#s-home .menu.has-weak button:not(.m5):not(.m6){min-height:78px;padding:4px 8px}#s-home .menu.has-weak .m5,#s-home .menu.has-weak .m6{min-height:58px;padding:4px!important}}
 /* ひ33: よこむきの なぞる は、ひだりに なぞる ばしょ・みぎに ボタン */
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape){
   body.is-trace #app{max-width:760px}
   body.is-trace .top{padding-top:4px;padding-bottom:2px}
   #s-trace.on{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:16px;align-items:start;padding-bottom:8px}
@@ -631,7 +631,7 @@ body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#3
 #s-trace .navrow .msg{margin:0;min-height:0;font-size:16px;line-height:1.3}
 #s-trace .navrow .btn.tr-nav{flex:none;width:84px;min-height:46px;display:flex;flex-direction:row;gap:5px;align-items:center;justify-content:center;padding:4px;line-height:1.15}#s-trace .navrow .lb{font-size:16px}
 @media (max-width:380px){#s-trace .navrow{grid-template-columns:66px minmax(0,1fr) 66px;gap:5px}#s-trace .navrow .btn.tr-nav{width:66px;gap:3px}#s-trace .navrow .lb,#s-trace .navrow .nv{font-size:14px}#s-trace .navrow .msg{font-size:14.5px}}
-@media (orientation:landscape) and (max-height:520px){
+@media (orientation:landscape){
   #s-trace .navrow{grid-column:2;margin:4px 0;min-height:44px}#s-trace .tr-head{grid-column:2;margin-bottom:4px}
   #s-trace .wc-word{font-size:min(4.2vw,calc(var(--wc,60px)*.36),34px)!important}#s-trace .wc-word.n5{font-size:min(3.2vw,calc(var(--wc,60px)*.33),28px)!important}#s-trace .wc-of{font-size:min(3vw,calc(var(--wc,60px)*.25),24px)}
 }
@@ -639,7 +639,7 @@ body.theme-yumekawa #s-home .menu.art-menu .menu-lab{background:#E879F9;color:#3
 body.is-table{--bg-t:linear-gradient(#59C8F2,#BDEBE6 45%,#9ADB78)}
 body.is-table #app{max-width:none;background:var(--bg-t);height:calc(var(--vh,1vh)*100);min-height:0}
 body.is-table .top{padding:6px 10px 4px}
-body.is-table .top h1{height:46px;font-size:0;background:url(img/h-logo.webp) center/contain no-repeat}
+body.is-table .top h1{height:46px;font-size:0;background:url(img/t-logo.webp) center/contain no-repeat}
 #s-table{padding:2px 8px 10px;min-height:0}#s-table .hint{display:none}
 #s-table .grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:repeat(10,minmax(0,1fr));gap:5px;max-width:none;width:100%}
 #s-table .cell{aspect-ratio:auto;min-height:0;border-radius:12px;border:2.5px solid var(--c);background:linear-gradient(#fff,color-mix(in srgb,var(--c) 14%,#fff));box-shadow:0 2px 0 #0002;font-weight:700;color:var(--d);display:flex;align-items:center;justify-content:center;gap:1px;padding:0 1px;overflow:hidden;font-size:min(8.6vw,calc(var(--vh,1vh)*4.7),60px);line-height:1}
@@ -651,29 +651,9 @@ body.is-table .top h1{height:46px;font-size:0;background:url(img/h-logo.webp) ce
 body.is-home{background:#BDEBE6}
 body.is-home #app{max-width:none;background:linear-gradient(#35BDF0,#BDEBE6 45%,#8FD36A)}
 #s-home{padding:0}
-.hb{box-sizing:border-box;min-height:calc(calc(var(--vh,1vh)*100) - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:6px;padding:8px 10px 12px;color:#38220F;--b:min(calc((100vw - 30px)/2),calc(calc(var(--vh,1vh)*50)/3*1.58))}
-.hb .lg{flex:none;width:min(100%,calc(calc(var(--vh,1vh)*14.5)*3.67));aspect-ratio:814/222;background:url(img/h-logo.webp) center/100% 100%;border-radius:16px;box-shadow:0 3px 10px #0003;margin:0}
-.hb .md{flex:none;width:calc(var(--b)*2 + 10px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 14px;align-items:center}
-.hb .gl{grid-row:1/4;height:min(calc(var(--vh,1vh)*24),calc(var(--b)*1.04),260px);aspect-ratio:416/560;padding:0;background:url(img/h-girl.webp) center/100% 100%;border-radius:20px;border:4px solid #fff;box-sizing:border-box;box-shadow:0 3px 10px #0003;cursor:pointer}
-.hb .gl:focus-visible,.hb .bt button:focus-visible,.hb .hy:focus-visible{outline:4px solid #38220F;outline-offset:2px}
 body.is-home .top{position:static}
-#s-home .hb .top{display:flex;width:100%;padding:0;gap:2px;justify-content:space-between}#s-home .hb .top h1,#s-home .hb .top .home-btn{display:none!important}
-#s-home .hb .top .icon-btn{width:min(11vw,44px);height:min(11vw,44px);background-color:#fff;box-shadow:0 3px 0 #0002}
-#s-home .hb .bubble{margin:0;max-width:none;width:100%;box-sizing:border-box;background:#fff;color:#38220F;border:3px solid #F472B6;border-radius:18px;padding:5px 8px;font-weight:700;font-size:min(4.1vw,calc(var(--vh,1vh)*2.3),21px);line-height:1.35;text-align:center;position:relative;box-shadow:none;word-break:keep-all;overflow-wrap:anywhere}
-#s-home .hb .bubble::after{display:none}
-#s-home .hb .bubble::before{content:"";position:absolute;left:-13px;top:50%;margin:-7px 0 0;width:0;height:0;border:7px solid transparent;border-right:11px solid #F472B6;border-left:0;background:none;transform:none;bottom:auto;right:auto}
-#s-home .hb .bubble>div+div,#s-home .hb .bubble .nm-h{display:none}
-#s-home .hb .stampbar{justify-self:center;margin:0;background:#FEF3C7;color:#38220F;border:2.5px solid #F59E0B;border-radius:99px;font-weight:700;font-size:min(4vw,calc(var(--vh,1vh)*2.1),20px);line-height:1.4;padding:2px 14px;box-shadow:none}
-.hb .bt{flex:none;display:grid;grid-template-columns:repeat(2,var(--b));gap:8px 10px;justify-content:center}
-.hb .bt button{grid-column:auto!important;grid-row:auto;min-height:0;margin:0;padding:0;border:0;aspect-ratio:1.58;border-radius:calc(var(--b)*.13);background:center/100% 100% no-repeat;box-shadow:0 4px 0 #0003;width:100%}
-.hb .bt button:active,.hb .hy:active,.hb .gl:active{transform:translateY(3px);box-shadow:0 1px 0 #0003}
-.hb .hy{flex:none;width:calc(var(--b)*2 + 10px);min-height:50px;height:calc(var(--vh,1vh)*8);max-height:90px;box-sizing:border-box;border:3px solid #8B5E34;border-radius:18px;background:linear-gradient(#FFF7E0,#F6DFB0);box-shadow:0 4px 0 #0003;display:flex;align-items:center;justify-content:space-between;padding:2px 10px;gap:4px;color:#7C2D12;font-weight:700;font-size:min(4.4vw,calc(var(--vh,1vh)*2.5),24px);line-height:1.15;text-align:center}
-.hb .hy span{white-space:nowrap}.hb .hy .k{display:flex;align-items:center;font-family:var(--kana);font-size:min(5vw,calc(var(--vh,1vh)*2.9),28px)}.hb .hy .k img{height:min(8vw,calc(var(--vh,1vh)*5),60px);width:auto;mix-blend-mode:multiply}
 #s-home .duo.keep{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;opacity:0;pointer-events:none}
 #s-home .weak-box{margin:0 auto 14px;width:calc(100% - 28px);max-width:520px;box-sizing:border-box}#s-home .weak-box.is-empty{display:none}
-@media (orientation:landscape){.hb{--b:min(calc((100vw - 60px - calc(var(--vh,1vh)*44))/3.1),calc((calc(var(--vh,1vh)*100) - 170px)/2*1.58));display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;gap:7px 14px;align-content:space-evenly;justify-items:center;padding:8px 16px}
-.hb .lg{grid-column:2;grid-row:1;width:min(calc(calc(var(--vh,1vh)*22)*3.67),100%)}.hb .bt{grid-column:2;grid-row:2;grid-template-columns:repeat(3,var(--b))}.hb .hy{grid-column:2;grid-row:3;width:calc(var(--b)*3 + 20px);min-height:42px;height:calc(var(--vh,1vh)*13);font-size:min(calc(var(--vh,1vh)*5),22px)}.hb .hy .k{font-size:min(calc(var(--vh,1vh)*5.6),26px)}.hb .hy .k img{height:min(calc(var(--vh,1vh)*10),60px)}
-.hb .md{grid-column:1;grid-row:1/4;height:calc(calc(var(--vh,1vh)*100) - 16px);width:calc(var(--vh,1vh)*44);grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;justify-items:center;gap:6px}#s-home .hb .top{order:-1}.hb .gl{grid-row:auto;height:100%;max-width:100%}#s-home .hb .bubble::before{display:none}#s-home .hb .bubble{font-size:min(calc(var(--vh,1vh)*4.2),19px);padding:2px 8px;line-height:1.25}#s-home .hb .top .icon-btn{width:min(calc(var(--vh,1vh)*9.4),42px);height:min(calc(var(--vh,1vh)*9.4),42px)}#s-home .hb .stampbar{font-size:min(calc(var(--vh,1vh)*4.2),18px);padding:0 14px}}
 /* ===== 「ホーム画面に追加」の あんない ===== */
 .a2hs{position:fixed;inset:0;z-index:60;display:flex;align-items:flex-end;justify-content:center;background:rgba(56,34,15,.28)}
 .a2hs[hidden]{display:none}
@@ -685,16 +665,9 @@ body.is-home .top{position:static}
 .a2hs-btns{display:flex;gap:8px;margin-top:12px}.a2hs-btns button{font-family:inherit;font-weight:700;color:#38220F;border-radius:14px;min-height:52px;border:2.5px solid #38220F;padding:6px 8px;font-size:clamp(15px,4.4vw,18px);line-height:1.25}
 .a2hs-go{flex:1;background:#FACC15;box-shadow:0 5px 0 #D97706}.theme-yumekawa .a2hs-go{background:#E879F9;box-shadow:0 5px 0 #A21CAF}.a2hs-later{flex:none;background:#fff;min-width:84px}.a2hs-later.is-wide{flex:1}
 /* ===== Gemini hira42 の案: テーマの色を 題・丸ボタン・絵ボタンの ふちに／表は 字を大きめ・絵は小さくそえる・★は みぎうえ／ホームの たかさ ===== */
-.hb{--hc:var(--accent)}.theme-yumekawa .hb{--hc:#E879F9}
-.hb .lg{box-shadow:0 0 0 3px var(--hc),0 4px 10px #0003}
-#s-home .hb .top .icon-btn{border:2.5px solid var(--hc);box-sizing:border-box}
-#s-home .hb .bubble{border-color:var(--hc)}#s-home .hb .bubble::before{border-right-color:var(--hc)}
-.hb .bt button{box-shadow:0 0 0 2.5px var(--hc),0 5px 0 #0003}
-.hb .hy{border-color:var(--hc)}
 #s-table .cell{position:relative;font-size:min(9.4vw,calc(var(--vh,1vh)*5.1),64px)}#s-table .cell .p{height:min(6.8vw,calc(var(--vh,1vh)*4.2),64px);aspect-ratio:1;justify-content:center}#s-table .cell .p .pic-img{width:100%;object-fit:contain}
 #s-table .cell .star{right:1px;top:1px;font-size:min(2.6vw,11px);line-height:1}
-@media (orientation:portrait){.hb{--b:min(calc((100vw - 30px)/2),calc(calc(var(--vh,1vh)*46.5)/3*1.58))}.hb .lg{width:min(100%,calc(calc(var(--vh,1vh)*13.4)*3.67))}.hb .gl{height:min(calc(var(--vh,1vh)*22),calc(var(--b)*1.02),260px)}}
-@media (orientation:landscape){#s-table .cell{font-size:min(4.9vw,calc(var(--vh,1vh)*10),64px)}#s-table .cell .p{height:min(4vw,calc(var(--vh,1vh)*8.6),64px)}.hb{gap:5px 14px;padding:6px 16px}}
+@media (orientation:landscape){#s-table .cell{font-size:min(4.9vw,calc(var(--vh,1vh)*10),64px)}#s-table .cell .p{height:min(4vw,calc(var(--vh,1vh)*8.6),64px)}}
 #s-trace .weak-bar:not([hidden]){margin-bottom:5px}#s-trace .weak-bar:not([hidden])~.navrow{margin:4px 0 3px}
 
 /* ===== 1218-31 ひ39: なぞるの 絵と ことばを 大きく ===== */
@@ -718,6 +691,89 @@ body.is-trace #trMsg:empty{display:none}body.is-trace .top:has(#trMsg:not(:empty
 #s-trace .pen-toggle .pen-btn.is-active::after{content:"";position:absolute;right:-3px;top:-6px;width:3px;height:7px;border:solid #15803D;border-width:0 3px 3px 0;transform:rotate(42deg);z-index:2}
 #s-trace .pen-toggle .rowpick-btn{border-radius:14px;white-space:normal;line-height:1.15;font-size:14px}
 #s-trace .pen-toggle .btn.tr-nav{width:auto;min-width:0;min-height:46px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3px;padding:2px;font-size:15px;line-height:1.1}#s-trace .pen-toggle .lb,#s-trace .pen-toggle .nv{font-size:15px;white-space:nowrap}
+
+/* ===== 1218-32 ひ40: タイトル（オーナーが えらんだ 絵）。いちと 大きさは layoutHome() ===== */
+body.is-home{background:#5DB51E}body.is-home #app{max-width:none;background:none}
+.hz{position:relative;overflow:hidden;width:100%;flex:none;background:url(img/t-grass.webp) 0 0/240px 200px}
+.hz.is-land{background:linear-gradient(rgb(14,120,222),rgb(40,150,238) 40%,rgb(120,200,250) 80%,rgb(175,225,252) 99%,transparent 99%) 0 0/100% calc(var(--ls,.4)*150px) no-repeat,linear-gradient(rgb(20,120,190),rgba(20,165,205,.95) 40%,rgba(30,165,190,0)) 0 calc(var(--ls,.4)*148px)/100% calc(var(--ls,.4)*120px) no-repeat,url(img/t-grass.webp) 0 0/240px 200px}
+.hz>*,.hz>#homeTopSlot>.top>*{position:absolute;box-sizing:border-box}
+.hz button{-webkit-tap-highlight-color:transparent}
+.hz-bg{background:url(img/t-bgp.webp) 0 0/100% 100% no-repeat}
+.hz-bg2{background:url(img/t-bgp.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);pointer-events:none}
+.hz.is-land .hz-bg{background-image:url(img/t-left.webp);z-index:1;pointer-events:none}
+.hz.is-land .hz-bg2{background:url(img/t-right.webp) 0 0/100% 100% no-repeat;-webkit-mask:none;mask:none}
+.hz-logo{margin:0;pointer-events:none}.hz.is-land .hz-logo{background:url(img/t-logo.webp) center/contain no-repeat;z-index:2}
+.hz-girl{background:none;padding:0;z-index:2;border-radius:30px}
+.hz-bar{background:url(img/t-bar.webp) center/100% 100% no-repeat;z-index:2;pointer-events:none}
+.hz{--hc:var(--accent)}.theme-yumekawa .hz,.theme-yumekawa .setp{--hc:#E879F9}.setp{--hc:var(--accent)}
+.hz-b{padding:0;border:3px solid #fff;background:#fff center 40%/cover no-repeat;background-origin:border-box;box-shadow:0 0 0 2.5px var(--hc),0 4px 8px #0006;z-index:3}
+.hz-b.m1{background-image:url(img/tp-table.webp)}.hz-b.m2{background-image:url(img/tp-trace.webp)}.hz-b.m3{background-image:url(img/tp-quiz.webp)}.hz-b.m4{background-image:url(img/tp-whack.webp)}.hz-b.m5{background-image:url(img/tp-book.webp)}.hz-b.m6{background-image:url(img/tp-weak.webp)}
+.hz.is-land .m1{background-image:url(img/tl-table.webp)}.hz.is-land .m2{background-image:url(img/tl-trace.webp)}.hz.is-land .m3{background-image:url(img/tl-quiz.webp)}.hz.is-land .m4{background-image:url(img/tl-whack.webp)}.hz.is-land .m5{background-image:url(img/tl-book.webp)}.hz.is-land .m6{background-image:url(img/tl-weak.webp)}
+.hz-b:active,.hz-prize:active,.hz-star:active,.zk-k:active,.hz-sign:active{transform:translateY(2px) scale(.985)}
+.hz button:focus-visible{outline:4px solid #38220F;outline-offset:1px}
+.hz-zk{display:flex;align-items:center;gap:3px;background:linear-gradient(#FFF6D8,#FBE3A6);border:2.5px solid #fff;box-shadow:0 0 0 2px var(--hc),0 3px 6px #0005;border-radius:99px;z-index:3}
+.zk-c{flex:1;min-width:0;height:100%;display:flex;justify-content:center;gap:3px}
+.zk-ar{flex:none;width:var(--aw,24px);height:76%;padding:0;border-radius:9px;background:linear-gradient(#7DDCFF,#0B7CC4);color:#fff;border:2px solid #fff;box-shadow:0 2px 0 #0B69AB;font-size:calc(var(--aw,24px)*.58);line-height:1;position:relative}
+.zk-ar::after{content:"";position:absolute;inset:-10px -2px -10px -17px}#zkNext::after{inset:-10px -17px -10px -2px}
+.zk-k{position:relative;flex:none;height:100%;padding:0;background:#fff;border:2px solid var(--k);border-radius:9px;color:var(--d);overflow:hidden;line-height:1}
+.zk-k b{position:absolute;left:4%;top:2%;font-family:var(--ui);font-weight:700;text-shadow:0 0 2px #fff,0 0 2px #fff}
+.zk-k small{position:absolute;left:0;right:0;bottom:1px;text-align:center;color:#38220F;font-weight:700;white-space:nowrap;letter-spacing:-.03em;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 2px #fff}
+.zk-k small.two{line-height:.98;bottom:0}
+.zk-p{position:absolute;display:block;line-height:0;font-size:0}.zk-p .pic-img{width:100%;height:100%;max-width:none;object-fit:contain;border:0;padding:0;margin:0;border-radius:0;box-shadow:none;background:none}.zk-p .pic-himari,.zk-p .himari-wrap,.zk-p svg{width:100%;height:100%}
+.hz-sign{pointer-events:none;padding:0;background:url(img/t-sign.webp) center/100% 100% no-repeat;z-index:4}.hz.is-land .hz-sign{background:none;z-index:2}
+.hz-star{padding:0 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:linear-gradient(#FFF7DC,#FBE6B0);border:2.5px solid #E9B45E;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--hc),0 4px 6px #0005;border-radius:14px;color:#9D174D;line-height:1.15;font-weight:700;font-size:var(--sf,12px);white-space:nowrap;z-index:3}
+.hz-star .st-r{font-size:var(--sr,20px);line-height:1;letter-spacing:.05em;color:#F59E0B;margin-right:-.05em}.hz-star .st-r i{font-style:normal;color:#CDBB95}.hz-star .st-n{color:#38220F;font-size:.95em}
+.hz-sign::before{content:"";position:absolute;inset:-4px 17px -4px -6px;pointer-events:auto}
+.hz-prize{padding:0;background:url(img/t-chest.webp) center/contain no-repeat;z-index:3}
+.hz-pl{background:#fff;color:#9D174D;border:1px solid #EC4899;border-radius:99px;text-align:center;font-weight:700;white-space:nowrap;z-index:3;pointer-events:none}
+.hz-ver{font-size:9px;line-height:15px;text-align:center;color:#fff;background:#0009;border-radius:8px;z-index:3;pointer-events:none}
+#s-home .hz .top{display:contents}#s-home .hz .top h1,#s-home .hz .top .home-btn,#s-home .hz .top .msg,#s-home .hz #themeBtn{display:none!important}
+.hz .icon-btn.icon-btn{margin:0;padding:0;border:0;font-size:0;background-color:transparent;background-position:center;background-size:100% 100%;background-repeat:no-repeat;box-shadow:0 2px 5px #0005;opacity:1;z-index:5}
+.hz #soundBtn{background-image:url(img/t-voice.webp)!important}.hz #bgmBtn{background-image:url(img/t-bgm.webp)!important}.hz #setBtn{background-image:url(img/t-set.webp)!important}
+.hz .icon-btn[data-off="1"]::after{content:"OFF";position:absolute;left:50%;top:-7px;transform:translateX(-10%);background:#38220F;color:#fff;border:1.5px solid #fff;border-radius:9px;font-size:9px;line-height:12px;padding:0 4px;font-weight:700}
+.hz .icon-btn#adultBtn{background-image:url(img/t-pill.webp);border-radius:99px;box-shadow:none;z-index:3;overflow:visible}
+.hz #adultBtn>*{display:none}.hz #adultBtn::before{content:"";position:absolute;inset:-7px -2px -14px}
+.hz #adultBtn::after{content:"";position:absolute;left:8%;bottom:9%;height:8%;min-height:3px;width:0;border-radius:9px;background:#BE185D}.hz #adultBtn.is-holding::after{width:84%;transition:width 2s linear}
+#s-home .hz .bubble{display:none;margin:0;max-width:none;box-sizing:border-box;background:#fff;color:#38220F;border:3px solid #F472B6;border-radius:18px;padding:8px 12px;font-weight:700;font-size:16px;line-height:1.4;text-align:center;box-shadow:0 4px 12px #0005;z-index:9;word-break:keep-all;overflow-wrap:anywhere}
+#s-home .hz .bubble.on{display:block}#s-home .hz .bubble::after,#s-home .hz .bubble::before{display:none}#s-home .hz .bubble>div+div,#s-home .hz .bubble .nm-h{display:none}
+#s-home .weak-box:not(.is-empty){margin-top:12px}
+.setp{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(56,34,15,.4);padding:12px}.setp[hidden]{display:none}
+.setp-card{box-sizing:border-box;width:100%;max-width:380px;max-height:100%;overflow:auto;background:#fff;color:#38220F;border:4px solid var(--hc);border-radius:22px;padding:14px;text-align:center}.setp-card h2{margin:0 0 10px;font-size:19px}
+.setp-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.setp-b{display:flex;align-items:center;gap:8px;min-height:54px;padding:4px 10px;border-radius:16px;background:#fff;border:2.5px solid #D6C7B5;color:#38220F;font-weight:700;font-size:16px}.setp-b.is-on{border:4px solid #38220F;padding:3px 9px}
+.setp-b i{flex:none;width:34px;height:34px;border-radius:50%;border:2px solid #38220F;box-sizing:border-box;font-style:normal;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1}
+.setp .btn{min-height:46px;width:100%}
+@media (orientation:landscape){.setp-g{grid-template-columns:repeat(4,minmax(0,1fr))}.setp-card{max-width:600px}.setp-b{flex-direction:column;justify-content:center;gap:3px;font-size:14px;padding:6px 2px}.setp-b.is-on{padding:5px 1px}}
+
+/* ===== 1218-32 ひ40: よこ向き（スマホも タブレットも 1画面に） ===== */
+@media (orientation:landscape){
+body[data-scr=quiz] #app,body[data-scr=whack] #app{max-width:1200px;height:calc(var(--vh,1vh)*100);min-height:0;overflow:hidden}
+body[data-scr=quiz] .top,body[data-scr=whack] .top{padding-top:5px;padding-bottom:3px;flex:none}
+#s-quiz.on{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr);gap:4px 16px;min-height:0;padding-bottom:12px}
+#s-quiz .qtop{grid-column:1/3;margin:0}
+#s-quiz .qcard{margin:0;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;min-height:0;box-sizing:border-box}
+#s-quiz .qcard .pic{margin:0;height:auto;min-height:0}#s-quiz .qcard .pic .pic-img,#s-quiz .qcard .pic .pic-himari{height:min(calc(var(--vh,1vh)*35),30vw)}
+#s-quiz .qcard .ask{margin:0;font-size:clamp(12px,calc(var(--vh,1vh)*4.7),22px);line-height:1.3;white-space:nowrap}
+#s-quiz .qcard .speak{margin:0;padding:4px 16px;min-height:40px;font-size:clamp(15px,calc(var(--vh,1vh)*5),24px)}
+#s-quiz .choices{margin:0;align-self:center;gap:clamp(12px,2.2vw,26px)}
+#s-quiz .choice{aspect-ratio:auto;height:min(calc(var(--vh,1vh)*50),24vw);min-height:0;font-size:min(calc(var(--vh,1vh)*30),12vw)}
+#s-whack.on{display:grid;grid-template-columns:clamp(172px,25vw,300px) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;gap:5px 14px;position:absolute;inset:0;padding:62px 14px 8px;pointer-events:none;animation:none}
+#s-whack>*{pointer-events:auto}body[data-scr=whack] .top{position:relative;z-index:2;pointer-events:none}body[data-scr=whack] .top>*{pointer-events:auto}body[data-scr=whack] .top h1{visibility:hidden}
+#s-whack .wtop{flex-direction:column;align-items:stretch;gap:3px;margin:0;grid-column:1}
+#s-whack .target{padding:1px 6px;font-size:clamp(12.5px,1.75vw,20px);justify-content:center;gap:4px;white-space:nowrap}#s-whack .target b{font-size:clamp(38px,calc(var(--vh,1vh)*13),84px);line-height:1.02}
+#s-whack .wstat{display:flex;gap:6px;justify-content:center;align-items:center;text-align:center;font-size:clamp(15px,2vw,22px);line-height:1.2}#s-whack .wstat br{display:none}#s-whack .wstat b+b{margin-left:0}
+#s-whack .whud{grid-column:1;margin:0;min-height:0}#s-whack .speed-toggle{width:100%}#s-whack .speed-btn{min-height:40px;padding:2px 4px;min-width:0;flex:1}
+#s-whack .msg{grid-column:1;margin:0;font-size:14px;min-height:0;align-self:center}#s-whack .row{grid-column:1;margin:0}#s-whack .row .btn{min-height:46px;width:100%;padding:4px}
+#s-whack .field{grid-column:2;grid-row:1/5;margin-top:-54px;height:calc(var(--vh,1vh)*100 - 16px);width:min(calc(100% - 144px),calc(var(--vh,1vh)*145));box-sizing:border-box;padding:3.2% 3.5% 2.2%;grid-template-rows:repeat(3,minmax(0,1fr));gap:4px 10px;justify-self:start}
+#s-whack .field .hole{aspect-ratio:auto;height:100%;min-height:0;width:min(100%,calc(var(--vh,1vh)*36));justify-self:center;clip-path:inset(-60% -12% 0 -12%)}
+#s-whack .field .mole{left:0;right:0;margin:0 auto;width:calc(var(--vh,1vh)*18.5);max-width:78%;height:auto;bottom:-130%;font-size:calc(var(--vh,1vh)*9.6)}
+#s-whack .field .mole.up{bottom:25%}
+body[data-scr=book] #app{max-width:900px}#s-book .sticker-grid{max-width:none;grid-template-columns:repeat(6,minmax(0,1fr))}#s-book .ganbari-box,#s-book .sticker-chick-bar{max-width:none}#s-book .book{grid-template-columns:repeat(10,minmax(0,1fr))}
+.adult-modal-card{max-width:600px}
+}
+@media (orientation:landscape) and (min-height:521px){body.is-trace #app{max-width:1100px}#s-trace.on{align-content:center}#s-trace .pen-toggle{max-width:none;margin:14px 0}#s-trace .pen-toggle .pen-btn,#s-trace .pen-toggle .btn.tr-nav{min-height:58px}#s-trace .tr-btns .btn.tb{min-height:76px}#s-trace .tr-btns .btn.tb .ti{width:36px;height:36px}}
+@media (orientation:landscape) and (max-height:300px){#s-trace .weak-bar:not([hidden]){margin-bottom:3px;padding-top:0;padding-bottom:0}#s-trace .weak-bar button{min-height:30px;padding-top:2px;padding-bottom:2px}#s-trace .pen-toggle{margin:7px auto 5px}#s-trace .pen-toggle .pen-btn,#s-trace .pen-toggle .btn.tr-nav{min-height:41px}#s-trace .tr-btns .btn.tb{min-height:45px;padding-top:1px;padding-bottom:1px}#s-trace .tr-btns .btn.tb .ti{width:22px;height:22px}#s-trace.on{padding-bottom:4px}.btn.trow-cont{min-height:42px;margin-bottom:7px}.trow-btn{min-height:52px;padding:3px 7px}#s-trow{padding-bottom:6px}}
+@media (orientation:landscape) and (max-height:520px){.trow-q{display:none}#s-book .bignum br{display:none}#s-book .bignum small{margin-left:10px}}
+#s-trace.on{padding-bottom:8px}#s-whack.on{overflow:hidden;overflow:clip}
 </style>
 </head>
 <body>
@@ -767,24 +823,27 @@ body.is-trace #trMsg:empty{display:none}body.is-trace .top:has(#trMsg:not(:empty
 
   <!-- home -->
   <section class="screen on" id="s-home">
-    <!-- 1218-30 ひ38: タイトルと ホームを 1まいに。絵は オーナーが 使ってよいと 答えた Ver.2.0.0 の絵から 切り出し（かお・からだは そのまま） -->
-    <div class="hb">
-      <h2 class="lg" aria-label="ひらがなランド"></h2>
-      <div class="md">
-        <button type="button" class="gl" id="homeGirl" aria-label="ひまりちゃん。おすと おはなしするよ"></button>
-        <div id="homeTopSlot" style="display:contents"></div>
-        <div class="bubble" id="homeBubble"><div><b class="nm-h">ひまり</b>「やっほー！ ひまりだよ！ きょうも いっしょに あそぼうね！」</div><div><b class="nm-p">ひよこ</b>「ピヨピヨ！ どの あそびに する？」</div></div>
-        <div class="stampbar">スタンプ <b id="stampCount">0</b> こ</div>
-      </div>
-      <div class="bt">
-        <button type="button" class="m1" data-go="table" aria-label="みる・きく。おすと よむよ" style="background-image:url(img/h-table.webp)"></button>
-        <button type="button" class="m2" data-go="trow" aria-label="なぞる。ゆびで なぞるよ" style="background-image:url(img/h-trace.webp)"></button>
-        <button type="button" class="m3" data-go="quiz" aria-label="クイズ。きいて えらぶよ" style="background-image:url(img/h-quiz.webp)"></button>
-        <button type="button" class="m4" data-go="whack" aria-label="もじたたき。40びょう たたくよ" style="background-image:url(img/h-whack.webp)"></button>
-        <button type="button" class="m5" data-go="book" aria-label="スタンプちょう" style="background-image:url(img/h-book.webp)"></button>
-        <button type="button" class="m6" id="weakGo" aria-label="にがて れんしゅう" style="background-image:url(img/h-weak.webp)"></button>
-      </div>
-      <button type="button" class="hy" data-go="table" aria-label="あいうえお ひょう"><span>あいうえお<br>ひょう</span><span class="k" aria-hidden="true">あ<img src="img/w-3042.webp" alt=""></span><span class="k" aria-hidden="true">い<img src="img/w-3044.webp" alt=""></span><span class="k" aria-hidden="true">う<img src="img/w-3046.webp" alt=""></span><span class="k" aria-hidden="true">▶</span></button>
+    <!-- 1218-32 ひ40: オーナーが えらんだ タイトル（たて・よこ）。ならべ方は layoutHome() が 画面の はばと たかさから 計算する。絵は のばさない -->
+    <div class="hz" id="hz">
+      <i class="hz-bg" aria-hidden="true"></i><i class="hz-bg2" aria-hidden="true"></i>
+      <h2 class="hz-logo" aria-label="ひらがなランド"></h2>
+      <button type="button" class="hz-girl" id="homeGirl" aria-label="ひまりちゃん。おすと おはなしするよ"></button>
+      <i class="hz-bar" aria-hidden="true"></i>
+      <button type="button" class="hz-b m1" data-go="table" aria-label="みる・きく。おすと よむよ"></button>
+      <button type="button" class="hz-b m2" data-go="trow" aria-label="なぞる。ゆびで なぞるよ"></button>
+      <button type="button" class="hz-b m3" data-go="quiz" aria-label="クイズ。きいて えらぶよ"></button>
+      <button type="button" class="hz-b m4" data-go="whack" aria-label="もじたたき。40びょう たたくよ"></button>
+      <button type="button" class="hz-b m5" data-go="book" aria-label="スタンプちょう"></button>
+      <button type="button" class="hz-b m6" id="weakGo" aria-label="にがて れんしゅう"></button>
+      <div class="hz-zk" id="zkBoard" role="group" aria-label="ひらがな ずかん"><button type="button" class="zk-ar" id="zkPrev" aria-label="まえの ぎょう">◀</button><div class="zk-c" id="zkCards"></div><button type="button" class="zk-ar" id="zkNext" aria-label="つぎの ぎょう">▶</button></div>
+      <button type="button" class="hz-sign" data-go="table" aria-label="ひらがな ずかん。あいうえお ひょうを ひらく"></button>
+      <button type="button" class="hz-star" data-go="book" aria-label="スタンプちょうを ひらく"><span class="st-t" id="homeStarT">シールまで あと 5こ</span><span class="st-r" id="homeStars" aria-hidden="true"></span><span class="st-n">スタンプ <b id="stampCount">0</b>こ</span></button>
+      <button type="button" class="hz-prize" id="homePrize" aria-label="ごほうびランド。シールを みるよ"></button>
+      <div id="homeTopSlot" style="display:contents"></div>
+      <button type="button" class="icon-btn hz-set" id="setBtn" aria-label="せってい。いろを えらぶ"></button>
+      <span class="hz-pl" aria-hidden="true">2びょう ながおし</span>
+      <div class="bubble" id="homeBubble" aria-live="polite"><div><b class="nm-h">ひまり</b>「やっほー！ ひまりだよ！ きょうも いっしょに あそぼうね！」</div><div><b class="nm-p">ひよこ</b>「ピヨピヨ！ どの あそびに する？」</div></div>
+      <span class="hz-ver" id="homeVer" aria-hidden="true"></span>
     </div>
     <div class="duo keep" aria-hidden="true">
       <div class="himari-wrap himari-normal" id="himariChar">
@@ -1019,6 +1078,8 @@ body.is-trace #trMsg:empty{display:none}body.is-trace .top:has(#trMsg:not(:empty
     </div>
   </div>
 </div>
+<!-- 1218-32 ひ40: せってい（いろを えらぶ） -->
+<div class="setp" id="setPanel" hidden role="dialog" aria-modal="true" aria-labelledby="setT"><div class="setp-card"><h2 id="setT">いろを えらんでね</h2><div class="setp-g" id="setGrid"></div><button type="button" class="btn w" id="setClose">とじる</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="cheer" id="cheer" aria-live="polite"><span id="cheerChars"></span><div class="cheer-text" id="cheerText"></div></div>
 
@@ -1099,7 +1160,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-31";
+const VERSION="1218-32";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1488,7 +1549,7 @@ function setFace(face,spin){["himariChar","himariCheer"].forEach(id=>{const w=$(
   w.classList.remove("himari-normal","himari-happy","himari-cheer");w.classList.add("himari-"+(face||"normal"));
   w.classList.remove("is-spin");if(spin){void w.offsetWidth;w.classList.add("is-spin");}});
   clearTimeout(faceT);if(spin)faceT=setTimeout(()=>["himariChar","himariCheer"].forEach(id=>$(id)&&$(id).classList.remove("is-spin")),1500);}
-function updateStamp(){$("stampCount").textContent=save.stamps;}
+function updateStamp(){$("stampCount").textContent=save.stamps;try{renderHomeStars();}catch(_){}}
 /* ===== 1218-22 ひ30: にがてな じ =====
    きまり（オーナー う①）: 2かい まちがえたら「にがて」、にがての あいだに 2かい できたら「こくふく」（がんばりシール 1まい）。
    かぞえるのは クイズで さいしょの こたえを はずした とき／なぞるで ごうかく しなかった とき。もじたたきは かぞえない。
@@ -1590,7 +1651,8 @@ let current="home";
 const topBar=document.querySelector(".top");
 function placeTop(name){const slot=$("homeTopSlot");if(!slot||!topBar)return;
   if(name==="home"){if(topBar.parentNode!==slot)slot.appendChild(topBar);}
-  else if(topBar.parentNode!==$("app"))$("app").insertBefore(topBar,$("app").firstChild);}
+  else{["soundBtn","bgmBtn"].forEach(id=>{const b=$(id);if(b)["left","top","width","height"].forEach(k=>b.style.removeProperty(k));}); /* 1218-32: ホームだけの 大きさを もどす */
+    if(topBar.parentNode!==$("app"))$("app").insertBefore(topBar,$("app").firstChild);}}
 /* いま 見えている がめんの たかさ（アドレスの ぼうを のぞく）。CSS の --vh */
 function setVh(){document.documentElement.style.setProperty("--vh",(window.innerHeight/100)+"px");}
 setVh();window.addEventListener("resize",setVh);
@@ -1600,13 +1662,14 @@ function go(name){
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
   $("s-"+name).classList.add("on");current=name;
   setTopTitle(name);
-  $("homeBtn").style.display=name==="home"?"none":"";document.body.classList.toggle("is-home",name==="home");document.body.classList.toggle("is-trace",name==="trace");document.body.classList.toggle("is-trow",name==="trow");document.body.classList.toggle("is-table",name==="table");placeTop(name);
+  $("homeBtn").style.display=name==="home"?"none":"";document.body.dataset.scr=name;document.body.classList.toggle("is-home",name==="home");document.body.classList.toggle("is-trace",name==="trace");document.body.classList.toggle("is-trow",name==="trow");document.body.classList.toggle("is-table",name==="table");placeTop(name);
   $("adultBtn").style.display=name==="home"?"":"none";cancelHold();closeAdult();
   if(name==="table")buildTable();
   if(name==="trace"){setPenMode("rainbow");setupTrace();fitTraceCard();}
   if(name==="trow")buildTraceRows();
   if(name==="quiz")startQuiz();
-  if(name==="home"){quizStreak=0;renderHomeBubble();renderWeakBox();a2hsSoon();}else a2hsClose();
+  if(name!=="home")closeSetPanel();
+  if(name==="home"){quizStreak=0;hideHomeBubble();layoutHome();renderHomeBubble();renderWeakBox();a2hsSoon();}else a2hsClose();
   if(name==="whack"){setWhackSpeed("slow");resetWhack();requestAnimationFrame(fitWhack);}
   if(name==="book")buildBook();
   window.scrollTo(0,0);
@@ -1622,9 +1685,106 @@ function applyTheme(){
 }
 $("themeBtn").onclick=()=>{sfx.tap();const i=THEMES.findIndex(t=>t[0]===save.theme);save.theme=THEMES[(i+1)%THEMES.length][0];store();applyTheme();
   toast("🎨 "+THEMES.find(t=>t[0]===save.theme)[1]);guideSay(THEMES.find(t=>t[0]===save.theme)[1]);};
-function setSoundIcon(){$("soundBtn").textContent=save.sound?"🔊":"🔇";}
+function setSoundIcon(){$("soundBtn").textContent=save.sound?"🔊":"🔇";$("soundBtn").dataset.off=save.sound?"":"1";}
 $("soundBtn").onclick=()=>{save.sound=!save.sound;store();setSoundIcon();if(window.himariAudio)himariAudio.syncMuteState();if(save.sound){sfx.tap();guideSay("おと オン");}else try{speechSynthesis.cancel();}catch(e){}};
 function closeAll(){$("ov").classList.remove("on");$("ov2").classList.remove("on");}
+
+/* ===== 1218-32 ひ40: タイトル（ホーム）の ならべ方。はば W・たかさ H から ぜんぶ 計算する（絵の たてよこの わりあいは かえない） ===== */
+let zkRow=0,zkDim=null,homeBubbleT=0;
+function layoutHome(){
+  const S=$("hz");if(!S)return;const W=document.documentElement.clientWidth||window.innerWidth,H=window.innerHeight;if(W<50||H<50)return;
+  const land=W>H;S.classList.toggle("is-land",land);S.style.height=H+"px";
+  const q=c=>S.querySelector(c);
+  const P=(e,x,y,w,h,st)=>{if(!e)return;const o=e.style;o.left=x.toFixed(1)+"px";o.top=y.toFixed(1)+"px";o.width=w.toFixed(1)+"px";o.height=h.toFixed(1)+"px";o.display="";if(st)for(const k in st)o.setProperty(k,st[k]);};
+  const hide=e=>{if(e)e.style.display="none";};
+  const B=[1,2,3,4,5,6].map(n=>q(".m"+n)),bg=q(".hz-bg"),bg2=q(".hz-bg2"),logo=q(".hz-logo"),girl=$("homeGirl"),bar=q(".hz-bar"),zk=$("zkBoard"),sign=q(".hz-sign"),star=q(".hz-star"),prize=$("homePrize"),pl=q(".hz-pl"),ver=$("homeVer"),bub=$("homeBubble");
+  const rad=h=>({"border-radius":(h*.17).toFixed(1)+"px"});
+  const circ=(xr,y,d,g)=>[$("soundBtn"),$("bgmBtn"),$("setBtn")].forEach((b,i)=>P(b,xr-(3-i)*d-(2-i)*g,y,d,d));
+  const pill=(x,y,w)=>{const h=w*99/318;P($("adultBtn"),x,y,w,h);const f=Math.max(9,Math.min(13,w*.082));P(pl,x+(w-f*8.6)/2,y+h+1,f*8.6,f*1.5,{"font-size":f.toFixed(1)+"px","line-height":(f*1.5-2).toFixed(1)+"px"});};
+  const stars=(x,y,w,h)=>P(star,x,y,w,h,{"--sf":Math.max(9.5,Math.min(h*.2,w*.092)).toFixed(1)+"px","--sr":Math.min(h*.36,w*.165).toFixed(1)+"px"});
+  const board=(x,y,w,h,padL)=>{const pR=h*.09+3,aw=Math.min(44,Math.max(h*.3,30));P(zk,x,y,w,h,{"padding":(h*.08).toFixed(1)+"px "+pR.toFixed(1)+"px "+(h*.08).toFixed(1)+"px "+padL.toFixed(1)+"px","--aw":aw.toFixed(1)+"px"});
+    zkDim={cw:(w-5-padL-pR-2*aw-18)/5,ih:h*.84-5};};
+  if(!land){
+    const s=Math.max(W/1080,Math.min(H/1990,W/950)),bh=1990*s,fh=250*s;
+    P(bg,0,0,1080*s,bh);P(bg2,0,H-fh,1080*s,fh,{"background-size":(1080*s).toFixed(1)+"px "+bh.toFixed(1)+"px"});
+    P(logo,120*s,122*s,835*s,211*s);P(girl,0,285*s,300*s,780*s);hide(bar);
+    circ(W-10,W>=360?10:9,Math.min(W,520)*.115,4);
+    const y0=497*s+5,x0=300*s+3,av=H-y0-54*s,g=6*Math.min(1.6,W/360);
+    const bdH=Math.min(W*.225,av*.17,118),btH=Math.min(W*.215,av*.165,120);
+    const h=Math.min((av-bdH-btH-g*5)/3,(W-x0-g*1.6)/2/1.48),w=h*1.48;
+    const gg=g+Math.max(0,av-3*h-4*g-bdH-btH)/4.5,cg=Math.min(Math.max(g,W-x0-g-2*w),w*.4),xx=x0;
+    B.forEach((e,i)=>P(e,xx+(i%2)*(w+cg),y0+(i/2|0)*(h+gg),w,h,rad(h)));
+    let y=y0+3*h+3*gg;const bw=Math.min(W-10,620),bx=(W-bw)/2;
+    const sg=Math.min(bdH*1.02,bw*.225*201/223);board(bx,y,bw,bdH,sg*223/201*.98);P(sign,bx-1,y-bdH*.04,sg*223/201,sg);
+    y+=bdH+gg*.9;const pw=bw*.3,cc=btH*1.18;pill(bx,y+btH*.12,pw);stars(bx+pw+7,y,bw*.41,btH);P(prize,bx+bw-cc*260/274,y-btH*.06,cc*260/274,cc);
+    P(ver,W/2-26,H-17,52,15);P(bub,Math.max(8,60*s),300*s,Math.min(W*.62,340),0,{height:"auto"});
+  }else{
+    const wide=W/H>2.05,ls=(wide?1.2:1)*H/845,gx=434*ls,g=Math.max(5,H*.018);
+    S.style.setProperty("--ls",ls.toFixed(4));
+    P(bg,0,0,436*ls,845*ls);P(bg2,W-312*ls,0,312*ls,845*ls,{"background-size":"100% 100%"});P(girl,70*ls,70*ls,360*ls,440*ls);
+    if(wide){
+      const rc=Math.min(H*.46,W*.185),cx=gx+3,cw=W-gx-rc-g*2-3,lw=Math.min(H*.196*857/212,cw),y0=lw*212/857+3;
+      const h=Math.min((H-H*.375-g*4.2)/2,(cw-2*g)/3/1.62),w=h*1.62,bx=cx+(cw-3*w-2*g)/2;
+      P(logo,cx+(cw-lw)/2,1,lw,lw*212/857);
+      B.forEach((e,i)=>P(e,bx+(i%3)*(w+g),y0+(i/3|0)*(h+g),w,h,rad(h)));
+      const y=y0+2*h+2*g,bh=Math.min(H-y-4,H*.21);board(gx-8,y,W-gx-rc-g+2,bh,12);P(sign,262*ls,540*ls,172*ls,H-540*ls);
+      const X=W-rc-6,d=(rc-10)/3;circ(W-6,9,d,5);let yy=d+12;const pw=rc*.96,pH=pw*99/318+17,sh=H*.205,cH=Math.min(H-yy-pH-sh-g*2.4,rc*274/260),cW=cH*260/274;
+      P(prize,X+(rc-cW)/2,yy,cW,cH);yy=H-pH-sh-g*1.4;stars(X,yy,rc,sh);yy+=sh+g*.9;pill(X+rc*.02,yy,pw);hide(bar);P(ver,4,H-17,52,15);
+    }else{
+      const cx=gx+4,cw=W-gx-10,d=Math.min(H*.115,W*.06);circ(W-10,10,d,6);
+      const lw=Math.min(H*.2*857/212,W-gx-3*d-34);P(logo,gx-lw*.06,4,lw,lw*212/857);
+      const y0=Math.max(d+18,lw*212/857+8),chw=Math.min(W*.13,H*.2),bw=cw-chw-4,bd=H*.16,bt=H*.17,y=547*ls-bd*.02;
+      const h=Math.min((y-y0-2*g)/2,(cw-2*g)/3/1.62),w=h*1.62,gg=(y-y0-2*h)/2.6;
+      B.forEach((e,i)=>P(e,cx+(cw-3*w-2*g)/2+(i%3)*(w+g),y0+gg*.4+(i/3|0)*(h+gg),w,h,rad(h)));
+      board(gx-10,y,bw,bd,16);P(sign,262*ls,540*ls,172*ls,142*ls);P(prize,W-chw-4,y-chw*.1,chw,chw*274/260);
+      const yb=y+bd+(H-y-bd-bt)*.45,pw=Math.max(W*.16,96);pill(gx-pw*.62,yb+bt*.12,pw);
+      const xb=gx+pw*.38+8,bwid=Math.min(bt*919/153,W-xb-6),bh=bwid*153/919;P(bar,xb,yb,bwid,bh);stars(xb+2,yb+bh*.05,bwid*.55,bh*.9);P(ver,W-58,H-18,52,15);
+    }
+    P(bub,gx*.5,H*.3,Math.min(W*.4,340),0,{height:"auto"});
+  }
+  renderZukan();
+}
+function renderZukan(){
+  const box=$("zkCards"),D=zkDim;if(!box||!D)return;const cw=D.cw,ih=D.ih,n=cw<ih*1.15;
+  /* はばの せまい カードは、4もじ いじょうの ことばを 2ぎょうに（字を 小さくしすぎない） */
+  const f=n?Math.min(ih*.34,cw*.56):ih*.42,sm=n?Math.min(ih*.18,(cw-4)/3.12,13):Math.max(7.5,Math.min(ih*.2,(cw-5)/4.05));
+  const im=n?[cw*.06,f*.72,cw*.8,ih-f*.72-sm*1.25-3]:[f*.8,1,cw-f*.8-6,ih-sm-4];
+  box.innerHTML="";ROWS[zkRow].filter(Boolean).forEach((k,i)=>{const b=document.createElement("button");b.type="button";b.className="zk-k";b.dataset.k=k;
+    b.setAttribute("aria-label",k+"。"+WORDS[k][0]);const C=ROW_COLORS[i%ROW_COLORS.length];b.style.cssText="width:"+cw.toFixed(1)+"px;--k:"+C[0]+";--d:"+C[1];
+    const p=document.createElement("span");p.className="zk-p";p.setAttribute("aria-hidden","true");const wd=WORDS[k][0],len=wd.length,one=Math.min(sm,(cw-4)/(len+.05)),two=n&&len>3&&one<9.2;p.style.cssText="left:"+im[0].toFixed(1)+"px;top:"+im[1].toFixed(1)+"px;width:"+im[2].toFixed(1)+"px;height:"+(im[3]-(two?sm*.8:0)).toFixed(1)+"px";setPic(p,k);b.appendChild(p);
+    const c=document.createElement("b");c.textContent=k;c.style.fontSize=f.toFixed(1)+"px";b.appendChild(c);
+    const w=document.createElement("small");w.style.fontSize=(two?sm:n?one:len>4?sm*4.05/len*.98:sm).toFixed(1)+"px";
+    if(two){const h=Math.ceil(len/2);w.className="two";w.appendChild(document.createTextNode(wd.slice(0,h)));w.appendChild(document.createElement("br"));w.appendChild(document.createTextNode(wd.slice(h)));}else w.textContent=wd;
+    b.appendChild(w);
+    b.onclick=()=>openPop(k);box.appendChild(b);});
+}
+function renderHomeStars(){
+  const all=save.stamps>=STICKERS.length*5,n=all?5:save.stamps%5;
+  $("homeStarT").textContent=all?"シール ぜんぶ！":"シールまで あと "+(5-n)+"こ";
+  $("homeStars").innerHTML="★".repeat(n)+"<i>"+"★".repeat(5-n)+"</i>";
+}
+function showHomeBubble(){const b=$("homeBubble");if(!b)return;b.classList.add("on");clearTimeout(homeBubbleT);homeBubbleT=setTimeout(hideHomeBubble,5500);}
+function hideHomeBubble(){clearTimeout(homeBubbleT);const b=$("homeBubble");if(b)b.classList.remove("on");}
+const THEME_DOT={pastel:"#FFB3C7",himawari:"#FACC15",yumekawa:"#E879F9",mori:"#6FCF97"};
+function renderSetPanel(){const g=$("setGrid");g.innerHTML="";THEMES.forEach(([id,nm])=>{const b=document.createElement("button"),on=save.theme===id;b.type="button";b.className="setp-b"+(on?" is-on":"");b.dataset.theme=id;b.setAttribute("aria-pressed",on?"true":"false");
+  b.innerHTML="<i style='background:"+THEME_DOT[id]+"'>"+(on?"✓":"")+"</i><span>"+nm+"</span>";
+  b.onclick=()=>{sfx.tap();save.theme=id;store();applyTheme();renderSetPanel();guideSay(nm);};g.appendChild(b);});}
+function openSetPanel(){renderSetPanel();$("setPanel").hidden=false;}
+function closeSetPanel(){const p=$("setPanel");if(p)p.hidden=true;}
+function initHome32(){
+  $("homeVer").textContent=VERSION;
+  $("zkPrev").onclick=()=>{sfx.tap();zkRow=(zkRow+ROWS.length-1)%ROWS.length;renderZukan();};
+  $("zkNext").onclick=()=>{sfx.tap();zkRow=(zkRow+1)%ROWS.length;renderZukan();};
+  $("setBtn").onclick=()=>{sfx.tap();openSetPanel();guideSay("いろを えらんでね");};
+  $("setClose").onclick=()=>{sfx.tap();closeSetPanel();};
+  $("setPanel").addEventListener("click",e=>{if(e.target.id==="setPanel")closeSetPanel();});
+  $("homePrize").onclick=()=>{sfx.tap();guideGo("book");go("book");guideGoAfter("book");try{const g=document.querySelector("#s-book .sticker-head");window.scrollTo(0,Math.max(0,g.getBoundingClientRect().top+window.scrollY-8));}catch(_){}};
+  layoutHome();renderHomeStars();
+}
+/* 画面の 大きさ・向きが かわったら ならべなおす（回転は すこし おくれて 大きさが きまる スマホが あるので、あとからも 見る） */
+let layRaf=0;function relayHome(){if(current!=="home"||layRaf)return;layRaf=requestAnimationFrame(()=>{layRaf=0;layoutHome();});}
+window.addEventListener("resize",relayHome);
+window.addEventListener("orientationchange",()=>{[120,350,700].forEach(t=>setTimeout(()=>{setVh();relayHome();},t));});
 
 /* ===== table ===== */
 let popKana="あ";
@@ -2095,27 +2255,26 @@ function fitTraceMsg(){
 try{new MutationObserver(fitTraceMsg).observe($("trMsg"),{childList:true,characterData:true,subtree:true});}catch(_){}
 function fitTraceCard(){
   const sc=$("s-trace");if(!sc||current!=="trace")return;
-  try{const min=matchMedia("(orientation:landscape) and (max-height:520px)").matches?58:66;
+  try{const min=matchMedia("(orientation:landscape) and (max-height:520px)").matches?(window.innerHeight<300?48:58):66;
     sc.style.setProperty("--wc",min+"px");
     const free=window.innerHeight-(document.querySelector("#s-trace .tr-btns").getBoundingClientRect().bottom+window.scrollY)-10;
     sc.style.setProperty("--wc",Math.round(Math.max(min,Math.min(170,min+free)))+"px");
   }catch(_){}
   fitWordCard();
 }
-function setupTrace(){
+function sizeTracePad(){
   const w=Math.min(document.getElementById("app").clientWidth-28,420);
   const h=window.innerHeight-TRACE_RESERVE-(traceWeak?48:0);
   padSize=Math.max(220,Math.min(Math.max(Math.round(w*.9),Math.min(w,window.innerHeight-TRACE_CARD_MAX)),h));
   /* 1218-25 ひ33: よこむき（ひくい がめん）は ひだりに なぞる ばしょ。CSSの @media と おなじ じょうけん */
-  let side=false;try{side=matchMedia("(orientation:landscape) and (max-height:520px)").matches;}catch(_){}
+  let side=false;try{side=matchMedia("(orientation:landscape)").matches;}catch(_){}
   if(side){const top=document.querySelector(".top").offsetHeight||60;padSize=Math.max(170,Math.min(window.innerHeight-top-14,(document.getElementById("app").clientWidth-44)*0.5));}
   dpr=Math.min(window.devicePixelRatio||1,2.5);
   pad.width=padSize*dpr;pad.height=padSize*dpr;pad.style.width=padSize+"px";pad.style.height=padSize+"px";
   $("padwrap").style.width=padSize+"px";
   $("padwrap").style.setProperty("--pm",Math.round(padSize/2-38)+"px");
-  loadKana();
-  fitPenRow();
 }
+function setupTrace(){sizeTracePad();loadKana();fitPenRow();}
 /* 1218-26 ひ34: ペンの ボタンの 字が 1ぎょうに はいらない ときだけ ちいさく（さいしょう10px） */
 function fitPenRow(){
   try{document.querySelectorAll(".pen-toggle .pen-btn").forEach(b=>{
@@ -2862,6 +3021,7 @@ function buildBook(){
     btn.classList.toggle('is-on', bgmEnabled);
     btn.setAttribute('aria-pressed', bgmEnabled ? 'true' : 'false');
     btn.textContent = active ? '🎵' : (bgmEnabled ? '🔇' : '🎵');
+    btn.dataset.off = active ? '' : '1';
   }
   // よみあげの あいだ BGMを ちいさくする
   window.duckBgm = function (ms) {
@@ -2944,7 +3104,7 @@ window.himariTalk={getTimeSlot,getGreetingParts,getStreakMessage};
 /* 1218-24 ひ32: おうちの ひまりちゃんを おすと、いまの あいさつを こえで はなす（じぶんからは はなさない） */
 function homeHimariLine(){const d=$("homeBubble")&&$("homeBubble").firstElementChild;if(!d)return "";
   const c=d.cloneNode(true);const b=c.querySelector("b");if(b)b.remove();return c.textContent.replace(/[「」]/g,"").trim();}
-function homeHimariTalk(){const t=homeHimariLine();if(!t)return;setFace("normal");say(t.replace(/！/g,"！ "),null,$("himariChar"));}
+function homeHimariTalk(){const t=homeHimariLine();if(!t)return;showHomeBubble();setFace("normal");say(t.replace(/！/g,"！ "),null,$("himariChar"));}
 (function(){const h=$("himariChar");if(!h)return;  const g=$("homeGirl");if(g)g.addEventListener("click",homeHimariTalk);})();
 function renderHomeBubble(d){
   const c=callName();const NAME_TOKEN="\u0001";const g=getGreetingParts(!!c,d);
@@ -3077,12 +3237,14 @@ $("nameClearBtn").onclick=()=>{
   renderHomeBubble();toast("なまえを けしたよ",1600);
 };
 renderHomeBubble();
-document.body.classList.add("is-home");placeTop("home");applyTheme();setSoundIcon();updateStamp();himariAudio.setSoundAllowed(()=>save.sound);$("verLabel").textContent="ばん "+VERSION;renderWeakBox();
+document.body.dataset.scr="home";document.body.classList.add("is-home");placeTop("home");initHome32();applyTheme();setSoundIcon();updateStamp();himariAudio.setSoundAllowed(()=>save.sound);$("verLabel").textContent="ばん "+VERSION;renderWeakBox();
 /* 1218-22 ひ30: 電波なしでも ひらける（hiragana-land/ の 中だけ。花合わせの sw.js には さわらない） */
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(()=>{});}catch(e){}
 if(document.fonts&&document.fonts.load){document.fonts.load(fontFor(100),"あ").then(()=>{if(current==="trace")drawPad();}).catch(()=>{});}
 let lastW=window.innerWidth;
-window.addEventListener("resize",()=>{if(current==="trace"&&Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;const keep=strokes;setupTrace();strokes=keep;if(strokes.length){hideStartStar();hideTraceGuide();}drawPad();}
+/* 1218-32 ひ40: 向きが かわっても、なぞった線・はなまる・おてほんは そのまま。なぞる ばしょの 大きさだけ あわせる */
+window.addEventListener("resize",()=>{if(current==="trace"&&Math.abs(window.innerWidth-lastW)>40){sizeTracePad();fitPenRow();drawPad();}
+  lastW=window.innerWidth;
   fitTraceCard();});
 
 /* 1218-19 ひ27: おとなメニューの こえ あんない・おんがくの こえ・なぞる がめんで さわると お祝いを とばす */
@@ -3093,10 +3255,12 @@ window.__guide={guideSay,guideThen,startCelebration,endCelebration,isCelebrating
 
 /* 1218-29 ひ37: もじたたきは 画面の たかさに あわせて あなを たてに のばし、もぐらを 大きく（下の あきを つかう・スタートは 画面に入れる） */
 function fitWhack(){try{const f=$("wField");if(!f||!f.offsetParent)return;f.classList.remove("tall");f.style.removeProperty("--hole-ar");
+ if(matchMedia("(orientation:landscape)").matches)return; /* 1218-32: よこ向きは CSS で 1画面に入れる */
  const r=f.getBoundingClientRect(),btn=$("wStart").getBoundingClientRect(),msg=$("wMsg").getBoundingClientRect();
  const below=(btn.bottom-r.bottom)+16;const avail=innerHeight-r.top-below;
  const cs=getComputedStyle(f);const padV=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom);
  const cellW=f.querySelector(".hole").getBoundingClientRect().width;const cellH=(avail-padV-2*10)/3;
+ if(cellH<cellW/.9){f.style.setProperty("--hole-ar",Math.min(1.25,cellW/cellH).toFixed(3));f.classList.add("tall");return;} /* 1218-32: タブレットの たてで 下に はみ出さない */
  if(cellH>cellW*1.08){const ar=Math.max(.7,cellW/Math.min(cellH,cellW*1.4));f.style.setProperty("--hole-ar",ar.toFixed(3));f.classList.add("tall");}
 }catch(e){}}
 window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==="whack")fitWhack();});
