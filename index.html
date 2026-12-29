@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-34">
+<meta name="app-version" content="1218-35">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -464,6 +464,7 @@ button.sticker:disabled{cursor:default}
 /* 1218-10: トーストが せまくて ことばの とちゅうで おれていたので、ことばの まとまりで おる */
 .toast{left:0;right:0;margin:0 auto;transform:none;width:max-content;max-width:86vw;box-sizing:border-box;word-break:keep-all;overflow-wrap:break-word}
 .toast.has-sticker{padding:14px 22px 12px}
+.toast.is-exit{top:auto;bottom:calc(14px + env(safe-area-inset-bottom,0px));font-size:18px;padding:10px 18px;white-space:nowrap;border:2.5px solid #38220F;color:#38220F;background:#FFFDF5}
 .toast .sticker-reward-title{display:block;white-space:nowrap}
 .sticker-reward-svg{width:84px;height:84px;display:block;margin:0 auto 6px;padding:4px;border-radius:999px;background:#FFFFFF;border:2.5px solid #FDE68A;box-shadow:0 4px 12px rgba(56,34,15,0.16);box-sizing:border-box}
 .sticker-reward-svg svg{width:100%;height:100%;display:block}
@@ -1161,7 +1162,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-34";
+const VERSION="1218-35";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1488,7 +1489,7 @@ const fanfareOld=()=>{if(!save.sound)return;try{actx=actx||new (window.AudioCont
 const $=id=>document.getElementById(id);
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
-function toast(t,ms=1200,sparkle=false){const el=$("toast");el.classList.remove("has-sticker","is-mini");el.textContent=t;el.classList.toggle("sparkle",!!sparkle);el.classList.remove("on");void el.offsetWidth;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),ms);}
+function toast(t,ms=1200,sparkle=false){const el=$("toast");el.classList.remove("has-sticker","is-mini","is-exit");el.textContent=t;el.classList.toggle("sparkle",!!sparkle);el.classList.remove("on");void el.offsetWidth;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),ms);}
 /* 1218-03: ごほうび花火。おなじくらいの演出が 1.2びょう いないに かさならないように する */
 let lastFx={t:0,lv:0};const FXLV={small:1,big:2,super:3};
 function reward(level,sound,force){const lv=FXLV[level]||1,now=Date.now();
@@ -1585,7 +1586,7 @@ function graduateWeak(k,delay){
     if(current==="home")renderWeakBox();
   },delay||1600);
 }
-function ganbariToast(i){const el=$("toast"),g=GANBARI_LIST[i];el.classList.toggle("is-mini",noticeMini());
+function ganbariToast(i){const el=$("toast"),g=GANBARI_LIST[i];el.classList.remove("is-exit");el.classList.toggle("is-mini",noticeMini());
   el.innerHTML="<span class='sticker-reward-svg'>"+g.svg+"</span><span class='sticker-reward-title'>✨ にがて こくふく！ ✨</span><span class='gb-sub'>がんばりシール</span><span class='sticker-reward-name'>「"+g.name+"」</span>";
   el.classList.add("has-sticker","sparkle");el.classList.remove("on");void el.offsetWidth;el.classList.add("on");
   clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2800);}
@@ -1658,7 +1659,7 @@ function placeTop(name){const slot=$("homeTopSlot");if(!slot||!topBar)return;
 function setVh(){document.documentElement.style.setProperty("--vh",(window.innerHeight/100)+"px");}
 setVh();window.addEventListener("resize",setVh);
 function go(name){
-  endCelebration(false);stopWhack(false);stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();
+  endCelebration(false);stopWhack(false);stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();navGo(name);
   if(!weakEntering)traceWeak=null;updateWeakBar();
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
   $("s-"+name).classList.add("on");current=name;
@@ -1674,6 +1675,61 @@ function go(name){
   if(name==="whack"){setWhackSpeed("slow");resetWhack();requestAnimationFrame(fitWhack);}
   if(name==="book")buildBook();
   window.scrollTo(0,0);
+}
+/* ===== 1218-35 ひ43: スマホの もどるボタン。1回で 1つ前の 画面へ（ひらいている カード・小さい板が あれば さきに とじる） =====
+   ・navSt＝とおってきた 画面。おうちに かえったら からに する。おなじ 画面へ また 行ったら、そこまで まきもどす（行ったり来たり しない）
+   ・ブラウザの りれきは「ふかさ」だけを もつ: 0＝おわる 手前、1＝タイトル、2〜＝そこから すすんだ 数
+   ・Chrome は、さわらずに 足した りれきを もどるボタンで とばす。だから、さわって すすんだ その時に 足す
+   ・問題や 字が すすんだ こと、クイズの けっかの 板は「画面」と 数えない */
+let navSt=[{n:"home"}],navH=0,navWant=-1,navT=0,navEndT=0,navOn=false;
+function navGo(name){
+  const top=navSt[navSt.length-1];
+  if(top.n==="trace"){top.w=traceWeak;top.k=trIndex;}
+  if(name==="home")navSt=[{n:"home"}];
+  else{const i=navSt.findIndex(x=>x.n===name);if(i>=0)navSt.length=i+1;else navSt.push({n:name});}
+  if(navOn)Promise.resolve().then(navSync);
+}
+const NAV_PANELS=[ /* 上に ある ものから */
+  [()=>!$("resetConfirmModal").hidden,()=>closeReset()],
+  [()=>!$("adultModal").hidden,()=>closeAdult()],
+  [()=>!$("setPanel").hidden,()=>closeSetPanel()],
+  [()=>$("ov").classList.contains("on"),()=>closePop()]];
+function navDepth(){return navSt.length+NAV_PANELS.filter(p=>p[0]()).length;}
+/* りれきの ふかさを いまの 画面に あわせる */
+function navSync(){
+  if(!navOn||navWant>=0)return;
+  const d=navDepth();
+  try{
+    if(d>navH){clearTimeout(navEndT);while(navH<d){history.pushState({hira:navH+1},"");navH++;}}
+    else if(d<navH){navWant=d;history.go(d-navH);clearTimeout(navT);navT=setTimeout(()=>{navWant=-1;navH=history.state&&history.state.hira>0?history.state.hira:0;navSync();},4000);}
+  }catch(_){navOn=false;}
+}
+/* 1つ もどす。タイトルで なにも ひらいていない ときは false */
+function navBack(){
+  const p=NAV_PANELS.find(q=>q[0]());if(p){sfx.tap();p[1]();return true;}
+  if(navSt.length<2)return false;
+  navSt.pop();const to=navSt[navSt.length-1];sfx.tap();closeAll();
+  if(to.n==="trace"&&to.k>=0)trIndex=to.k;
+  if(to.n==="trace"&&to.w&&to.w.length){traceWeak=to.w;weakEntering=true;try{go("trace");}finally{weakEntering=false;}}else go(to.n);
+  return true;
+}
+window.addEventListener("popstate",e=>{
+  if(!navOn)return;
+  const h=e.state&&e.state.hira>0?e.state.hira:0,want=navWant;navH=h;navWant=-1;clearTimeout(navT);
+  if(want<0||h<want){let n=want<0?navDepth()-h:want-h;
+    while(n-->0)if(!navBack()){ /* タイトルで もどる: つづけて もう1回 おすと、ブラウザが アプリを とじる */
+      if(!$("a2hs").hidden)$("a2hsNo").onclick();
+      toast("もういちど おすと おわります",2000);$("toast").classList.add("is-exit");clearTimeout(navEndT);navEndT=setTimeout(navSync,2000);return;}
+  }
+  navSync();
+});
+window.addEventListener("pageshow",e=>{if(!e.persisted||!navOn)return;navWant=-1;navH=history.state&&history.state.hira>0?history.state.hira:0;navSync();});
+function navStart(){
+  try{navH=history.state&&history.state.hira>0?history.state.hira:0;navOn=true;
+    if(!navH&&!(history.state&&history.state.hira===0))history.replaceState({hira:0},"");
+    const mo=new MutationObserver(navSync);
+    ["resetConfirmModal","adultModal","setPanel","ov"].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:["class","hidden"]}));
+    navSync();}catch(_){navOn=false;}
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{sfx.tap();guideGo(b.dataset.go);go(b.dataset.go);guideGoAfter(b.dataset.go);}));
 $("homeBtn").onclick=()=>{sfx.tap();closeAll();go("home");guideSay("おうちに もどるよ");};
@@ -2827,7 +2883,7 @@ function stopWhack(show){
 /* 1218-25 ひ33: なぞって いる とちゅう・もじたたきの とちゅうは 上の ちいさい おしらせ */
 function noticeMini(){return (current==="trace"&&!judged)||!!wk;}
 function tuckNotice(){const el=$("toast");if(el.classList.contains("on")&&el.classList.contains("has-sticker"))el.classList.add("is-mini");}
-function stickerToast(i){const el=$("toast");el.classList.toggle("is-mini",noticeMini());
+function stickerToast(i){const el=$("toast");el.classList.remove("is-exit");el.classList.toggle("is-mini",noticeMini());
   el.innerHTML="<span class='sticker-reward-svg'>"+STICKER_LIST[i].svg+"</span><span class='sticker-reward-title'>✨ あたらしい シール ✨</span><span class='sticker-reward-name'>「"+STICKER_LIST[i].name+"」 ゲット！</span>";
   el.classList.add("has-sticker","sparkle");el.classList.remove("on");void el.offsetWidth;el.classList.add("on");
   clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600);}
@@ -3257,6 +3313,7 @@ document.querySelectorAll(".guide-btn").forEach(b=>b.addEventListener("click",()
 $("s-trace").addEventListener("pointerdown",e=>{if(celebrating&&e.target!==pad)endCelebration(false);},true);
 window.__guide={guideSay,guideThen,startCelebration,endCelebration,isCelebrating:()=>celebrating,voiceGuideOn};
 
+navStart();
 /* 1218-29 ひ37: もじたたきは 画面の たかさに あわせて あなを たてに のばし、もぐらを 大きく（下の あきを つかう・スタートは 画面に入れる） */
 function fitWhack(){try{const f=$("wField");if(!f||!f.offsetParent)return;f.classList.remove("tall");f.style.removeProperty("--hole-ar");
  if(matchMedia("(orientation:landscape)").matches)return; /* 1218-32: よこ向きは CSS で 1画面に入れる */
