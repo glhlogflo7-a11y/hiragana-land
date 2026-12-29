@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-32">
+<meta name="app-version" content="1218-33">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -700,6 +700,7 @@ body.is-home{background:#5DB51E}body.is-home #app{max-width:none;background:none
 .hz button{-webkit-tap-highlight-color:transparent}
 .hz-bg{background:url(img/t-bgp.webp) 0 0/100% 100% no-repeat}
 .hz-bg2{background:url(img/t-bgp.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);pointer-events:none}
+.hz-bx{background:url(img/t-bgp.webp) 0 0/100% 100% no-repeat;transform:scaleX(-1);pointer-events:none}.hz-bx2{background:url(img/t-bgp.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);transform:scaleX(-1);pointer-events:none}.hz-bx3{background:url(img/t-bgx.webp) 0 0/100% 100% no-repeat;pointer-events:none}.hz-hana{background:url(img/t-hana.webp) 0 100%/auto 100% repeat-x;z-index:1;pointer-events:none}
 .hz.is-land .hz-bg{background-image:url(img/t-left.webp);z-index:1;pointer-events:none}
 .hz.is-land .hz-bg2{background:url(img/t-right.webp) 0 0/100% 100% no-repeat;-webkit-mask:none;mask:none}
 .hz-logo{margin:0;pointer-events:none}.hz.is-land .hz-logo{background:url(img/t-logo.webp) center/contain no-repeat;z-index:2}
@@ -825,7 +826,7 @@ body[data-scr=book] #app{max-width:900px}#s-book .sticker-grid{max-width:none;gr
   <section class="screen on" id="s-home">
     <!-- 1218-32 ひ40: オーナーが えらんだ タイトル（たて・よこ）。ならべ方は layoutHome() が 画面の はばと たかさから 計算する。絵は のばさない -->
     <div class="hz" id="hz">
-      <i class="hz-bg" aria-hidden="true"></i><i class="hz-bg2" aria-hidden="true"></i>
+      <i class="hz-bg" aria-hidden="true"></i><i class="hz-bg2" aria-hidden="true"></i><i class="hz-bx" aria-hidden="true"></i><i class="hz-bx2" aria-hidden="true"></i><i class="hz-bx3" aria-hidden="true"></i><i class="hz-hana" aria-hidden="true"></i>
       <h2 class="hz-logo" aria-label="ひらがなランド"></h2>
       <button type="button" class="hz-girl" id="homeGirl" aria-label="ひまりちゃん。おすと おはなしするよ"></button>
       <i class="hz-bar" aria-hidden="true"></i>
@@ -1160,7 +1161,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-32";
+const VERSION="1218-33";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1704,41 +1705,44 @@ function layoutHome(){
   const stars=(x,y,w,h)=>P(star,x,y,w,h,{"--sf":Math.max(9.5,Math.min(h*.2,w*.092)).toFixed(1)+"px","--sr":Math.min(h*.36,w*.165).toFixed(1)+"px"});
   const board=(x,y,w,h,padL)=>{const pR=h*.09+3,aw=Math.min(44,Math.max(h*.3,30));P(zk,x,y,w,h,{"padding":(h*.08).toFixed(1)+"px "+pR.toFixed(1)+"px "+(h*.08).toFixed(1)+"px "+padL.toFixed(1)+"px","--aw":aw.toFixed(1)+"px"});
     zkDim={cw:(w-5-padL-pR-2*aw-18)/5,ih:h*.84-5};};
+  /* 1218-33 ひ41: 見本と おなじ 重ね方。ボタンの 左はしは いつも ひまりちゃんの 体の 右はしの 前（たて=絵の 298、よこ=430）、
+     だんの すきまは 見本と おなじ 高さ（たて 274 ごと・よこ 173 ごと）。だから 体の 切れ目は ボタンか 葉っぱの うしろに かくれる */
+  const bx=q(".hz-bx"),bx2=q(".hz-bx2"),bx3=q(".hz-bx3"),hana=q(".hz-hana");
   if(!land){
-    const s=Math.max(W/1080,Math.min(H/1990,W/950)),bh=1990*s,fh=250*s;
-    P(bg,0,0,1080*s,bh);P(bg2,0,H-fh,1080*s,fh,{"background-size":(1080*s).toFixed(1)+"px "+bh.toFixed(1)+"px"});
-    P(logo,120*s,122*s,835*s,211*s);P(girl,0,285*s,300*s,780*s);hide(bar);
+    const s=Math.min(W/1080,Math.max(H*.74/1325,W/1375)),bh=1990*s,fh=250*s,bw0=1080*s,sz={"background-size":bw0.toFixed(1)+"px "+bh.toFixed(1)+"px"};
+    P(bg,0,0,bw0,bh);P(bg2,0,H-fh,bw0,fh,sz);
+    if(W>bw0+1){P(bx,bw0-1,0,bw0,bh);P(bx2,bw0-1,H-fh,bw0,fh,sz);P(bx3,bw0-1,0,300*s,520*s);}else{hide(bx);hide(bx2);hide(bx3);}
+    hide(hana);hide(bar);P(logo,120*s,122*s,835*s,211*s);P(girl,0,285*s,298*s,780*s);
     circ(W-10,W>=360?10:9,Math.min(W,520)*.115,4);
-    const y0=497*s+5,x0=300*s+3,av=H-y0-54*s,g=6*Math.min(1.6,W/360);
-    const bdH=Math.min(W*.225,av*.17,118),btH=Math.min(W*.215,av*.165,120);
-    const h=Math.min((av-bdH-btH-g*5)/3,(W-x0-g*1.6)/2/1.48),w=h*1.48;
-    const gg=g+Math.max(0,av-3*h-4*g-bdH-btH)/4.5,cg=Math.min(Math.max(g,W-x0-g-2*w),w*.4),xx=x0;
-    B.forEach((e,i)=>P(e,xx+(i%2)*(w+cg),y0+(i/2|0)*(h+gg),w,h,rad(h)));
-    let y=y0+3*h+3*gg;const bw=Math.min(W-10,620),bx=(W-bw)/2;
-    const sg=Math.min(bdH*1.02,bw*.225*201/223);board(bx,y,bw,bdH,sg*223/201*.98);P(sign,bx-1,y-bdH*.04,sg*223/201,sg);
-    y+=bdH+gg*.9;const pw=bw*.3,cc=btH*1.18;pill(bx,y+btH*.12,pw);stars(bx+pw+7,y,bw*.41,btH);P(prize,bx+bw-cc*260/274,y-btH*.06,cc*260/274,cc);
+    const x0=298*s,pt=274*s,y0=512*s,g=Math.max(5,W*.012),h=Math.min(pt-5,(W-x0-g*2)/2/1.44),w=h*1.44,cg=Math.min(Math.max(g,(W-x0-2*w)/2),w*.35);
+    B.forEach((e,i)=>P(e,x0+(i%2)*(w+cg),y0+(i/2|0)*pt,w,h,rad(h)));
+    let y=y0+2*pt+h;const av=H-y-18,bdH=Math.min(W*.24,av*.45,124),btH=Math.min(W*.225,av*.41,124),gg=(av-bdH-btH)/2.6;y+=gg;
+    const bw=Math.min(W-10,640),bx0=(W-bw)/2;
+    const sg=Math.min(bdH*1.02,bw*.225*201/223);board(bx0,y,bw,bdH,sg*223/201*.98);P(sign,bx0-1,y-bdH*.04,sg*223/201,sg);
+    y+=bdH+gg;const pw=bw*.3,cc=btH*1.18;pill(bx0,y+btH*.12,pw);stars(bx0+pw+7,y,bw*.41,btH);P(prize,bx0+bw-cc*260/274,y-btH*.06,cc*260/274,cc);
     P(ver,W/2-26,H-17,52,15);P(bub,Math.max(8,60*s),300*s,Math.min(W*.62,340),0,{height:"auto"});
   }else{
-    const wide=W/H>2.05,ls=(wide?1.2:1)*H/845,gx=434*ls,g=Math.max(5,H*.018);
-    S.style.setProperty("--ls",ls.toFixed(4));
-    P(bg,0,0,436*ls,845*ls);P(bg2,W-312*ls,0,312*ls,845*ls,{"background-size":"100% 100%"});P(girl,70*ls,70*ls,360*ls,440*ls);
+    const wide=W/H>2.05,ls=wide?1.2*H/845:Math.min(H/845,W/1262),gx=430*ls,g=Math.max(5,H*.016),ph=845*ls;
+    S.style.setProperty("--ls",ls.toFixed(4));hide(bx);hide(bx2);hide(bx3);
+    P(bg,0,0,580*ls,ph);P(bg2,W-312*ls,0,312*ls,ph,{"background-size":"100% 100%"});P(girl,70*ls,70*ls,350*ls,440*ls);
+    if(ph<H-1){const hh=H-ph+100*ls;P(hana,0,H-hh,W,hh);}else hide(hana);
     if(wide){
-      const rc=Math.min(H*.46,W*.185),cx=gx+3,cw=W-gx-rc-g*2-3,lw=Math.min(H*.196*857/212,cw),y0=lw*212/857+3;
-      const h=Math.min((H-H*.375-g*4.2)/2,(cw-2*g)/3/1.62),w=h*1.62,bx=cx+(cw-3*w-2*g)/2;
-      P(logo,cx+(cw-lw)/2,1,lw,lw*212/857);
-      B.forEach((e,i)=>P(e,bx+(i%3)*(w+g),y0+(i/3|0)*(h+g),w,h,rad(h)));
-      const y=y0+2*h+2*g,bh=Math.min(H-y-4,H*.21);board(gx-8,y,W-gx-rc-g+2,bh,12);P(sign,262*ls,540*ls,172*ls,H-540*ls);
+      const rc=Math.min(H*.46,W*.185),cw=W-gx-rc-g*2-3,lw=Math.min(H*.196*857/212,cw),y0=lw*212/857+3;
+      const h=Math.min((H-H*.375-g*4.2)/2,(cw-2*g)/3/1.62),w=h*1.62,sp=Math.min((cw-3*w)/2,g*2.4);
+      P(logo,gx+(3*w+2*sp-lw)/2,1,lw,lw*212/857);
+      B.forEach((e,i)=>P(e,gx+(i%3)*(w+sp),y0+(i/3|0)*(h+g),w,h,rad(h)));
+      const y=y0+2*h+2*g,bh=Math.min(H-y-4,H*.21);board(gx-8,y,3*w+2*sp+12,bh,12);P(sign,262*ls,540*ls,168*ls,H-540*ls);
       const X=W-rc-6,d=(rc-10)/3;circ(W-6,9,d,5);let yy=d+12;const pw=rc*.96,pH=pw*99/318+17,sh=H*.205,cH=Math.min(H-yy-pH-sh-g*2.4,rc*274/260),cW=cH*260/274;
       P(prize,X+(rc-cW)/2,yy,cW,cH);yy=H-pH-sh-g*1.4;stars(X,yy,rc,sh);yy+=sh+g*.9;pill(X+rc*.02,yy,pw);hide(bar);P(ver,4,H-17,52,15);
     }else{
-      const cx=gx+4,cw=W-gx-10,d=Math.min(H*.115,W*.06);circ(W-10,10,d,6);
-      const lw=Math.min(H*.2*857/212,W-gx-3*d-34);P(logo,gx-lw*.06,4,lw,lw*212/857);
-      const y0=Math.max(d+18,lw*212/857+8),chw=Math.min(W*.13,H*.2),bw=cw-chw-4,bd=H*.16,bt=H*.17,y=547*ls-bd*.02;
-      const h=Math.min((y-y0-2*g)/2,(cw-2*g)/3/1.62),w=h*1.62,gg=(y-y0-2*h)/2.6;
-      B.forEach((e,i)=>P(e,cx+(cw-3*w-2*g)/2+(i%3)*(w+g),y0+gg*.4+(i/3|0)*(h+gg),w,h,rad(h)));
-      board(gx-10,y,bw,bd,16);P(sign,262*ls,540*ls,172*ls,142*ls);P(prize,W-chw-4,y-chw*.1,chw,chw*274/260);
-      const yb=y+bd+(H-y-bd-bt)*.45,pw=Math.max(W*.16,96);pill(gx-pw*.62,yb+bt*.12,pw);
-      const xb=gx+pw*.38+8,bwid=Math.min(bt*919/153,W-xb-6),bh=bwid*153/919;P(bar,xb,yb,bwid,bh);stars(xb+2,yb+bh*.05,bwid*.55,bh*.9);P(ver,W-58,H-18,52,15);
+      const d=Math.min(H*.115,W*.06);circ(W-10,10,d,6);
+      const pt=173*ls,y0=168*ls,h=Math.min(pt-6,(W-gx-2*g-10)/3/1.62),w=h*1.62,sp=Math.min((W-gx-3*w-10)/2,w*.12);
+      const lw=Math.min(y0*.96*857/212,W-gx-3*d-34);P(logo,gx-lw*.04,Math.max(2,(y0-lw*212/857)/2),lw,lw*212/857);
+      B.forEach((e,i)=>P(e,gx+(i%3)*(w+sp),y0+(i/3|0)*pt,w,h,rad(h)));
+      const y=y0+2*pt+2,bd=150*ls,chw=Math.min(W*.14,H*.2,W-gx-600*ls),bw=Math.min(W-gx-chw-8,860*ls);
+      board(gx-10,y,bw,bd,16);P(sign,262*ls,540*ls,168*ls,142*ls);P(prize,W-chw-6,y-chw*.02,chw,chw*274/260);
+      const bt=Math.min(H*.17,(H-y-bd)*.72),yb=y+bd+(H-y-bd-bt)*.5,pw=Math.max(W*.16,96);pill(gx-pw*.62,yb+bt*.12,pw);
+      const xb=gx+pw*.38+8,bwid=Math.min(bt*919/153,W-xb-6),bh=bwid*153/919;P(bar,xb,yb,bwid,bwid*203/919);stars(xb+2,yb+bh*.05,bwid*.55,bh*.9);P(ver,W-58,H-18,52,15);
     }
     P(bub,gx*.5,H*.3,Math.min(W*.4,340),0,{height:"auto"});
   }
