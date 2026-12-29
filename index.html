@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-35">
+<meta name="app-version" content="1218-36">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -664,7 +664,9 @@ body.is-home .top{position:static}
 .a2hs-top b{display:block;font-size:18px;line-height:1.35}.a2hs-top p{margin:3px 0 0;font-size:14px;line-height:1.5}.a2hs-top p span,.a2hs-steps span{display:inline-block}
 .a2hs-steps{margin:10px 0 0;padding:10px 12px 10px 32px;background:#FEF3C7;border-radius:12px;font-size:15px;line-height:1.6}
 .a2hs-btns{display:flex;gap:8px;margin-top:12px}.a2hs-btns button{font-family:inherit;font-weight:700;color:#38220F;border-radius:14px;min-height:52px;border:2.5px solid #38220F;padding:6px 8px;font-size:clamp(15px,4.4vw,18px);line-height:1.25}
-.a2hs-go{flex:1;background:#FACC15;box-shadow:0 5px 0 #D97706}.theme-yumekawa .a2hs-go{background:#E879F9;box-shadow:0 5px 0 #A21CAF}.a2hs-later{flex:none;background:#fff;min-width:84px}.a2hs-later.is-wide{flex:1}
+.a2hs-go{flex:1;background:#FACC15;box-shadow:0 5px 0 #D97706}.theme-yumekawa .a2hs-go{background:#E879F9;box-shadow:0 5px 0 #A21CAF}.a2hs-later{flex:none;background:#fff;min-width:84px}.a2hs-later.is-wide{flex:1}.a2hs-btns .a2hs-have{flex:1;background:#fff;border-width:1.5px;font-size:clamp(13px,3.8vw,15px)}.a2hs-btns button[hidden]{display:none}
+.a2hs-ic{width:1.35em;height:1.35em;vertical-align:-.3em;margin:0 2px}
+@media (orientation:landscape) and (max-height:430px){.a2hs-card.has-steps{max-width:760px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:14px;align-items:center;padding:12px 14px}.a2hs-card.has-steps .a2hs-steps{grid-column:2;grid-row:1/3;margin:0}.a2hs-card.has-steps .a2hs-btns{grid-column:1}}
 /* ===== Gemini hira42 の案: テーマの色を 題・丸ボタン・絵ボタンの ふちに／表は 字を大きめ・絵は小さくそえる・★は みぎうえ／ホームの たかさ ===== */
 #s-table .cell{position:relative;font-size:min(9.4vw,calc(var(--vh,1vh)*5.1),64px)}#s-table .cell .p{height:min(6.8vw,calc(var(--vh,1vh)*4.2),64px);aspect-ratio:1;justify-content:center}#s-table .cell .p .pic-img{width:100%;object-fit:contain}
 #s-table .cell .star{right:1px;top:1px;font-size:min(2.6vw,11px);line-height:1}
@@ -1151,7 +1153,7 @@ body[data-scr=book] #app{max-width:900px}#s-book .sticker-grid{max-width:none;gr
 <div class="a2hs" id="a2hs" hidden role="dialog" aria-labelledby="a2hsT"><div class="a2hs-card">
   <div class="a2hs-top"><img src="icon-192.png" alt="" width="64" height="64"><div><b id="a2hsT"></b><p id="a2hsP"></p></div></div>
   <ol class="a2hs-steps" id="a2hsS"></ol>
-  <div class="a2hs-btns"><button type="button" class="a2hs-go" id="a2hsGo">📲 ホーム画面に追加</button><button type="button" class="a2hs-later" id="a2hsNo">あとで</button></div>
+  <div class="a2hs-btns"><button type="button" class="a2hs-go" id="a2hsGo">📲 ホーム画面に追加</button><button type="button" class="a2hs-later" id="a2hsNo">あとで</button><button type="button" class="a2hs-have" id="a2hsHave" hidden>もう 追加した</button></div>
 </div></div>
 
 <script>
@@ -1162,7 +1164,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-35";
+const VERSION="1218-36";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -3210,43 +3212,73 @@ function isStandalone(){try{return (window.matchMedia&&matchMedia("(display-mode
 function updateInstallUI(){const b=$("installBtn"),h=$("installHint");if(!b||!h)return;
   b.hidden=!installEvt||isStandalone();
   h.textContent=isStandalone()?"いまは ホーム画面から ひらいて います":installEvt?"おすと ホーム画面に アイコンが できます":"Chromeの メニュー（︙）の「ホーム画面に追加」でも おけます";}
-window.addEventListener("beforeinstallprompt",e=>{try{e.preventDefault();}catch(_){}installEvt=e;updateInstallUI();a2hsSoon();});
-window.addEventListener("appinstalled",()=>{installEvt=null;updateInstallUI();a2hsClose();toast("ホーム画面に おけたよ！",2200);});
-/* 1218-30 ひ38: 「ホーム画面に追加」の あんない（オーナー い①）。ホームの ときだけ 下から でる。
+window.addEventListener("beforeinstallprompt",e=>{try{e.preventDefault();}catch(_){}installEvt=e;updateInstallUI();if($("a2hs").hidden)a2hsSoon();else a2hsDraw(a2hsKind());});
+window.addEventListener("appinstalled",()=>{installEvt=null;a2hsHaveSet();updateInstallUI();a2hsClose();toast("ホーム画面に おけたよ！",2200);});
+/* 1218-30 ひ38 → 1218-36 ひ44: 「ホーム画面に追加」の あんない。まだの きかいでは、アプリを ひらくたびに 1回、ホームの ときだけ 下から でる（オーナー「アプリを開くたびに」）。
    ・ボタンの かくにん（prompt）は おした ときだけ だせる（ブラウザの きまり）。かってに 追加は できない
-   ・追加ずみ なら ブラウザが あいず（beforeinstallprompt）を ださない → あんないも でない。アイコンから ひらいた ときも ださない
-   ・「あとで」は つぎの日。ボタンが つかえない iPhone と LINEなどの 中は やりかたを だし、「とじる」で 7日 やすむ */
-const A2HS_KEY="hiragana_land_new_a2hs_next";
+   ・とじたら、その回は もう ださない。つぎに ひらいた とき（よみなおし、または 30分 いじょう はなれて もどった とき）に また だす
+   ・追加ずみの 見分け: ①アイコンから ひらいた ②ブラウザの あいず beforeinstallprompt が くる＝まだ ③getInstalledRelatedApps（Android の Chrome。manifest の related_applications が いる）
+     ④a2hsHave＝この ブラウザの きおくで 30日 いないに アイコンから ひらいた・追加した・「もう 追加した」を おした
+   ・iPhone・iPad は アイコンと Safari の きおくが べつべつで、Safari からは 追加ずみか わからない → 「もう 追加した」で 30日 やすむ
+   ・Android で あいずが こない とき（一度 ことわった あと・ほかの ブラウザ）は、4びょう まって メニューからの やりかたを だす */
+const A2HS_HAVE="hiragana_land_new_a2hs_have",A2HS_HAVE_DAYS=30,A2HS_WAIT=4000,A2HS_AWAY=30*60000;
 const dayNo=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/86400000);};
-function a2hsRest(days){try{localStorage.setItem(A2HS_KEY,String(dayNo()+days));}catch(_){}}
+function a2hsHaveSet(){try{localStorage.setItem(A2HS_HAVE,String(dayNo()));}catch(_){}}
+function a2hsHave(){try{const v=localStorage.getItem(A2HS_HAVE);if(v===null)return false;const n=dayNo()-(+v);return n>=0&&n<A2HS_HAVE_DAYS;}catch(_){return false;}}
+let a2hsT=null,a2hsSeen=false,a2hsInst=null,a2hsFrom=Date.now(),a2hsAway=0;
+try{localStorage.removeItem("hiragana_land_new_a2hs_next");}catch(_){} /* 前の版の「1日・7日 やすむ」きろくは つかわない */
+if(isStandalone())a2hsHaveSet();
+function a2hsAsk(){a2hsInst=null;
+  if(!navigator.getInstalledRelatedApps){a2hsInst=false;return;}
+  try{navigator.getInstalledRelatedApps().then(l=>{a2hsInst=!!(l&&l.length);},()=>{a2hsInst=false;});}catch(_){a2hsInst=false;}}
+a2hsAsk();
+/* "" ＝ださない、"wait"＝まだ わからない */
 function a2hsKind(){
   if(isStandalone())return "";
-  const u=navigator.userAgent||"";
   if(installEvt)return "btn";
-  if(/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/.test(u))return "app";
-  if(/iPhone|iPad|iPod/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1))return "ios";
+  const u=navigator.userAgent||"",touch=navigator.maxTouchPoints>1,ipad=/iPad/.test(u)||(/Macintosh/.test(u)&&touch),ios=ipad||/iPhone|iPod/.test(u);
+  if(a2hsHave())return "";
+  if(/\bLine\/|FBAN|FBAV|Instagram|MicroMessenger|; wv\)/.test(u))return ios?"appios":"app";
+  if(ios)return /CriOS|FxiOS|EdgiOS/.test(u)?"iosx":ipad?"ipad":"ios";
+  if(/Android/.test(u)||(/Linux/.test(u)&&touch)){ /* タブレットの Chrome は「パソコン用」の 名のりに なる ことが ある */
+    if(a2hsInst===true)return "";
+    return a2hsInst===null||Date.now()-a2hsFrom<A2HS_WAIT?"wait":"menu";}
   return "";}
+const A2HS_IC='<svg class="a2hs-ic" viewBox="0 0 24 24" fill="none" stroke="#2563EB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="共有"><path d="M8 9H5.5v12h13V9H16M12 15V3M8.5 6.2 12 2.8l3.5 3.4"/></svg>';
+const A2HS_DOT='<svg class="a2hs-ic" viewBox="0 0 24 24" fill="#38220F" role="img" aria-label="てん3つ"><circle cx="5" cy="12" r="2.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="19" cy="12" r="2.4"/></svg>',A2HS_ADD="<span>「ホーム画面に追加」を おす</span>";
 const A2HS_TEXT={
   btn:["ホーム画面に おけるよ",["おうちの かたへ：","つぎからは","アイコンを","おすだけで","ひらけます"],[]],
-  ios:["ホーム画面に おけるよ",["おうちの かたへ：","iPhoneは","この","じゅんばんで","できます"],["Safariの したの「↑」の ボタンを おす","「ホーム画面に追加」を おす","「追加」を おす"]],
-  app:["Chromeで ひらいてね",["おうちの かたへ：","LINEなどの","中では","追加","できません"],["画面の メニュー（︙）を おす","ほかの ブラウザで ひらく ボタンを おす","Chromeで ひらいたら 追加できます"]]};
-let a2hsT=null;
-function a2hsBusy(){return current!=="home"||["adultModal","resetConfirmModal"].some(id=>$(id)&&!$(id).hidden)||$("toast").classList.contains("on");}
+  menu:["ホーム画面に おけるよ",["おうちの かたへ：","この","じゅんばんで","できます"],["画面の メニュー（︙）を おす","「ホーム画面に追加」を おす","「インストール」か「追加」を おす"]],
+  ios:["ホーム画面に おけるよ",["おうちの かたへ：","iPhoneは","この","じゅんばんで","できます"],["<span>"+A2HS_DOT+"を おして</span> <span>「<b>共有</b>」を おす</span> <span>（"+A2HS_IC+"が あれば それを おす）</span>","<span>下へ うごかして</span> "+A2HS_ADD,"「追加」を おす"]],
+  ipad:["ホーム画面に おけるよ",["おうちの かたへ：","iPadは","この","じゅんばんで","できます"],["画面の 上の "+A2HS_IC+"（<b>共有</b>）を おす","<span>下を さがして</span> "+A2HS_ADD,"「追加」を おす"]],
+  iosx:["ホーム画面に おけるよ",["おうちの かたへ：","この","じゅんばんで","できます"],["画面の "+A2HS_IC+"（<b>共有</b>）を おす",A2HS_ADD+" <span>（ない ときは Safariで ひらいてね）</span>","「追加」を おす"]],
+  app:["Chromeで ひらいてね",["おうちの かたへ：","LINEなどの","中では","追加","できません"],["画面の メニュー（︙）を おす","ほかの ブラウザで ひらく ボタンを おす","Chromeで ひらいたら 追加できます"]],
+  appios:["Safariで ひらいてね",["おうちの かたへ：","LINEなどの","中では","追加","できません"],["画面の メニューを おす","<span>Safariか ほかの ブラウザで</span> <span>ひらく ボタンを おす</span>","Safariで ひらいたら 追加できます"]]};
+function a2hsBusy(){return ["adultModal","resetConfirmModal","setPanel"].some(id=>$(id)&&!$(id).hidden)||$("ov").classList.contains("on")||$("toast").classList.contains("on");}
 function a2hsSoon(ms){clearTimeout(a2hsT);a2hsT=setTimeout(a2hsShow,ms||1200);}
-function a2hsShow(){
-  const kind=a2hsKind();if(!kind||!$("a2hs").hidden)return;
-  let next=0;try{next=+localStorage.getItem(A2HS_KEY)||0;}catch(_){}
-  if(dayNo()<next||current!=="home")return;
-  if(a2hsBusy()){a2hsSoon(2500);return;}
-  const t=A2HS_TEXT[kind];$("a2hs").dataset.kind=kind;$("a2hsT").textContent=t[0];
+function a2hsDraw(kind){const t=A2HS_TEXT[kind];if(!t)return;
+  $("a2hs").dataset.kind=kind;$("a2hsT").textContent=t[0];
   $("a2hsP").innerHTML=t[1].map(x=>"<span>"+x+"</span>").join(" ");
-  const ol=$("a2hsS");ol.innerHTML=t[2].map(x=>"<li>"+x+"</li>").join("");ol.hidden=!t[2].length;
-  $("a2hsGo").hidden=kind!=="btn";const no=$("a2hsNo");no.textContent=kind==="btn"?"あとで":"とじる";no.classList.toggle("is-wide",kind!=="btn");
-  $("a2hs").hidden=false;}
-function a2hsClose(){clearTimeout(a2hsT);const m=$("a2hs");if(m)m.hidden=true;}
-$("a2hsNo").onclick=()=>{sfx.tap();a2hsRest($("a2hs").dataset.kind==="btn"?1:7);a2hsClose();};
-$("a2hsGo").onclick=async()=>{sfx.tap();const ev=installEvt;a2hsClose();if(!ev)return;installEvt=null;a2hsRest(1);
+  const ol=$("a2hsS"),btn=kind==="btn";ol.innerHTML=t[2].map(x=>"<li>"+x+"</li>").join("");ol.hidden=btn;
+  document.querySelector(".a2hs-card").classList.toggle("has-steps",!btn);
+  $("a2hsGo").hidden=!btn;$("a2hsHave").hidden=btn||kind==="app"||kind==="appios";
+  const no=$("a2hsNo");no.textContent=btn?"あとで":"とじる";no.classList.toggle("is-wide",!btn);}
+function a2hsShow(){
+  if(a2hsSeen||current!=="home"||!$("a2hs").hidden)return;
+  const kind=a2hsKind();if(!kind)return;
+  if(kind==="wait"){a2hsSoon(1000);return;}
+  if(document.hidden||a2hsBusy()){a2hsSoon(2500);return;}
+  a2hsDraw(kind);$("a2hs").hidden=false;}
+function a2hsClose(){clearTimeout(a2hsT);const m=$("a2hs");if(m&&!m.hidden){m.hidden=true;a2hsSeen=true;}}
+$("a2hsNo").onclick=()=>{sfx.tap();a2hsClose();};
+$("a2hsHave").onclick=()=>{sfx.tap();a2hsHaveSet();a2hsClose();toast("わかったよ！",1500);};
+$("a2hsGo").onclick=async()=>{sfx.tap();const ev=installEvt;a2hsClose();if(!ev)return;installEvt=null;
   try{ev.prompt();await ev.userChoice;}catch(_){}updateInstallUI();};
+/* タブを ひらいた ままでも、30分 いじょう はなれて もどったら「また ひらいた」と かぞえる */
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){a2hsAway=Date.now();return;}
+  if(!a2hsAway||Date.now()-a2hsAway<A2HS_AWAY)return;
+  a2hsSeen=false;a2hsFrom=Date.now();if(isStandalone())a2hsHaveSet();a2hsAsk();a2hsSoon(2500);});
 a2hsSoon(2500);
 $("installBtn").onclick=async()=>{sfx.tap();const ev=installEvt;if(!ev)return;installEvt=null;try{ev.prompt();await ev.userChoice;}catch(e){}updateInstallUI();};
 function updateOfflineState(){const el=$("offlineState");if(!el)return;
