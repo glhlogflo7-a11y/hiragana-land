@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-33">
+<meta name="app-version" content="1218-34">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -698,18 +698,18 @@ body.is-home{background:#5DB51E}body.is-home #app{max-width:none;background:none
 .hz.is-land{background:linear-gradient(rgb(14,120,222),rgb(40,150,238) 40%,rgb(120,200,250) 80%,rgb(175,225,252) 99%,transparent 99%) 0 0/100% calc(var(--ls,.4)*150px) no-repeat,linear-gradient(rgb(20,120,190),rgba(20,165,205,.95) 40%,rgba(30,165,190,0)) 0 calc(var(--ls,.4)*148px)/100% calc(var(--ls,.4)*120px) no-repeat,url(img/t-grass.webp) 0 0/240px 200px}
 .hz>*,.hz>#homeTopSlot>.top>*{position:absolute;box-sizing:border-box}
 .hz button{-webkit-tap-highlight-color:transparent}
-.hz-bg{background:url(img/t-bgp.webp) 0 0/100% 100% no-repeat}
-.hz-bg2{background:url(img/t-bgp.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);pointer-events:none}
-.hz-bx{background:url(img/t-bgp.webp) 0 0/100% 100% no-repeat;transform:scaleX(-1);pointer-events:none}.hz-bx2{background:url(img/t-bgp.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);transform:scaleX(-1);pointer-events:none}.hz-bx3{background:url(img/t-bgx.webp) 0 0/100% 100% no-repeat;pointer-events:none}.hz-hana{background:url(img/t-hana.webp) 0 100%/auto 100% repeat-x;z-index:1;pointer-events:none}
-.hz.is-land .hz-bg{background-image:url(img/t-left.webp);z-index:1;pointer-events:none}
-.hz.is-land .hz-bg2{background:url(img/t-right.webp) 0 0/100% 100% no-repeat;-webkit-mask:none;mask:none}
+.hz-bg{background:url(img/t-bgp-34.webp) 0 0/100% 100% no-repeat}
+.hz-bg2{background:url(img/t-bgp-34.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);pointer-events:none}
+.hz-bx{background:url(img/t-bgp-34.webp) 0 0/100% 100% no-repeat;transform:scaleX(-1);pointer-events:none}.hz-bx2{background:url(img/t-bgp-34.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);transform:scaleX(-1);pointer-events:none}.hz-bx3{background:url(img/t-bgx.webp) 0 0/100% 100% no-repeat;pointer-events:none}.hz-hana{background:url(img/t-hana.webp) 0 100%/auto 100% repeat-x;z-index:1;pointer-events:none}
+.hz.is-land .hz-bg{background-image:url(img/t-left-34.webp);z-index:1;pointer-events:none}
+.hz.is-land .hz-bg2{background:url(img/t-right-34.webp) 0 0/100% 100% no-repeat;-webkit-mask:none;mask:none}
 .hz-logo{margin:0;pointer-events:none}.hz.is-land .hz-logo{background:url(img/t-logo.webp) center/contain no-repeat;z-index:2}
 .hz-girl{background:none;padding:0;z-index:2;border-radius:30px}
-.hz-bar{background:url(img/t-bar.webp) center/100% 100% no-repeat;z-index:2;pointer-events:none}
+.hz-bar{background:url(img/t-bar-34.webp) center/100% 100% no-repeat;z-index:2;pointer-events:none}
 .hz{--hc:var(--accent)}.theme-yumekawa .hz,.theme-yumekawa .setp{--hc:#E879F9}.setp{--hc:var(--accent)}
 .hz-b{padding:0;border:3px solid #fff;background:#fff center 40%/cover no-repeat;background-origin:border-box;box-shadow:0 0 0 2.5px var(--hc),0 4px 8px #0006;z-index:3}
-.hz-b.m1{background-image:url(img/tp-table.webp)}.hz-b.m2{background-image:url(img/tp-trace.webp)}.hz-b.m3{background-image:url(img/tp-quiz.webp)}.hz-b.m4{background-image:url(img/tp-whack.webp)}.hz-b.m5{background-image:url(img/tp-book.webp)}.hz-b.m6{background-image:url(img/tp-weak.webp)}
-.hz.is-land .m1{background-image:url(img/tl-table.webp)}.hz.is-land .m2{background-image:url(img/tl-trace.webp)}.hz.is-land .m3{background-image:url(img/tl-quiz.webp)}.hz.is-land .m4{background-image:url(img/tl-whack.webp)}.hz.is-land .m5{background-image:url(img/tl-book.webp)}.hz.is-land .m6{background-image:url(img/tl-weak.webp)}
+.hz-b.m1{background-image:url(img/tp-table-34.webp)}.hz-b.m2{background-image:url(img/tp-trace-34.webp)}.hz-b.m3{background-image:url(img/tp-quiz-34.webp)}.hz-b.m4{background-image:url(img/tp-whack-34.webp)}.hz-b.m5{background-image:url(img/tp-book-34.webp)}.hz-b.m6{background-image:url(img/tp-weak-34.webp)}
+.hz.is-land .m1{background-image:url(img/tl-table-34.webp)}.hz.is-land .m2{background-image:url(img/tl-trace-34.webp)}.hz.is-land .m3{background-image:url(img/tl-quiz-34.webp)}.hz.is-land .m4{background-image:url(img/tl-whack-34.webp)}.hz.is-land .m5{background-image:url(img/tl-book-34.webp)}.hz.is-land .m6{background-image:url(img/tl-weak-34.webp)}
 .hz-b:active,.hz-prize:active,.hz-star:active,.zk-k:active,.hz-sign:active{transform:translateY(2px) scale(.985)}
 .hz button:focus-visible{outline:4px solid #38220F;outline-offset:1px}
 .hz-zk{display:flex;align-items:center;gap:3px;background:linear-gradient(#FFF6D8,#FBE3A6);border:2.5px solid #fff;box-shadow:0 0 0 2px var(--hc),0 3px 6px #0005;border-radius:99px;z-index:3}
@@ -1161,7 +1161,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-33";
+const VERSION="1218-34";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
