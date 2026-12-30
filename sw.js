@@ -3,8 +3,10 @@
    ・ページ（index.html）は ネットを さきに みる。ネットが ない／おそい ときは しまった版で ひらく
    ・字の形・アイコンは しまった ものを さきに つかう
    ・絵や 字の形は、中身を かえたら かならず 新しい ファイル名に する（おなじ名前だと、前の版の しまい場所や ブラウザの 古い絵が 新しい画面に まざる。1218-34 ひ42）
+   ・1218-41 ひ49: 絵と 字の形は、前の版の しまい場所に おなじ 名前が あれば それを うつす（ダウンロードは かわった 物だけ）。
+     ページは この sw.js と おなじ版で ある ことを 見てから しまう（ちがえば しまわずに やめて、つぎの ときに やりなおす）
    ・新しい版を 出す ときは、下の VERSION を index.html の VERSION と おなじに かえる（かえないと 新しい しまい場所に ならない） */
-const VERSION="1218-40";
+const VERSION="1218-41";
 const CACHE="hiraland-"+VERSION;
 const SCOPE=new URL("./",self.location.href).href;
 const PAGE=SCOPE+"index.html";
@@ -15,9 +17,31 @@ const CORE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./ico
 const NET_WAIT=3500;
 
 self.addEventListener("install",e=>{
-  e.waitUntil(caches.open(CACHE)
-    .then(c=>c.addAll(CORE.map(u=>new Request(new URL(u,SCOPE).href,{cache:"reload"}))))
-    .then(()=>self.skipWaiting()));
+  e.waitUntil(fill().then(()=>self.skipWaiting()));
+});
+const num=v=>{const m=/^(\d+)-(\d+)$/.exec(v);return m?m[1]*10000+(+m[2]):0;};
+function get(u,mode){return fetch(new Request(u,{cache:mode})).then(res=>{if(!res||!res.ok)throw new Error("get "+u);return res;});}
+async function fill(){
+  /* さきに ページ。まだ 前の版が 返って きたら、ここで やめる（前の版の まま あそべる） */
+  const t=await get(PAGE,"no-cache").then(res=>res.text());
+  if(t.indexOf('content="'+VERSION+'"')<0)throw new Error("page is not "+VERSION);
+  const c=await caches.open(CACHE);
+  /* 1218-34 より 前は おなじ 名前で 中身が ちがう 絵が ある ので つかわない */
+  const old=(await caches.keys()).filter(k=>k.indexOf("hiraland-")===0&&k!==CACHE&&num(k.slice(9))>=num("1218-34")).sort((a,b)=>num(b.slice(9))-num(a.slice(9)));
+  const page=()=>new Response(t,{headers:{"Content-Type":"text/html; charset=utf-8"}});
+  await Promise.all(CORE.map(async x=>{
+    const u=new URL(x,SCOPE).href;
+    if(u===PAGE||u===SCOPE)return c.put(u,page());
+    if(/^\.\/(img|fonts)\//.test(x))for(const k of old){const r=await (await caches.open(k)).match(u);if(r&&r.ok)return c.put(u,r);}
+    return c.put(u,await get(u,/^\.\/(img|fonts)\//.test(x)?"reload":"no-cache"));
+  }));
+}
+/* 1218-41 ひ49: ページから「いまの版は？」「しまって ある 新しい ページで ひらいて」 */
+let own=0;
+self.addEventListener("message",e=>{
+  const p=e.ports&&e.ports[0],t=e.data&&e.data.t;
+  if(t==="ver"&&p)p.postMessage(VERSION);
+  if(t==="own"){own=Date.now()+8000;if(p)p.postMessage("ok");}
 });
 self.addEventListener("activate",e=>{
   e.waitUntil(caches.keys()
@@ -49,7 +73,11 @@ self.addEventListener("fetch",e=>{
   if(url.pathname.endsWith("/sw.js"))return;
   if(isPage(req,url)){
     const key=pageKey(url);
-    const net=fetch(req).then(res=>{
+    if(own>Date.now()&&key===PAGE&&req.mode==="navigate"){own=0;e.respondWith(mine(PAGE).then(c=>c||fetch(req)));return;}
+    own=0;
+    /* 1218-41 ひ49: GitHub の ページは 10ぷん ブラウザに しまわれる。かならず「かわった？」と 聞いてから つかう */
+    const ask=req.mode==="navigate"?fetch(url.href,{cache:"no-cache",credentials:"same-origin"}).then(res=>res.redirected?fetch(req):res):fetch(req);
+    const net=ask.then(res=>{
       if(res&&res.ok)e.waitUntil(keepPage(key,res.clone()));
       return res;
     });
