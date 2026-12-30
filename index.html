@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-38">
+<meta name="app-version" content="1218-39">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1219,7 +1219,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-38";
+const VERSION="1218-39";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1473,10 +1473,10 @@ function say(text,onEnd,talker){
   text=takeGuideLead()+String(text);
   if(typeof stopMouth==="function")stopMouth();
   if(!save.sound||!("speechSynthesis" in window)){if(done)setTimeout(done,500);return;}
-  try{if(window.duckBgm)window.duckBgm(Math.min(6000,500+String(text).length*200));speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/ /g,""));u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.rate=0.8;u.pitch=1.15;
+  try{if(window.duckBgm)window.duckBgm(Math.min(12000,900+String(text).length*260));speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/ /g,""));u.lang="ja-JP";if(jaVoice)u.voice=jaVoice;u.rate=0.8;u.pitch=1.15;
     /* 1218-24 ひ32: talker（ひまりちゃん）が いれば、こえの あいだ 口 ぱくぱく */
     const mine=talker?{}:null;if(mine)say.cur=mine;
-    const fin=()=>{if(mine&&say.cur===mine)stopMouth();};
+    const no=say.no=(say.no||0)+1;const fin=()=>{if(say.no===no&&window.unduckBgm)window.unduckBgm();if(mine&&say.cur===mine)stopMouth();};
     u.onend=()=>{fin();if(done)setTimeout(done,350);};u.onerror=()=>{fin();if(done)setTimeout(done,350);};
     say.at=Date.now();if(say.hook){u.onstart=say.hook;say.hook=null;}speechSynthesis.speak(u);if(talker)startMouth(talker,text);}catch(e){if(done)setTimeout(done,500);}
 }
@@ -1495,9 +1495,15 @@ function guideSay(text){
 }
 /* つぎの こえの まえに つける ひとこと（「なぞる だよ。あめの、ア！」のように 1つに つなげて かさならない ように） */
 function takeGuideLead(){const l=guideLead;guideLead=null;return(l&&Date.now()-l.at<1500)?l.t:"";}
-const GUIDE_GO={table:"みる きく だよ",trow:"どの ぎょうから なぞる",trace:"なぞる だよ",quiz:"クイズ だよ",whack:"もじたたき だよ",book:"スタンプちょう だよ"};
+/* 1218-39 ひ47: 字が まだ よめない 子の ために、つぎに なにを するかも こえで いう */
+const GUIDE_GO={table:"みる きく だよ。もじを おしてね",trow:"どの ぎょうから なぞる",trace:"なぞる だよ",quiz:"クイズ だよ。あう もじを おしてね",whack:"もじたたき だよ。だれと あそぶ？",book:"スタンプちょう だよ"};
+function guideLeadSet(t){guideLead=voiceGuideOn()?{t:t+"。",at:Date.now()}:null;}
+/* スタンプちょう: シールが あれば「おしてね」、まだなら「あと なんこ」 */
+function stampLeft(){return 5-save.stamps%5;}
+function bookGuide(){const n=Math.min(STICKERS.length,Math.floor(save.stamps/5));return GUIDE_GO.book+(n?"。シールを おしてね":"。スタンプ あと "+stampLeft()+"こで シールだよ");}
+function secretGuide(){guideSay("ひみつの シールだよ。スタンプ あと "+stampLeft()+"こで つぎの シールだよ");}
 function guideGo(name){guideLead=null;if(voiceGuideOn()&&GUIDE_GO[name]&&(name==="trace"||name==="quiz"))guideLead={t:GUIDE_GO[name]+"。",at:Date.now()};}
-function guideGoAfter(name){if(GUIDE_GO[name]&&name!=="trace"&&name!=="quiz")guideSay(GUIDE_GO[name]);}
+function guideGoAfter(name){if(GUIDE_GO[name]&&name!=="trace"&&name!=="quiz")guideSay(name==="book"?bookGuide():GUIDE_GO[name]);}
 /* ひとこと いって から つぎを する。こえの おわりが こない スマホの ために よびの タイマーも */
 function guideThen(text,fn){
   cancelGuideThen();const tok=++guideThenToken;let fired=false;
@@ -1668,7 +1674,7 @@ let traceWeak=null,weakEntering=false;
 function startWeakPractice(first){
   const list=weakList();if(!list.length){renderWeakBox();return;}
   traceWeak=list;const k=(first&&list.indexOf(first)>=0)?first:list[0];
-  trIndex=KANA.indexOf(k);guideGo("trace");weakEntering=true;try{go("trace");}finally{weakEntering=false;}
+  trIndex=KANA.indexOf(k);guideLeadSet("にがて れんしゅう だよ");weakEntering=true;try{go("trace");}finally{weakEntering=false;}
 }
 function updateWeakBar(){const bar=$("weakBar");if(!bar)return;
   bar.hidden=!traceWeak;
@@ -1724,7 +1730,7 @@ function go(name){
   $("homeBtn").style.display=name==="home"?"none":"";document.body.dataset.scr=name;document.body.classList.toggle("is-home",name==="home");document.body.classList.toggle("is-trace",name==="trace");document.body.classList.toggle("is-trow",name==="trow");document.body.classList.toggle("is-table",name==="table");placeTop(name);
   $("adultBtn").style.display=name==="home"?"":"none";cancelHold();closeAdult();
   if(name==="table")buildTable();
-  if(name==="trace"){setPenMode("rainbow");setupTrace();fitTraceCard();}
+  if(name==="trace"){traceHowLeft=true;setPenMode("rainbow");setupTrace();fitTraceCard();}
   if(name==="trow")buildTraceRows();
   if(name==="quiz")startQuiz();
   if(name!=="home"){closeSetPanel();greetDone();}
@@ -1763,11 +1769,12 @@ function navSync(){
 }
 /* 1つ もどす。タイトルで なにも ひらいていない ときは false */
 function navBack(){
-  const p=NAV_PANELS.find(q=>q[0]());if(p){sfx.tap();p[1]();return true;}
+  const p=NAV_PANELS.find(q=>q[0]());if(p){const kid=$("adultModal").hidden;sfx.tap();p[1]();if(kid)guideSay("とじるよ");return true;}
   if(navSt.length<2)return false;
   navSt.pop();const to=navSt[navSt.length-1];sfx.tap();closeAll();
   if(to.n==="trace"&&to.k>=0)trIndex=to.k;
-  if(to.n==="trace"&&to.w&&to.w.length){traceWeak=to.w;weakEntering=true;try{go("trace");}finally{weakEntering=false;}}else go(to.n);
+  if(to.n==="trace"&&to.w&&to.w.length){traceWeak=to.w;guideLeadSet("にがて れんしゅう だよ");weakEntering=true;try{go("trace");}finally{weakEntering=false;}}
+  else{guideGo(to.n);go(to.n);if(to.n==="home")guideSay("おうちに もどるよ");else guideGoAfter(to.n);}
   return true;
 }
 window.addEventListener("popstate",e=>{
@@ -1776,7 +1783,7 @@ window.addEventListener("popstate",e=>{
   if(want<0||h<want){let n=want<0?navDepth()-h:want-h;
     while(n-->0)if(!navBack()){ /* タイトルで もどる: つづけて もう1回 おすと、ブラウザが アプリを とじる */
       if(!$("a2hs").hidden)$("a2hsNo").onclick();
-      toast("もういちど おすと おわります",2000);$("toast").classList.add("is-exit");clearTimeout(navEndT);navEndT=setTimeout(navSync,2000);return;}
+      toast("もういちど おすと おわります",2000);guideSay("もういちど おすと おわるよ");$("toast").classList.add("is-exit");clearTimeout(navEndT);navEndT=setTimeout(navSync,2000);return;}
   }
   navSync();
 });
@@ -1895,12 +1902,13 @@ function renderSetPanel(){const g=$("setGrid");g.innerHTML="";THEMES.forEach(([i
   b.onclick=()=>{sfx.tap();save.theme=id;store();applyTheme();renderSetPanel();guideSay(nm);};g.appendChild(b);});}
 function openSetPanel(){renderSetPanel();$("setPanel").hidden=false;}
 function closeSetPanel(){const p=$("setPanel");if(p)p.hidden=true;}
+function zkSay(){if(!greetTalking())guideSay(kk(ROWS[zkRow][0])+"の ぎょう");}
 function initHome32(){
   $("homeVer").textContent=VERSION;
-  $("zkPrev").onclick=()=>{sfx.tap();zkRow=(zkRow+ROWS.length-1)%ROWS.length;renderZukan();};
-  $("zkNext").onclick=()=>{sfx.tap();zkRow=(zkRow+1)%ROWS.length;renderZukan();};
+  $("zkPrev").onclick=()=>{sfx.tap();zkRow=(zkRow+ROWS.length-1)%ROWS.length;renderZukan();zkSay();};
+  $("zkNext").onclick=()=>{sfx.tap();zkRow=(zkRow+1)%ROWS.length;renderZukan();zkSay();};
   $("setBtn").onclick=()=>{sfx.tap();openSetPanel();guideSay("いろを えらんでね");};
-  $("setClose").onclick=()=>{sfx.tap();closeSetPanel();};
+  $("setClose").onclick=()=>{sfx.tap();closeSetPanel();guideSay("とじるよ");};
   $("setPanel").addEventListener("click",e=>{if(e.target.id==="setPanel")closeSetPanel();});
   $("homePrize").onclick=()=>{sfx.tap();guideGo("book");go("book");guideGoAfter("book");try{const g=document.querySelector("#s-book .sticker-head");window.scrollTo(0,Math.max(0,g.getBoundingClientRect().top+window.scrollY-8));}catch(_){}};
   layoutHome();renderHomeStars();
@@ -1932,8 +1940,8 @@ function openPop(k){popKana=k;$("pBig").textContent=k;setPic($("pPic"),k);$("pWo
   $("pBubble").textContent=popTalkText(k);
   hideCheer();$("ov").classList.add("on");popSpeak();}
 $("pSay").onclick=()=>popSpeak();
-$("pClose").onclick=()=>closePop();
-$("pTrace").onclick=()=>{$("ov").classList.remove("on");trIndex=KANA.indexOf(popKana);go("trace");};
+$("pClose").onclick=()=>{sfx.tap();closePop();guideSay("とじるよ");};
+$("pTrace").onclick=()=>{sfx.tap();$("ov").classList.remove("on");trIndex=KANA.indexOf(popKana);guideGo("trace");go("trace");};
 $("ov").addEventListener("click",e=>{if(e.target.id==="ov")closePop();});
 
 /* ===== trace ===== */
@@ -1962,7 +1970,7 @@ function spawnTraceSpark(x,y){
   sp.style.setProperty("--sx",Math.round((Math.random()-0.5)*28)+"px");sp.style.setProperty("--sy",Math.round(-10-Math.random()*18)+"px");
   layer.appendChild(sp);setTimeout(()=>sp.remove(),580);}
 function clearSparks(){const l=$("traceSparkLayer");if(l)l.innerHTML="";}
-document.querySelectorAll(".pen-btn").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setPenMode(b.dataset.pen);guideSay(b.dataset.pen==="normal"?"ふつう":"にじいろ");}));
+document.querySelectorAll(".pen-btn[data-pen]").forEach(b=>b.addEventListener("click",()=>{sfx.tap();setPenMode(b.dataset.pen);guideSay(b.dataset.pen==="normal"?"ふつう":"にじいろ");}));
 window.traceEnhance={TRACE_STARTS,getPenMode:()=>penMode,setPenMode,showStartStar,hideStartStar,spawnTraceSpark,resetRainbowHue};
 /* ===== 1218-12 ひ19: かきじゅん ばんごう・てんせんの やじるし・おてほん さいせい（あ行5文字 試作。Geminiの差分メモ） =====
    せんの いちは Klee One の じ（まんなか・0.78ばい）に かさねて なおした（1218-12 Claude）。1218-13 で か・さ行、1218-14 で た・な行、1218-15 で は・ま行、1218-16 で や・ら・わ行を たして 46字 ぜんぶ。★（TRACE_STARTS）の しくみは のこすが、いまは どの じにも でない */
@@ -2313,7 +2321,7 @@ function startTraceDemo(){
   tipDot.setAttribute("opacity","0");
   st.timer=setTimeout(()=>{
    if(st.cancelled||demoState!==st)return;
-   stopTraceDemo(false);
+   stopTraceDemo(false);traceHow();
   },900);
  }
  function runStep(){
@@ -2357,10 +2365,13 @@ function startTraceDemo(){
  }
  runStep();
 }
+/* 1218-39 ひ47: 「ゆびで なぞって…」は なぞるに はいる たびに 1かい。かきはじめて いたら いわない・ほかの こえを とめない */
+let traceHowLeft=false;
+function traceHow(){if(!traceHowLeft||current!=="trace"||drawing||strokes.length||judged||!speechIdle())return;traceHowLeft=false;guideSay("ゆびで なぞって、はなまるの ボタンを おしてね");}
 const trDemoBtn=$("trDemo");
 if(trDemoBtn)trDemoBtn.onclick=()=>{sfx.tap();cancelAutoDemo();
   /* 1218-19 ひ27: 「おてほん みるよ」の あとで はじめる（とちゅうで おすと とめる は いまのまま） */
-  if(demoState||!voiceGuideOn()){cancelGuideThen();startTraceDemo();return;}
+  if(demoState||!voiceGuideOn()){const was=!!demoState;cancelGuideThen();startTraceDemo();if(was)guideSay("とめたよ");return;}
   const k=KANA[trIndex];
   guideThen("おてほん みるよ",()=>{if(current==="trace"&&KANA[trIndex]===k&&!demoState&&!drawing)startTraceDemo();});};
 window.traceOrder={TRACE_GUIDES,hasTraceGuide,renderTraceGuide,hideTraceGuide,showTraceHint,startTraceDemo,stopTraceDemo,isPlaying:()=>!!demoState};
@@ -2662,7 +2673,7 @@ function checkTrace(){
   }
   window.__lastJudge=r;
 }
-$("trCheck").onclick=()=>{cancelAutoDemo();checkTrace();};
+$("trCheck").onclick=()=>{cancelAutoDemo();cancelGuideThen();checkTrace();};
 $("trClear").onclick=()=>{sfx.tap();cancelAutoDemo();cancelGuideThen();guideSay("けしたよ");strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);drawPad();};
 $("trSay").onclick=()=>say(kanaTalk(KANA[trIndex]));
 /* 1218-17 オーナー お①: おてほん ちゅうに カードを おしたら おてほんを とめて ことばを よむ */
@@ -2736,7 +2747,7 @@ function endQuiz(){
   say(s===QN?nameSay(s+"もん せいかい"):s+"もん せいかい");
   if(s===QN)cheer([["h",nameLine("{name}、 ぜんぶ できたね！ すごーーい！ てんさい！","ぜんぶ できたね！ すごーーい！ てんさい！")],["p","ピヨピヨ！ ぜんぶ だいせいかい！"]],2800,"happy",true);
   else cheer([["h","さいごまで できたね！"],["p","がんばったピヨ！"]],2600);
-  $("rAgain").onclick=()=>{$("ov2").classList.remove("on");startQuiz();};
+  $("rAgain").onclick=()=>{sfx.tap();$("ov2").classList.remove("on");guideLeadSet("もういちど");startQuiz();};
 }
 $("rHome").onclick=()=>{$("ov2").classList.remove("on");go("home");guideSay("おうちに もどるよ");};
 
@@ -2771,7 +2782,7 @@ function renderCombo(){
 }
 function resetCombo(){wCombo=0;renderCombo();}
 document.querySelectorAll(".speed-btn").forEach(b=>b.addEventListener("click",()=>{
-  if(wk)return;sfx.tap();setWhackSpeed(b.dataset.speed);
+  if(wk)return;sfx.tap();setWhackSpeed(b.dataset.speed);guideSay(wSpeed==="normal"?"ふつう":"ゆっくり");
 }));
 function wLater(cur,fn,ms){
   const tid=setTimeout(()=>{
@@ -2939,7 +2950,7 @@ function stopWhack(show){
     say(nameSay(sc+"てん"));
     cheer([["h",nameLine("{name}、 さいごまで できたね！ いっぱい たたけた！","さいごまで できたね！ いっぱい たたけた！")],["p","がんばったピヨ！ ピヨピヨ たいこだね！"]],2600);
   }
-  $("rAgain").onclick=()=>{$("ov2").classList.remove("on");resetWhack();wnShowPick();};
+  $("rAgain").onclick=()=>{sfx.tap();$("ov2").classList.remove("on");resetWhack();wnShowPick();guideSay("もういちど。だれと あそぶ？");};
 }
 
 /* ===== book ===== */
@@ -2965,7 +2976,7 @@ function buildBook(){
   for(let i=0;i<top;i++){const ok=i<n,b=document.createElement("button");b.type="button";b.setAttribute("role","listitem");
     b.className="sticker-slot "+(ok?"is-unlocked":"is-locked");
     if(ok){b.setAttribute("aria-label",STICKER_LIST[i].name+" の シール");b.innerHTML="<span class='sticker-disc'>"+STICKER_LIST[i].svg+"</span><span class='sticker-label'>"+STICKER_LIST[i].name+"</span>";b.onclick=()=>tapSticker(b,i);}
-    else{b.disabled=true;b.setAttribute("aria-label","まだ ひみつの シール");b.innerHTML="<span class='sticker-disc'>?</span><span class='sticker-label'>ひみつ</span>";}
+    else{b.style.cursor="default";b.setAttribute("aria-label","まだ ひみつの シール");b.onclick=()=>{sfx.tap();secretGuide();};b.innerHTML="<span class='sticker-disc'>?</span><span class='sticker-label'>ひみつ</span>";}
     g.appendChild(b);}
   /* 1218-22 ひ30: がんばりシール */
   const gn=Math.min(GANBARI_LIST.length,save.ganbari||0),gg=$("ganbariGrid");gg.innerHTML="";
@@ -2974,12 +2985,12 @@ function buildBook(){
     b.className="sticker-slot "+(ok?"is-unlocked":"is-locked");
     if(ok){b.setAttribute("aria-label","がんばりシール "+gs.name);b.innerHTML="<span class='sticker-disc'>"+gs.svg+"</span><span class='sticker-label'>"+gs.name+"</span>";
       b.onclick=()=>{b.classList.remove("is-pop");void b.offsetWidth;b.classList.add("is-pop");sfx.tap();$("stickerChickBubble").textContent="がんばりシール「"+gs.name+"」！ すごいピヨ！";say(gs.say+" の がんばりシール");};}
-    else{b.disabled=true;b.setAttribute("aria-label","まだ ひみつの がんばりシール");b.innerHTML="<span class='sticker-disc'>?</span><span class='sticker-label'>ひみつ</span>";}
+    else{b.style.cursor="default";b.setAttribute("aria-label","まだ ひみつの がんばりシール");b.onclick=()=>{sfx.tap();guideSay("がんばりシールだよ。にがてな じが できたら もらえるよ");};b.innerHTML="<span class='sticker-disc'>?</span><span class='sticker-label'>ひみつ</span>";}
     gg.appendChild(b);});
   const bg=$("bookGrid");bg.innerHTML="";
   for(let i=top;i<total;i++){const ok=i<n,b=document.createElement("button");b.type="button";b.className="sticker"+(ok?"":" lock");
     if(ok){b.textContent=STICKERS[i];b.setAttribute("aria-label",STICKER_NAMES[i]+" の シール");b.onclick=()=>tapSticker(b,i);}
-    else{b.textContent="？";b.disabled=true;b.setAttribute("aria-label","まだ ひみつの シール");}
+    else{b.textContent="？";b.style.cursor="default";b.setAttribute("aria-label","まだ ひみつの シール");b.onclick=()=>{sfx.tap();secretGuide();};}
     bg.appendChild(b);}
 }
 
@@ -3092,9 +3103,12 @@ function buildBook(){
     'G5', null, 'D5', 'G5',  'C5', null, null, null
   ];
   const BASS = { 0: 'C4', 4: 'C4', 8: 'F4', 12: 'C4', 16: 'C4', 20: 'G3', 24: 'G3', 28: 'C4' };
-  let ctx = null, masterGain = null, bgmGain = null, bgmTimer = null, bgmStep = 0, bgmEnabled = false;
+  const BGM_VOL = 0.085, BGM_DUCK = 0.025;
+  let ctx = null, masterGain = null, bgmGain = null, bgmTimer = null, bgmStep = 0, bgmEnabled = true, bgmTouched = false, duckUntil = 0;
   let soundAllowedFn = () => true;
-  try { bgmEnabled = localStorage.getItem(BGM_KEY) === '1'; } catch (e) { bgmEnabled = false; }
+  /* 1218-39 ひ47: BGMは さいしょから オン（オーナーの選択①）。じぶんで きった きろく（'0'）が ある きかいは オフの まま。
+     鳴りはじめるのは、ひらいて さいしょに 画面を さわった 時から（かってに 鳴りださない） */
+  try { bgmEnabled = localStorage.getItem(BGM_KEY) !== '0'; } catch (e) {}
 
   function ensureCtx() {
     if (!ctx) {
@@ -3106,10 +3120,11 @@ function buildBook(){
       masterGain.gain.value = 1.0;
       masterGain.connect(ctx.destination);
       bgmGain = ctx.createGain();
-      bgmGain.gain.value = 0.085;
+      bgmGain.gain.value = Date.now() < duckUntil ? BGM_DUCK : BGM_VOL;
       bgmGain.connect(masterGain);
+      if (Date.now() < duckUntil) bgmGain.gain.setTargetAtTime(BGM_VOL, ctx.currentTime + (duckUntil - Date.now()) / 1000, 0.12);
     }
-    if (ctx.state === 'suspended') { try { ctx.resume().catch(() => {}); } catch (e) {} }
+    if (ctx.state !== 'running' && ctx.state !== 'closed') { try { ctx.resume().catch(() => {}); } catch (e) {} }
     return ctx;
   }
   function playXylo(freq, dur, vol, dest, delaySec) {
@@ -3127,7 +3142,7 @@ function buildBook(){
     osc1.start(t0); osc2.start(t0); osc1.stop(t0 + dur + 0.02); osc2.stop(t0 + dur + 0.02);
   }
   function tickBgm() {
-    if (!bgmEnabled || !soundAllowedFn() || document.hidden) return;
+    if (!bgmEnabled || !bgmTouched || !soundAllowedFn() || document.hidden) return;
     const c = ensureCtx();
     if (!c || c.state !== 'running') return;
     const note = MELODY[bgmStep];
@@ -3136,7 +3151,7 @@ function buildBook(){
     if (bass && NOTE_HZ[bass]) playXylo(NOTE_HZ[bass], 0.55, 0.35, bgmGain, 0);
     bgmStep = (bgmStep + 1) % MELODY.length;
   }
-  function startBgmLoop() { if (bgmTimer !== null) return; bgmStep = 0; bgmTimer = setInterval(tickBgm, 270); }
+  function startBgmLoop() { if (bgmTimer !== null || !bgmTouched || document.hidden) return; bgmStep = 0; bgmTimer = setInterval(tickBgm, 270); }
   function stopBgmLoop() { if (bgmTimer !== null) { clearInterval(bgmTimer); bgmTimer = null; } }
   function updateBtn() {
     const btn = document.getElementById('bgmBtn');
@@ -3147,14 +3162,22 @@ function buildBook(){
     btn.textContent = active ? '🎵' : (bgmEnabled ? '🔇' : '🎵');
     btn.dataset.off = active ? '' : '1';
   }
-  // よみあげの あいだ BGMを ちいさくする
+  // よみあげの あいだ BGMを ちいさくする（1218-39: こえが おわった 合図で もどす。合図が こない きかいは ms で もどす）
   window.duckBgm = function (ms) {
+    const hold = Math.max(0.4, (ms || 1200) / 1000);
+    duckUntil = Date.now() + hold * 1000;
     if (!ctx || !bgmGain) return;
     const now = ctx.currentTime;
-    const hold = Math.max(0.4, (ms || 1200) / 1000);
     bgmGain.gain.cancelScheduledValues(now);
-    bgmGain.gain.setTargetAtTime(0.025, now, 0.04);
-    bgmGain.gain.setTargetAtTime(0.085, now + hold, 0.12);
+    bgmGain.gain.setTargetAtTime(BGM_DUCK, now, 0.04);
+    bgmGain.gain.setTargetAtTime(BGM_VOL, now + hold, 0.12);
+  };
+  window.unduckBgm = function () {
+    duckUntil = 0;
+    if (!ctx || !bgmGain) return;
+    const now = ctx.currentTime;
+    bgmGain.gain.cancelScheduledValues(now);
+    bgmGain.gain.setTargetAtTime(BGM_VOL, now + 0.25, 0.12);
   };
   // 'tap' / 'pop' / 'ok' / 'miss' / 'sparkle' / 'fanfare'
   window.playSE = function (type) {
@@ -3196,7 +3219,7 @@ function buildBook(){
     setSoundAllowed(fn) { soundAllowedFn = typeof fn === 'function' ? fn : () => true; updateBtn(); },
     syncMuteState() { updateBtn(); },
     toggleBgm() {
-      bgmEnabled = !bgmEnabled;
+      bgmEnabled = !bgmEnabled; bgmTouched = true;
       try { localStorage.setItem(BGM_KEY, bgmEnabled ? '1' : '0'); } catch (e) {}
       if (bgmEnabled) { ensureCtx(); startBgmLoop(); window.playSE('tap'); } else { stopBgmLoop(); }
       updateBtn();
@@ -3208,12 +3231,16 @@ function buildBook(){
   if (btn) btn.addEventListener('click', () => window.himariAudio.toggleBgm());
   updateBtn();
   if (bgmEnabled) startBgmLoop();
-  document.addEventListener('pointerdown', () => {
+  /* ゆびを はなした 時・クリックでも ためす（スマホは おした しゅんかんは まだ 音を 出せない ことが ある） */
+  ['pointerdown', 'pointerup', 'click'].forEach(ev => document.addEventListener(ev, () => {
+    bgmTouched = true;
     if (bgmEnabled && soundAllowedFn()) { ensureCtx(); startBgmLoop(); }
-  }, { passive: true });
+  }, { passive: true }));
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) stopBgmLoop(); else if (bgmEnabled) startBgmLoop();
   });
+  window.addEventListener('pagehide', stopBgmLoop);
+  window.addEventListener('pageshow', () => { if (bgmEnabled) startBgmLoop(); });
 })();
 
 /* ===== start ===== */
@@ -3245,7 +3272,9 @@ let greetLeft=true,greetAway=0,greetT=0;
 function greetDone(){greetLeft=false;clearTimeout(greetT);}
 function greetFree(){return current==="home"&&!document.hidden&&["a2hs","adultModal","setPanel"].every(id=>$(id).hidden)&&!$("ov").classList.contains("on")&&!$("toast").classList.contains("on");}
 function speechIdle(){try{return !speechSynthesis.speaking&&!speechSynthesis.pending;}catch(e){return true;}}
-function greetSpeak(){if(!save.sound)return;say.hook=greetDone;say(GREET_LINE);say.hook=null;say.at=0;}
+let greetAt=0;
+function greetTalking(){return save.sound&&"speechSynthesis" in window&&(greetLeft||(Date.now()-greetAt<4000&&!speechIdle()));}
+function greetSpeak(){if(!save.sound)return;say.hook=()=>{greetAt=Date.now();greetDone();};say(GREET_LINE);say.hook=null;say.at=0;}
 function greetBubble(){const b=$("homeBubble");if(!b)return;
   b.innerHTML="<div><b class='nm-h'>ひまり</b><span>ひまりだよ、</span><span>よろしくね！</span></div>";
   b.classList.add("on","is-greet");clearTimeout(homeBubbleT);homeBubbleT=setTimeout(hideHomeBubble,GREET_MS);}
@@ -3466,7 +3495,7 @@ function wnOpen(){wnPreload();wnMode="all";wnSp="slow";wnShowPick();}
 function wnStop(){wn=null;const s=$("s-whack");s.classList.remove("wani","all","rush","pick");}
 $("wnWho").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnWho=b.dataset.v;try{localStorage.setItem(WN_KEY,wnWho);}catch(_){}sfx.tap();guideSay(wnWho==="wani"?"わにさんと あそぶ":"もぐらさんと あそぶ");wnSeg("wnWho",wnWho);$("wnMd").classList.toggle("off",wnWho!=="wani");});
 $("wnMd").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnMode=b.dataset.v;sfx.tap();guideSay(wnMode==="all"?"どんどん。ぜんぶ たたく":"もじさがし。おだいを たたく");wnSeg("wnMd",wnMode);});
-$("wnSpd").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnSp=b.dataset.v;sfx.tap();wnSeg("wnSpd",wnSp);});
+$("wnSpd").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnSp=b.dataset.v;sfx.tap();guideSay(wnSp==="normal"?"ふつう":"ゆっくり");wnSeg("wnSpd",wnSp);});
 $("wnGo").addEventListener("click",()=>{
   if(!$("s-whack").classList.contains("pick"))return;
   $("s-whack").classList.remove("pick");
@@ -3494,8 +3523,10 @@ function wnPow(o,t,top,ham){const e=document.createElement("div");e.className="w
   setTimeout(()=>{e.remove();if(m)m.remove();},700);}
 function wnClear(){wnL.forEach(o=>{o.c=null;o.w.hidden=true;});$("wnField").querySelectorAll(".wn-pow,.wn-ham").forEach(e=>e.remove());}
 /* 字の こえ: ほかの こえが でている ときは とばす（こえを かさねない・とぎれさせない） */
-function wnSay(ch){const now=Date.now();let busy=false;try{busy=!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));}catch(e){}
+function wnSay(ch){if(wn&&wn.tell)return;const now=Date.now();let busy=false;try{busy=!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));}catch(e){}
   if(busy&&now-wnSaidAt<4000)return;if(now-wnSaidAt<450)return;wnSaidAt=now;say(kk(ch));}
+function wnTell(t,alive){const g=wn,end=Date.now()+3000;if(!g||!voiceGuideOn())return;g.tell=1;
+  (function f(){if(wn!==g)return;if(alive&&!alive()){g.tell=0;return;}if(speechIdle()){g.tell=0;wnSaidAt=Date.now();say(t);return;}if(Date.now()>end){g.tell=0;return;}setTimeout(f,100);})();}
 function wnNewTarget(old){const t=shuffle(KANA.filter(x=>x!==old))[0];$("wTarget").textContent=t;return t;}
 function wnStart(){
   const s=$("s-whack");s.classList.add("wani");s.classList.toggle("all",wnMode==="all");s.classList.remove("rush");
@@ -3509,7 +3540,7 @@ function wnStart(){
 function wnPut(i,ch,gold){const o=wnL[i];o.c={ch,gold,hp:gold?3:1,p:0,out:0};o.w.className=gold?"wn-w gold":"wn-w";o.w.innerHTML=WN_ART.wani(gold?WN_GOLD:WN_COL[rnd(WN_COL.length)])+"<i>"+ch+"</i>"+(gold?"<em>3かい！</em>":"");o.w.hidden=false;wnPos(o);}
 function wnStep(dt){
   const g=wn,was=g.left;g.left-=dt/1000;const sec=String(Math.max(0,Math.ceil(g.left)));if($("wTime").textContent!==sec)$("wTime").textContent=sec;
-  if(was>WN_RUSH&&g.left<=WN_RUSH&&g.mode==="all"){$("s-whack").classList.add("rush");$("wnHint").textContent="わいわい タイム！";sfx.stamp();}
+  if(was>WN_RUSH&&g.left<=WN_RUSH&&g.mode==="all"){$("s-whack").classList.add("rush");$("wnHint").textContent="わいわい タイム！";sfx.stamp();wnTell("わいわい タイムだよ");}
   if(g.left<=0){wnEnd();return;}
   let act=0;
   wnL.forEach(o=>{const c=o.c;if(!c)return;
@@ -3522,7 +3553,7 @@ function wnStep(dt){
     if(e.length){const i=e[rnd(e.length)];g.last=i;let ch,gold=0;
       if(g.mode==="find")ch=wnL.some(o=>o.c&&o.c.ch===g.tg)?shuffle(KANA.filter(x=>x!==g.tg))[0]:g.tg;
       else{ch=KANA[rnd(KANA.length)];if(!g.gold&&g.left<24){gold=1;g.gold=1;}}
-      wnPut(i,ch,gold);sfx.pop();g.nx=Math.max(WN_GAP,g.stay*(rush?.16:.24));}}
+      wnPut(i,ch,gold);sfx.pop();if(gold){const o=wnL[i],c=o.c;wnTell("きんの わにさん。さんかい たたこう",()=>o.c===c&&!c.out&&c.p<.7);}g.nx=Math.max(WN_GAP,g.stay*(rush?.16:.24));}}
 }
 function wnHit(i){
   const g=wn,o=wnL[i],c=o&&o.c;if(!g||!c||c.out)return;
@@ -3543,7 +3574,7 @@ function wnEnd(){
   const ov=$("ov2");ov.style.pointerEvents="none";setTimeout(()=>{ov.style.pointerEvents="";},900);
   ov.classList.add("on");reward(g.hit?"big":"small","sparkle");
   say(nameSay(g.hit?g.hit+"ひき たたいたね！ すごいよ！":"あそんでくれて ありがとう！ つぎは きっと できるよ！"));
-  $("rAgain").onclick=()=>{$("ov2").classList.remove("on");resetWhack();wnShowPick();};
+  $("rAgain").onclick=()=>{sfx.tap();$("ov2").classList.remove("on");resetWhack();wnShowPick();guideSay("もういちど。だれと あそぶ？");};
 }
 function wnResize(){if(typeof current==="undefined"||current!=="whack")return;const s=$("s-whack");
   if(s.classList.contains("pick"))wnShowPick();

@@ -4,7 +4,7 @@
    ・字の形・アイコンは しまった ものを さきに つかう
    ・絵や 字の形は、中身を かえたら かならず 新しい ファイル名に する（おなじ名前だと、前の版の しまい場所や ブラウザの 古い絵が 新しい画面に まざる。1218-34 ひ42）
    ・新しい版を 出す ときは、下の VERSION を index.html の VERSION と おなじに かえる（かえないと 新しい しまい場所に ならない） */
-const VERSION="1218-38";
+const VERSION="1218-39";
 const CACHE="hiraland-"+VERSION;
 const SCOPE=new URL("./",self.location.href).href;
 const PAGE=SCOPE+"index.html";
