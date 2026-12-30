@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-36">
+<meta name="app-version" content="1218-37">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -739,7 +739,7 @@ body.is-home{background:#5DB51E}body.is-home #app{max-width:none;background:none
 .hz #adultBtn>*{display:none}.hz #adultBtn::before{content:"";position:absolute;inset:-7px -2px -14px}
 .hz #adultBtn::after{content:"";position:absolute;left:8%;bottom:9%;height:8%;min-height:3px;width:0;border-radius:9px;background:#BE185D}.hz #adultBtn.is-holding::after{width:84%;transition:width 2s linear}
 #s-home .hz .bubble{display:none;margin:0;max-width:none;box-sizing:border-box;background:#fff;color:#38220F;border:3px solid #F472B6;border-radius:18px;padding:8px 12px;font-weight:700;font-size:16px;line-height:1.4;text-align:center;box-shadow:0 4px 12px #0005;z-index:9;word-break:keep-all;overflow-wrap:anywhere}
-#s-home .hz .bubble.on{display:block}#s-home .hz .bubble::after,#s-home .hz .bubble::before{display:none}#s-home .hz .bubble>div+div,#s-home .hz .bubble .nm-h{display:none}
+#s-home .hz .bubble.is-greet{left:var(--gx)!important;top:var(--gy)!important;width:max-content!important;font-size:var(--gf);line-height:1.3;padding:11px 12px;white-space:nowrap}#s-home .hz .bubble.is-greet.is-land{padding:5px 12px}#s-home .hz .bubble.is-greet::before,#s-home .hz .bubble.is-greet::after{content:"";display:block;position:absolute;margin:0;width:0;height:0;border:solid transparent}#s-home .hz .bubble.is-greet::before{left:-14px;bottom:4px;top:auto;border-width:3px 14px 11px 0;border-right-color:#F472B6}#s-home .hz .bubble.is-greet::after{left:-7px;bottom:8px;top:auto;border-width:2px 9px 7px 0;border-right-color:#fff}#s-home .hz .bubble.is-greet.is-land::before{left:38%;bottom:-15px;border-width:14px 12px 0 3px;border-color:#F472B6 transparent transparent}#s-home .hz .bubble.is-greet.is-land::after{left:calc(38% + 3px);bottom:-8px;border-width:9px 7px 0 2px;border-color:#fff transparent transparent}#s-home .hz .bubble.on{display:block}#s-home .hz .bubble::after,#s-home .hz .bubble::before{display:none}#s-home .hz .bubble>div+div,#s-home .hz .bubble .nm-h{display:none}
 #s-home .weak-box:not(.is-empty){margin-top:12px}
 .setp{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(56,34,15,.4);padding:12px}.setp[hidden]{display:none}
 .setp-card{box-sizing:border-box;width:100%;max-width:380px;max-height:100%;overflow:auto;background:#fff;color:#38220F;border:4px solid var(--hc);border-radius:22px;padding:14px;text-align:center}.setp-card h2{margin:0 0 10px;font-size:19px}
@@ -1164,7 +1164,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-36";
+const VERSION="1218-37";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1423,7 +1423,7 @@ function say(text,onEnd,talker){
     const mine=talker?{}:null;if(mine)say.cur=mine;
     const fin=()=>{if(mine&&say.cur===mine)stopMouth();};
     u.onend=()=>{fin();if(done)setTimeout(done,350);};u.onerror=()=>{fin();if(done)setTimeout(done,350);};
-    speechSynthesis.speak(u);if(talker)startMouth(talker,text);}catch(e){if(done)setTimeout(done,500);}
+    say.at=Date.now();if(say.hook){u.onstart=say.hook;say.hook=null;}speechSynthesis.speak(u);if(talker)startMouth(talker,text);}catch(e){if(done)setTimeout(done,500);}
 }
 
 
@@ -1672,7 +1672,7 @@ function go(name){
   if(name==="trace"){setPenMode("rainbow");setupTrace();fitTraceCard();}
   if(name==="trow")buildTraceRows();
   if(name==="quiz")startQuiz();
-  if(name!=="home")closeSetPanel();
+  if(name!=="home"){closeSetPanel();greetDone();}
   if(name==="home"){quizStreak=0;hideHomeBubble();layoutHome();renderHomeBubble();renderWeakBox();a2hsSoon();}else a2hsClose();
   if(name==="whack"){setWhackSpeed("slow");resetWhack();requestAnimationFrame(fitWhack);}
   if(name==="book")buildBook();
@@ -1804,7 +1804,14 @@ function layoutHome(){
     }
     P(bub,gx*.5,H*.3,Math.min(W*.4,340),0,{height:"auto"});
   }
-  renderZukan();
+  greetPlace(W,H,land,logo,B[0],girl);renderZukan();
+}
+/* 1218-37 ひ45: ひらいた ときの ふきだしの 場所。顔・名札・ボタンの 字を かくさない（たて＝題と ボタンの あいだ、よこ＝ぼうしの 上） */
+function greetPlace(W,H,land,logo,m1,girl){
+  const b=$("homeBubble"),n=(e,k)=>parseFloat(e.style[k])||0;let x,y,f;
+  if(!land){const t=n(logo,"top")+n(logo,"height"),e=n(m1,"top");x=n(m1,"left")+2;f=Math.min(26,(W-x-8-30)/12.2,(e-t-32)/1.3);y=t+1;}
+  else{x=Math.max(8,n(girl,"left")*.3);f=Math.min(26,H*.07,(n(logo,"left")-x-34)/12.2);y=Math.max(4,n(girl,"top")*.2);}
+  b.style.setProperty("--gx",x.toFixed(1)+"px");b.style.setProperty("--gy",y.toFixed(1)+"px");b.style.setProperty("--gf",f.toFixed(1)+"px");b.classList.toggle("is-land",land);
 }
 function renderZukan(){
   const box=$("zkCards"),D=zkDim;if(!box||!D)return;const cw=D.cw,ih=D.ih,n=cw<ih*1.15;
@@ -1826,7 +1833,7 @@ function renderHomeStars(){
   $("homeStars").innerHTML="★".repeat(n)+"<i>"+"★".repeat(5-n)+"</i>";
 }
 function showHomeBubble(){const b=$("homeBubble");if(!b)return;b.classList.add("on");clearTimeout(homeBubbleT);homeBubbleT=setTimeout(hideHomeBubble,5500);}
-function hideHomeBubble(){clearTimeout(homeBubbleT);const b=$("homeBubble");if(b)b.classList.remove("on");}
+function hideHomeBubble(){clearTimeout(homeBubbleT);const b=$("homeBubble");if(b)b.classList.remove("on","is-greet");}
 const THEME_DOT={pastel:"#FFB3C7",himawari:"#FACC15",yumekawa:"#E879F9",mori:"#6FCF97"};
 function renderSetPanel(){const g=$("setGrid");g.innerHTML="";THEMES.forEach(([id,nm])=>{const b=document.createElement("button"),on=save.theme===id;b.type="button";b.className="setp-b"+(on?" is-on":"");b.dataset.theme=id;b.setAttribute("aria-pressed",on?"true":"false");
   b.innerHTML="<i style='background:"+THEME_DOT[id]+"'>"+(on?"✓":"")+"</i><span>"+nm+"</span>";
@@ -3163,15 +3170,47 @@ function getGreetingParts(hasName,d){const slot=getTimeSlot(d);
   if(slot==="day")return{slot,lead:"こんにちは！ ",tail:hasName?" きょうも いっしょに あそぼうね！":"ひまりだよ！ きょうも いっしょに あそぼうね！",chick:"ピヨピヨ！ どの あそびに する？"};
   return{slot,lead:"こんばんは！ ",tail:hasName?" いっしょに あそぼうね！":"ひまりだよ！ いっしょに あそぼうね！",chick:"ピヨピヨ！ どの あそびに する？"};}
 window.himariTalk={getTimeSlot,getGreetingParts,getStreakMessage};
-/* 1218-24 ひ32: おうちの ひまりちゃんを おすと、いまの あいさつを こえで はなす（じぶんからは はなさない） */
+/* 1218-24 ひ32: おうちの ひまりちゃんを おすと、いまの あいさつを こえで はなす（ひらいた ときの ひとことは 下の greet） */
 function homeHimariLine(){const d=$("homeBubble")&&$("homeBubble").firstElementChild;if(!d)return "";
   const c=d.cloneNode(true);const b=c.querySelector("b");if(b)b.remove();return c.textContent.replace(/[「」]/g,"").trim();}
-function homeHimariTalk(){const t=homeHimariLine();if(!t)return;showHomeBubble();setFace("normal");say(t.replace(/！/g,"！ "),null,$("himariChar"));}
+function homeHimariTalk(){greetDone();hideHomeBubble();renderHomeBubble();const t=homeHimariLine();if(!t)return;showHomeBubble();setFace("normal");say(t.replace(/！/g,"！ "),null,$("himariChar"));}
 (function(){const h=$("himariChar");if(!h)return;  const g=$("homeGirl");if(g)g.addEventListener("click",homeHimariTalk);})();
 function renderHomeBubble(d){
   const c=callName();const NAME_TOKEN="\u0001";const g=getGreetingParts(!!c,d);
   $("homeBubble").innerHTML="<div><b class='nm-h'>ひまり</b>「"+nameHTML(c?g.lead+NAME_TOKEN+"、"+g.tail:g.lead+g.tail,c)+"」</div><div><b class='nm-p'>ひよこ</b>「"+nameHTML(g.chick,c)+"」</div>";
 }
+/* 1218-37 ひ45: アプリを ひらいて タイトルが 出た ときに、ひまりちゃんが 1回だけ「ひまりだよ、よろしくね！」（オーナーの おねがい）
+   ・ふきだしは すぐ 出る。こえも すぐ ためす（ホーム画面の アイコンから ひらいた Android の Chrome は、さわる前でも 音を 出せる きまり）
+   ・ブラウザが さわる前の こえを とめた ときは、さいしょに タイトルを さわった ときに 1回だけ はなす。
+     iPhone は だまって とめる（エラーも こない）ので、「はなしはじめた」合図 onstart が 来たかで 見分ける
+   ・ボタンの こえ・おと オン などが 出た ときは、そちらを ゆうせん。ほかの 画面へ 行ったら、その回は もう はなさない
+   ・30分 いじょう はなれて もどったら「また ひらいた」と かぞえる（追加の あんないと おなじ） */
+const GREET_LINE="ひまりだよ、よろしくね！",GREET_MS=4500,GREET_AWAY=30*60000;
+let greetLeft=true,greetAway=0,greetT=0;
+function greetDone(){greetLeft=false;clearTimeout(greetT);}
+function greetFree(){return current==="home"&&!document.hidden&&["a2hs","adultModal","setPanel"].every(id=>$(id).hidden)&&!$("ov").classList.contains("on")&&!$("toast").classList.contains("on");}
+function speechIdle(){try{return !speechSynthesis.speaking&&!speechSynthesis.pending;}catch(e){return true;}}
+function greetSpeak(){if(!save.sound)return;say.hook=greetDone;say(GREET_LINE);say.hook=null;say.at=0;}
+function greetBubble(){const b=$("homeBubble");if(!b)return;
+  b.innerHTML="<div><b class='nm-h'>ひまり</b><span>ひまりだよ、</span><span>よろしくね！</span></div>";
+  b.classList.add("on","is-greet");clearTimeout(homeBubbleT);homeBubbleT=setTimeout(hideHomeBubble,GREET_MS);}
+function greetOpen(){
+  if(!greetLeft)return;if(current!=="home"){greetDone();return;}
+  if(!greetFree()){greetT=setTimeout(greetOpen,800);return;}
+  greetBubble();greetSpeak();}
+document.addEventListener("click",e=>{
+  if(!greetLeft||!save.sound||current!=="home")return;
+  if(Date.now()-(say.at||0)<400){greetDone();return;} /* おした ボタンの こえが 出た */
+  if(!greetFree()||!speechIdle())return;
+  if(e.target&&e.target.closest&&e.target.closest("#a2hsGo,#a2hsHave,#adultBtn"))return;
+  greetBubble();greetSpeak();});
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){greetAway=Date.now();return;}
+  if(!greetAway||Date.now()-greetAway<GREET_AWAY)return;
+  greetLeft=true;clearTimeout(greetT);greetT=setTimeout(greetOpen,600);});
+/* タイトルの 絵が そろってから（ネットが おそい ときも 6びょうで はじめる） */
+(function(){let on=false;const f=()=>{if(on)return;on=true;if(greetLeft){clearTimeout(greetT);greetT=setTimeout(greetOpen,500);}};
+  if(document.readyState==="complete")f();else{window.addEventListener("load",f);setTimeout(f,6000);}})();
 let holdT=null,holdXY=[0,0],draftSuffix="";
 const adultBtn=$("adultBtn");
 function cancelHold(){clearTimeout(holdT);holdT=null;adultBtn.classList.remove("is-holding");}
@@ -3254,7 +3293,7 @@ const A2HS_TEXT={
   iosx:["ホーム画面に おけるよ",["おうちの かたへ：","この","じゅんばんで","できます"],["画面の "+A2HS_IC+"（<b>共有</b>）を おす",A2HS_ADD+" <span>（ない ときは Safariで ひらいてね）</span>","「追加」を おす"]],
   app:["Chromeで ひらいてね",["おうちの かたへ：","LINEなどの","中では","追加","できません"],["画面の メニュー（︙）を おす","ほかの ブラウザで ひらく ボタンを おす","Chromeで ひらいたら 追加できます"]],
   appios:["Safariで ひらいてね",["おうちの かたへ：","LINEなどの","中では","追加","できません"],["画面の メニューを おす","<span>Safariか ほかの ブラウザで</span> <span>ひらく ボタンを おす</span>","Safariで ひらいたら 追加できます"]]};
-function a2hsBusy(){return ["adultModal","resetConfirmModal","setPanel"].some(id=>$(id)&&!$(id).hidden)||$("ov").classList.contains("on")||$("toast").classList.contains("on");}
+function a2hsBusy(){return $("homeBubble").classList.contains("on")||["adultModal","resetConfirmModal","setPanel"].some(id=>$(id)&&!$(id).hidden)||$("ov").classList.contains("on")||$("toast").classList.contains("on");}
 function a2hsSoon(ms){clearTimeout(a2hsT);a2hsT=setTimeout(a2hsShow,ms||1200);}
 function a2hsDraw(kind){const t=A2HS_TEXT[kind];if(!t)return;
   $("a2hs").dataset.kind=kind;$("a2hsT").textContent=t[0];
@@ -3267,7 +3306,7 @@ function a2hsShow(){
   if(a2hsSeen||current!=="home"||!$("a2hs").hidden)return;
   const kind=a2hsKind();if(!kind)return;
   if(kind==="wait"){a2hsSoon(1000);return;}
-  if(document.hidden||a2hsBusy()){a2hsSoon(2500);return;}
+  if(document.hidden||a2hsBusy()){a2hsSoon($("homeBubble").classList.contains("on")?500:2500);return;}
   a2hsDraw(kind);$("a2hs").hidden=false;}
 function a2hsClose(){clearTimeout(a2hsT);const m=$("a2hs");if(m&&!m.hidden){m.hidden=true;a2hsSeen=true;}}
 $("a2hsNo").onclick=()=>{sfx.tap();a2hsClose();};
