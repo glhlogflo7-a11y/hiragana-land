@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-39">
+<meta name="app-version" content="1218-40">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -823,6 +823,40 @@ body[data-scr=book] #app{max-width:900px}#s-book .sticker-grid{max-width:none;gr
 .wn-fish img{height:86%;max-width:74%;object-fit:contain}
 .wn-ham img{display:block;width:100%}.wn-ham{width:calc(var(--ww)*.42);right:-12%;margin-top:calc(var(--ww)*-.08)}.wn-ham .wn-star{position:absolute;left:-32%;top:-32%;width:140%;z-index:-1;animation:wnStar .7s forwards}@keyframes wnStar{0%{scale:.3}20%{scale:1.1}45%{opacity:1}75%,100%{opacity:0}}
 @media (orientation:landscape){#wnField{background-image:url("img/g-wani-bg-yoko.webp")}}
+
+/* ===== 1218-40 ひ48: 字が よめなくても えらべる（えの ボタン）・けっかは「もどる」 ===== */
+.wn-seg button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;overflow:hidden}
+.wn-pi{display:flex;align-items:flex-end;justify-content:center;height:var(--pi,84px);width:100%;gap:2px;pointer-events:none}
+.wn-pi .mg{height:100%;aspect-ratio:300/370;background:url(img/g-mole.webp) center/contain no-repeat}
+.wn-pi .wh{height:92%;aspect-ratio:1/.86;background:url(img/g-wani-green-a.webp) 50% 100%/100% auto no-repeat;-webkit-mask-image:linear-gradient(transparent 0,#000 16%);mask-image:linear-gradient(transparent 0,#000 16%)}.wn-pi .wh.or{background-image:url(img/g-wani-orange-a.webp)}.wn-pi .wh.aq{background-image:url(img/g-wani-aqua-a.webp)}
+.wn-pi .hm{height:78%;aspect-ratio:260/276;background:url(img/g-wani-hammer.webp) center/contain no-repeat;align-self:flex-start;margin-left:-10px}
+.wn-pi.s{--pi:58px}.wn-pi.s .wh{height:74%}.wn-pi .ch{width:46px;height:46px;border-radius:50%;background:#fffaf0;border:3px solid #38220f;box-sizing:border-box;font:600 27px/1 var(--kana);display:flex;align-items:center;justify-content:center;color:#38220f;align-self:center}
+.wn-pi .em{font-size:36px;line-height:1;align-self:center}.wn-pi.t{--pi:42px}
+.wn-seg .is-active{border-width:5px;border-color:#1e6b41;box-shadow:0 0 0 3px #facc15}
+.wn-seg.off{display:none}
+.wn-card .btn .pl{display:inline-block;margin-right:8px}
+#ov2 .btn{display:flex;align-items:center;justify-content:center;gap:6px}#ov2 .btn svg{width:26px;height:26px;flex:none}
+/* けっかの 板が 出ても 左上の おうちボタンは おせる（板より 前に 出す） */
+body.res .top{position:relative;z-index:21}
+body.res-lock #ov2,body.res-lock .top,body.res-lock .top>*{pointer-events:none!important}
+#ov2 .row{flex-wrap:nowrap;gap:8px}#ov2 .btn{flex:1;min-width:0;padding-left:8px;padding-right:8px;white-space:nowrap}
+#s-whack.wani.find .target>span{display:none}#s-whack.wani.find #wnHint{display:block;flex:none;font-size:18px}#s-whack.wani.find .target{justify-content:center;white-space:nowrap}
+@media (orientation:landscape) and (max-height:460px){.wn-card{gap:6px}.wn-pi{--pi:44px}.wn-pi.s{--pi:34px}.wn-pi.t{--pi:26px}.wn-pi .em{font-size:24px}.wn-pi .ch{width:32px;height:32px;font-size:19px;border-width:2px}.wn-seg button{font-size:14px;gap:0;line-height:1.1}.wn-card .btn{min-height:46px}.wn-card.solo .btn{grid-column:1/-1}}
+/* もじさがし: おだいは わにさんと おなじ 丸・おすと もういちど きける。まよって いたら 正しい わにさんが 光る */
+#s-whack.wani .target>b{width:52px;height:52px;border-radius:50%;background:#fffaf0;border:3px solid #38220f;box-sizing:border-box;font:600 31px/1 var(--kana);color:#38220f;display:inline-flex;align-items:center;justify-content:center;flex:none;margin:0 4px}
+#s-whack.wani.all .target>b{display:inline-flex}#s-whack.wani.all #wnHint{flex:none}
+#s-whack.wani.find .target{cursor:pointer}#s-whack.wani.find .target::before{content:"🔊";font-size:24px;margin-right:4px}
+.wn-w.glow i{animation:wnGl .7s infinite alternate;border-color:#d97706}@keyframes wnGl{from{box-shadow:0 0 0 3px #facc15}to{box-shadow:0 0 0 11px #facc15,0 0 26px 12px #fff59d}}
+.wn-w.glow img{filter:drop-shadow(0 0 3px #facc15) drop-shadow(0 0 7px #fde047)}
+/* どんどんの 後半: この字だけ */
+#s-whack.half .target>b{animation:wnBig 1s 3}@keyframes wnBig{50%{transform:scale(1.18);box-shadow:0 0 0 6px #facc15}}
+.wn-ban{position:absolute;z-index:7;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;background:#fffaf0f2;border:4px solid #f6b73c;border-radius:28px;padding:10px 18px;pointer-events:none;white-space:nowrap;color:#38220f;font:700 24px/1 var(--ui);animation:wnBan 2.3s both}
+.wn-ban b{width:84px;height:84px;border-radius:50%;background:#fff;border:4px solid #38220f;box-sizing:border-box;font:600 52px/1 var(--kana);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px #facc15}@keyframes wnBan{0%{opacity:0;scale:.5}12%{opacity:1;scale:1.08}20%,85%{opacity:1;scale:1}100%{opacity:0}}
+/* たべた あと・たたいた あと は 草の 中へ もどる */
+.wn-w.eat img.o,.wn-w.eat i,.wn-w.eat em{display:none}.wn-w.eat img.x{display:block}
+.wn-w .mf{position:absolute;left:50%;bottom:-1.5%;width:52%;height:auto;inset:auto auto -1.5% 50%;transform:translateX(-50%);filter:none}
+.wn-fish.gone{visibility:hidden}.wn-fish.in{animation:wnIn .6s ease-out}@keyframes wnIn{from{transform:translateX(120%)}to{transform:none}}
+@media (orientation:landscape) and (max-width:900px){#s-whack.wani.find #wnHint{font-size:14px}#s-whack.wani.find .target::before{font-size:18px;margin-right:0}#s-whack.wani .target>b{width:44px;height:44px;font-size:26px}}
 </style>
 </head>
 <body>
@@ -1083,12 +1117,10 @@ body[data-scr=book] #app{max-width:900px}#s-book .sticker-grid{max-width:none;gr
     <div id="wnField" aria-label="わにさんが でてくる かわ"></div>
     <div id="wnPick"><div class="wn-card">
       <div class="lab">だれと あそぶ？</div>
-      <div class="wn-seg" id="wnWho"><button type="button" data-v="mole">もぐらさん<small>いまの あそび</small></button><button type="button" data-v="wani">わにさん<small>あたらしい！</small></button></div>
-      <div class="lab">わにさんの あそびかた</div>
-      <div class="wn-seg" id="wnMd"><button type="button" data-v="all">どんどん<small>ぜんぶ たたく</small></button><button type="button" data-v="find">もじさがし<small>おだいを たたく</small></button></div>
-      <div class="lab">はやさ</div>
-      <div class="wn-seg" id="wnSpd"><button type="button" data-v="slow">ゆっくり</button><button type="button" data-v="normal">ふつう</button></div>
-      <button type="button" class="btn g" id="wnGo">スタート！</button>
+      <div class="wn-seg" id="wnWho"><button type="button" data-v="mole"><span class="wn-pi"><i class="mg"></i></span>もぐらさん</button><button type="button" data-v="wani"><span class="wn-pi"><i class="wh"></i></span>わにさん</button></div>
+      <div class="wn-seg" id="wnMd"><button type="button" data-v="all"><span class="wn-pi s"><i class="wh or"></i><i class="wh aq"></i><i class="hm"></i></span>どんどん</button><button type="button" data-v="find"><span class="wn-pi s"><b class="em">🔍</b><b class="ch">あ</b></span>もじさがし</button></div>
+      <div class="wn-seg" id="wnSpd"><button type="button" data-v="slow"><span class="wn-pi t"><b class="em">🐢</b></span>ゆっくり</button><button type="button" data-v="normal"><span class="wn-pi t"><b class="em">🐇</b></span>ふつう</button></div>
+      <button type="button" class="btn g" id="wnGo"><span class="pl" aria-hidden="true">▶</span>スタート！</button>
     </div></div>
     <div class="msg" id="wMsg"></div>
     <div class="row"><button class="btn g" id="wStart">スタート！</button></div>
@@ -1132,8 +1164,8 @@ body[data-scr=book] #app{max-width:900px}#s-book .sticker-grid{max-width:none;gr
     <div class="pic" id="rPic"></div>
     <div class="word" id="rText" style="font-size:24px"></div>
     <div class="row">
-      <button class="btn g" id="rAgain">もういちど</button>
-      <button class="btn w" id="rHome">🏠 おうちへ</button>
+      <button class="btn g" id="rAgain"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25.5 11A11 11 0 1 0 27 16" fill="none" stroke="#38220F" stroke-width="4" stroke-linecap="round"/><path d="M27.5 4v8.500h-8.500z" fill="#38220F"/></svg>もういちど</button>
+      <button class="btn w" id="rHome"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 16H7M15 7l-9 9 9 9" fill="none" stroke="#38220F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>もどる</button>
     </div>
   </div>
 </div>
@@ -1219,7 +1251,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-39";
+const VERSION="1218-40";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1663,7 +1695,7 @@ function renderWeakBox(){
     box.innerHTML="<div class='wk-none'>🎯 "+(any?"にがてな じは いま ないよ！ すごい！":"2かい まちがえた じが ここに でるよ")+"</div>";
     return;}
   box.className="weak-box";
-  const shown=list.slice(0,WEAK_HOME_MAX),more=list.length-shown.length;
+  const shown=ngGroup(list).slice(0,WEAK_HOME_MAX),more=list.length-shown.length;
   box.innerHTML="<div class='wk-head'>🎯 にがてな じ <b>"+list.length+"</b>こ</div>"+
     "<div class='wk-chips'>"+shown.map(k=>"<button type='button' class='wk-chip' data-k='"+k+"' aria-label='"+k+" を れんしゅう'>"+k+"</button>").join("")+
     (more>0?"<span class='wk-more'>ほか "+more+"こ</span>":"")+"</div>";
@@ -1673,7 +1705,7 @@ function renderWeakBox(){
 let traceWeak=null,weakEntering=false;
 function startWeakPractice(first){
   const list=weakList();if(!list.length){renderWeakBox();return;}
-  traceWeak=list;const k=(first&&list.indexOf(first)>=0)?first:list[0];
+  const k=(first&&list.indexOf(first)>=0)?first:list[0];traceWeak=ngGroup(list,k);
   trIndex=KANA.indexOf(k);guideLeadSet("にがて れんしゅう だよ");weakEntering=true;try{go("trace");}finally{weakEntering=false;}
 }
 function updateWeakBar(){const bar=$("weakBar");if(!bar)return;
@@ -1756,7 +1788,8 @@ const NAV_PANELS=[ /* 上に ある ものから */
   [()=>!$("resetConfirmModal").hidden,()=>closeReset()],
   [()=>!$("adultModal").hidden,()=>closeAdult()],
   [()=>!$("setPanel").hidden,()=>closeSetPanel()],
-  [()=>$("ov").classList.contains("on"),()=>closePop()]];
+  [()=>$("ov").classList.contains("on"),()=>closePop()],
+  [()=>current==="whack"&&!$("s-whack").classList.contains("pick"),()=>whackPick()]];
 function navDepth(){return navSt.length+NAV_PANELS.filter(p=>p[0]()).length;}
 /* りれきの ふかさを いまの 画面に あわせる */
 function navSync(){
@@ -1769,7 +1802,7 @@ function navSync(){
 }
 /* 1つ もどす。タイトルで なにも ひらいていない ときは false */
 function navBack(){
-  const p=NAV_PANELS.find(q=>q[0]());if(p){const kid=$("adultModal").hidden;sfx.tap();p[1]();if(kid)guideSay("とじるよ");return true;}
+  const p=NAV_PANELS.find(q=>q[0]());if(p){const kid=$("adultModal").hidden;sfx.tap();p[1]();if(kid&&current!=="whack")guideSay("とじるよ");return true;}
   if(navSt.length<2)return false;
   navSt.pop();const to=navSt[navSt.length-1];sfx.tap();closeAll();
   if(to.n==="trace"&&to.k>=0)trIndex=to.k;
@@ -1792,8 +1825,9 @@ function navStart(){
   try{navH=history.state&&history.state.hira>0?history.state.hira:0;navOn=true;
     if(!navH&&!(history.state&&history.state.hira===0))history.replaceState({hira:0},"");
     const mo=new MutationObserver(navSync);
-    ["resetConfirmModal","adultModal","setPanel","ov"].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:["class","hidden"]}));
+    ["resetConfirmModal","adultModal","setPanel","ov","s-whack"].forEach(id=>mo.observe($(id),{attributes:true,attributeFilter:["class","hidden"]}));
     navSync();}catch(_){navOn=false;}
+  try{new MutationObserver(()=>document.body.classList.toggle("res",$("ov2").classList.contains("on"))).observe($("ov2"),{attributes:true,attributeFilter:["class"]});}catch(_){}
 }
 document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{sfx.tap();guideGo(b.dataset.go);go(b.dataset.go);guideGoAfter(b.dataset.go);}));
 $("homeBtn").onclick=()=>{sfx.tap();closeAll();go("home");guideSay("おうちに もどるよ");};
@@ -2683,6 +2717,23 @@ $("trPrev").onclick=()=>{sfx.tap();if(traceWeak)weakStep(-1);else trIndex=(trInd
 $("trNext").onclick=()=>{sfx.tap();if(traceWeak)weakStep(1);else trIndex=(trIndex+1)%KANA.length;loadKana();};
 $("weakExit").onclick=()=>{sfx.tap();cancelAutoDemo();traceWeak=null;updateWeakBar();guideSay("ふつうの なぞる だよ");setupTrace();};
 
+/* ===== 1218-40 ひ48: いっしょに 見える 字・つづけて 出る 字が、よくない 言葉の 組み合わせに ならない ように する =====
+   ・NG_CODE は 字の番号（あ=00 〜 ん=45）を ならべた 組。じゅんばんは 見ない（左から・右から・上下・出た順の どれでも だめ）
+   ・字を くじで えらぶ 所は、かならず ngPick を とおす。hard＝いま 見えている 字＋すぐ前の 字（かならず 守る）、soft＝その前の 字（えらべる 時だけ 守る） */
+const NG_CODE="002040 0029 0030 010210 010313 010510 010511 010638 0107 0108 010913 010917 011018 011027 0115 011738 011933 012027 0125 012633 013445 0135 013845 0141 02060809 020643 020926 020945 021129 0213 0214 0217 022024 022038 022432 02262945 022932 023138 023238 023542 023641 030430 0306 031617 031833 0342 040530 0411 041219 041315 041442 042038 0421 043943 0508 051120 0512 051543 0525 0532 0545 060845 0610 0611173545 061424 061545 0616 061726 0634 0640 0641 0710 071125 071140 0712 071317 0714 0715 0716 0719 0720 0721 0722 0726 073338 0735 0810 081145 081228 0817 0819 0822 0825 0827 0829 0830 0839 0840 0841 0842 0910 0911 092940 092941 0931 0942 0943 101115 1012 1017 1040 1112 111320 111545 111730 111845 1119 1121 1122 1123 1124 112540 112735 113035 113138 1133 1139 1143 1218 1222 1227 1239 1241 1516 152031 1525 1526 1527 1528 1530 1539 1624 1626 163031 1645 1725 1727 172945 1731 1739 1827 1842 1928 2030 2033 2329 2332 243034 2442 252645 2533 253545 2537 2628 2732 2733 2745 2829 2934 2942 3038 3045 3135 3137 3234 323743 333542 3539 3540 3541 4043";
+const NG_BY={};NG_CODE.split(" ").forEach(w=>{const q=w.match(/../g).map(n=>KANA[+n]);q.forEach(c=>(NG_BY[c]=NG_BY[c]||[]).push(q.filter(x=>x!==c)));});
+function ngBad(ch,win){return (NG_BY[ch]||[]).some(q=>q.every(x=>win.includes(x)));}
+/* 組み合わせの 多い 字だけ 出にくく ならない ように、くじの 6つの うち いちばん 出て いない 字に する */
+const ngCnt={};
+function ngPick(cands,hard,soft){const c=shuffle(cands.slice()),all=hard.concat(soft||[]);let q=c.filter(x=>!ngBad(x,all));if(q.length<4)q=q.concat(c.filter(x=>!q.includes(x)&&!ngBad(x,hard)));
+  if(!q.length)return null;const t=q.slice(0,6).reduce((a,b)=>(ngCnt[b]||0)<(ngCnt[a]||0)?b:a);ngCnt[t]=(ngCnt[t]||0)+1;return t;}
+/* さいきん 出した 字（ちがう 字だけ、新しい 順に 6つ） */
+let ngLast=[];function ngSeen(ch){ngLast=[ch].concat(ngLast.filter(x=>x!==ch)).slice(0,6);}
+/* つづけて こえに 出す おだい（すぐ前の 2つ） */
+let ngTg=[];function ngTarget(t){ngTg=[t].concat(ngTg.filter(x=>x!==t)).slice(0,2);return t;}
+/* にがてな 字: いっしょに 出して よい 字だけ（のこりは、へった 時に 出る） */
+function ngGroup(list,first){const o=first?[first]:[];list.forEach(k=>{if(!o.includes(k)&&!ngBad(k,o))o.push(k);});return list.filter(k=>o.includes(k));}
+
 /* ===== quiz ===== */
 const QN=10;let quiz=null;
 /* 1218-07 ひ11: いっかいめで あたった れんぞくの かず */
@@ -2697,7 +2748,10 @@ function startQuiz(){
   /* 1218-22 ひ30: にがてな じを 3もんまで まぜる */
   const wl=shuffle(weakList()).slice(0,QUIZ_WEAK_MAX);
   const others=shuffle(KANA.filter(x=>!isWeak(x))).concat(shuffle(KANA.filter(x=>isWeak(x)&&wl.indexOf(x)<0)));
-  const qlist=shuffle(wl.concat(others.slice(0,QN-wl.length)));
+  /* 1218-40: つづけて 出る こたえ（3もん ぶん）が よくない 組み合わせに ならない じゅんばん。にがてな 字は はじめに まぜる 場所だけ きめる */
+  const at=shuffle(Array.from({length:QN},(_,i)=>i)).slice(0,wl.length),qlist=[];let owe=0;
+  for(let i=0;i<QN;i++){if(at.includes(i))owe++;const w=wl.filter(x=>!qlist.includes(x)),rest=others.filter(x=>!qlist.includes(x)&&!isWeak(x)),h=qlist.slice(-2);
+    const wk1=owe>0&&w.length?ngPick(w,h):null;if(wk1)owe--;qlist.push(wk1||ngPick(rest,h)||ngPick(KANA.filter(x=>!qlist.includes(x)),h.slice(-1))||rest[0]);}
   quiz={list:qlist,i:0,score:0,miss:false,res:[],timers:[]};
   showQ();
 }
@@ -2710,8 +2764,9 @@ function showQ(){
   $("qDots").innerHTML=Array.from({length:QN},(_,i)=>"<i class='"+(i<quiz.i?(quiz.res[i]?"ok":"ng"):i===quiz.i?"now":"")+"'></i>").join("");
   setPic($("qPic"),k);
   $("qAsk").innerHTML="こえを きいて、あう もじを えらんでね"+(POS[k]?"<br><span class='postag' style='margin:6px 0 0'>ことばの "+POS[k].tag+"</span>":"");
-  const others=shuffle(KANA.filter(x=>x!==k)).slice(0,2);
-  const opts=shuffle([k,...others]);
+  const pv=quiz.i?[quiz.list[quiz.i-1]]:[],nx=quiz.i<QN-1?[quiz.list[quiz.i+1]]:[],oth=[];
+  while(oth.length<2)oth.push(ngPick(KANA.filter(x=>x!==k&&!oth.includes(x)),[k,...oth,...pv.filter(x=>x!==k)],[...nx,...(quiz.op||[])])||ngPick(KANA.filter(x=>x!==k&&!oth.includes(x)),[k,...oth]));
+  const opts=shuffle([k,...oth]);quiz.op=opts;
   const box=$("qChoices");box.innerHTML="";
   opts.forEach(o=>{const b=document.createElement("button");b.className="choice";b.textContent=o;b.onclick=()=>answer(b,o);box.appendChild(b);});
   qLater(()=>say(quizTalk(k)),250);
@@ -2749,7 +2804,9 @@ function endQuiz(){
   else cheer([["h","さいごまで できたね！"],["p","がんばったピヨ！"]],2600);
   $("rAgain").onclick=()=>{sfx.tap();$("ov2").classList.remove("on");guideLeadSet("もういちど");startQuiz();};
 }
-$("rHome").onclick=()=>{$("ov2").classList.remove("on");go("home");guideSay("おうちに もどるよ");};
+let resLockT=0;function resLock(){document.body.classList.add("res-lock");clearTimeout(resLockT);resLockT=setTimeout(()=>document.body.classList.remove("res-lock"),1200);}
+function whackPick(){closeAll();stopWhack(false);wnStop();hideCheer();stopSpeech();resetWhack();wnShowPick();guideSay("だれと あそぶ？");}
+$("rHome").onclick=()=>{sfx.tap();$("ov2").classList.remove("on");if(current==="whack"){whackPick();return;}go("home");guideSay("おうちに もどるよ");};
 
 /* ===== whack ===== */
 const W_TIME=40;let wk=null;
@@ -2813,7 +2870,7 @@ function buildField(){
 }
 function resetWhack(){
   buildField();wk=null;$("wTime").textContent=W_TIME;$("wScore").textContent=0;
-  $("wTarget").textContent=KANA[rnd(KANA.length)];
+  $("wTarget").textContent=ngTarget(ngPick(KANA,[...ngTg,...ngLast.slice(0,1)],ngLast)||ngPick(KANA,ngTg));
   $("wMsg").textContent=save.bestWhack?"いちばん: "+save.bestWhack+" てん":"";
   $("wStart").style.display="";
   resetCombo();$("wSpeedBox").hidden=false;
@@ -2856,7 +2913,9 @@ function spawn(){
   const need=1+cur.decoys;
   const candidates=[0,1,2,3,4,5,6,7,8].filter(i=>!cur.lastHoles.includes(i));
   const pool=candidates.length>=need?shuffle(candidates):shuffle([0,1,2,3,4,5,6,7,8]);
-  const decoyChars=shuffle(KANA.filter(x=>x!==cur.target)).slice(0,cur.decoys);
+  const decoyChars=[],prev=(cur.seen||[]);ngSeen(cur.target);
+  while(decoyChars.length<cur.decoys){const no=[cur.target,...decoyChars],c=KANA.filter(x=>!no.includes(x));decoyChars.push(ngPick(c,[...no,...prev],ngLast)||ngPick(c,no));}
+  decoyChars.forEach(ngSeen);cur.seen=decoyChars;
   const pairs=[[pool[0],cur.target]];
   decoyChars.forEach((ch,k)=>pairs.push([pool[k+1],ch]));
   pairs.forEach(([idx,ch])=>{
@@ -2903,7 +2962,7 @@ function hitMole(m,e){
       cheer([["h","やったー！ 5れんぞく！"],["p","てんさい ピヨ！"]],1800,"happy",true);
     }
     if(cur.hits%6===0){
-      const t=shuffle(KANA.filter(x=>x!==cur.target))[0];
+      const t=ngPick(KANA.filter(x=>x!==cur.target),[cur.target,...ngTg,...(cur.seen||[])],ngLast)||ngPick(KANA.filter(x=>x!==cur.target),[cur.target,...(cur.seen||[])]);ngTarget(t);
       cur.target=t;$("wTarget").textContent=t;
       wLater(cur,()=>say("こんどは「"+kk(t)+"」"),300);
       toast("こんどは「"+t+"」！",1400);
@@ -2934,7 +2993,7 @@ function stopWhack(show){
   const st=Math.min(5,Math.floor(sc/30));if(st)addStamp(st);
   $("rPic").textContent=best&&sc>0?"🏆":sc>=60?"🌟":"😊";
   $("rText").innerHTML="<b>"+sc+"</b> てん！"+(best&&sc>0?"<br><span style='font-size:20px'>いちばんの きろく！</span>":"")+(st?"<br><span style='font-size:18px'>スタンプ +"+st+"</span>":"");
-  $("ov2").classList.add("on");
+  resLock();$("ov2").classList.add("on");
   /* 1218-08 ひ14: 0てんの ときは ちいさい花火と やさしい ことば */
   if(sc===0){
     reward("small","ok");
@@ -2950,7 +3009,7 @@ function stopWhack(show){
     say(nameSay(sc+"てん"));
     cheer([["h",nameLine("{name}、 さいごまで できたね！ いっぱい たたけた！","さいごまで できたね！ いっぱい たたけた！")],["p","がんばったピヨ！ ピヨピヨ たいこだね！"]],2600);
   }
-  $("rAgain").onclick=()=>{sfx.tap();$("ov2").classList.remove("on");resetWhack();wnShowPick();guideSay("もういちど。だれと あそぶ？");};
+  $("rAgain").onclick=()=>{sfx.tap();$("ov2").classList.remove("on");resetWhack();$("wStart").click();};
 }
 
 /* ===== book ===== */
@@ -3487,13 +3546,13 @@ let wnPre=null;
 function wnPreload(){if(wnPre)return;wnPre=[...WN_COL,WN_GOLD].flatMap(c=>[c+"-a",c+"-b"]).concat("bg-tate","bg-yoko","kusa","fish","hammer","pop").map(t=>{const i=new Image();i.src=WN_IMG(t);if(i.decode)i.decode().catch(()=>{});return i;});}
 function wnSeg(id,v){[...$(id).children].forEach(b=>{const a=b.dataset.v===v;b.classList.toggle("is-active",a);b.setAttribute("aria-pressed",a?"true":"false");});}
 function wnShowPick(){
-  const s=$("s-whack");s.classList.remove("wani","all","rush");s.classList.add("pick");
-  wnSeg("wnWho",wnWho);wnSeg("wnMd",wnMode);wnSeg("wnSpd",wnSp);$("wnMd").classList.toggle("off",wnWho!=="wani");
+  const s=$("s-whack");s.classList.remove("wani","all","find","rush","half");s.classList.add("pick");
+  wnSeg("wnWho",wnWho);wnSeg("wnMd",wnMode);wnSeg("wnSpd",wnSp);$("wnMd").classList.toggle("off",wnWho!=="wani");$("wnMd").parentNode.classList.toggle("solo",wnWho!=="wani");
   const t=document.querySelector(".top").getBoundingClientRect();s.style.setProperty("--pt",Math.round(t.bottom+4)+"px");
 }
 function wnOpen(){wnPreload();wnMode="all";wnSp="slow";wnShowPick();}
-function wnStop(){wn=null;const s=$("s-whack");s.classList.remove("wani","all","rush","pick");}
-$("wnWho").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnWho=b.dataset.v;try{localStorage.setItem(WN_KEY,wnWho);}catch(_){}sfx.tap();guideSay(wnWho==="wani"?"わにさんと あそぶ":"もぐらさんと あそぶ");wnSeg("wnWho",wnWho);$("wnMd").classList.toggle("off",wnWho!=="wani");});
+function wnStop(){wn=null;const s=$("s-whack");s.classList.remove("wani","all","find","rush","half","pick");}
+$("wnWho").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnWho=b.dataset.v;try{localStorage.setItem(WN_KEY,wnWho);}catch(_){}sfx.tap();guideSay(wnWho==="wani"?"わにさんと あそぶ":"もぐらさんと あそぶ");wnSeg("wnWho",wnWho);$("wnMd").classList.toggle("off",wnWho!=="wani");$("wnMd").parentNode.classList.toggle("solo",wnWho!=="wani");});
 $("wnMd").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnMode=b.dataset.v;sfx.tap();guideSay(wnMode==="all"?"どんどん。ぜんぶ たたく":"もじさがし。おだいを たたく");wnSeg("wnMd",wnMode);});
 $("wnSpd").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnSp=b.dataset.v;sfx.tap();guideSay(wnSp==="normal"?"ふつう":"ゆっくり");wnSeg("wnSpd",wnSp);});
 $("wnGo").addEventListener("click",()=>{
@@ -3510,71 +3569,96 @@ function wnFit(){
     for(let i=0;i<n;i++){const d=document.createElement("div");d.className="wn-lane";d.innerHTML=`<div class="wn-kusa">${WN_ART.kusa}</div><div class="wn-w" hidden></div><div class="wn-rope"></div><div class="wn-fish">${WN_ART.fish}</div>`;
       d.addEventListener("pointerdown",e=>{e.preventDefault();wnHit(i);});f.appendChild(d);wnL.push({d,w:d.querySelector(".wn-w"),c:null});}}
   const r=f.getBoundingClientRect();f.style.setProperty("--ww",Math.floor(Math.min(wnL[0].d.clientWidth,r.height*.42))+"px");
-  wnL.forEach(o=>{o.H=o.d.clientHeight;o.h=0;if(o.c){o.c.q=0;wnPos(o);}});
+  wnL.forEach(o=>{o.H=o.d.clientHeight;o.h=0;if(o.c){o.c.q=0;o.c.by=undefined;if(!o.c.out)wnPos(o);}});
 }
 /* はじめの 2わり強の じかんで 字が くさから ぜんぶ 出る 所まで すすみ、そのあと ゆっくり すすむ（字を よむ じかんを とる。ぜんぶの じかんは おなじ） */
-const WN_OUT=.22;
+const WN_HALF=20,WN_PAIR=250;
+/* 後半の 別の字は、にている字を さける */
+const WN_NITA=["あおめぬの","いりこにけは","うつらちさき","えんそて","かやせ","くへしひ","すむみ","たなに","とをて","はほまけ","ふゆ","るろちら","れわねぬ","もしま","よまは"];
+function wnWin(){return [...new Set(wnL.filter(o=>o.c).map(o=>o.c.ch).concat(wn&&wn.tg?[wn.tg]:[],ngLast.slice(0,3)))];}
+function wnOther(t,far){const c=KANA.filter(x=>x!==t),w=[...new Set(wnWin().concat(t))];return ngPick(far?c.filter(x=>!WN_NITA.some(q=>q.includes(x)&&q.includes(t))):c,w,ngLast)||ngPick(c,w)||t;}
+const WN_OUT=.22,WN_BACK=1500,WN_HITBACK=850,WN_SET=5,WN_GLOW=.42;
 function wnY(o){const y0=-o.h+o.H*.1,y1=o.H*.77-o.h,c=o.c,p=Math.min(1,c.p);
   if(!c.q){const e=o.w.querySelector("i"),y=o.H*.2-(e.offsetTop-e.offsetHeight/2);c.q=Math.min(.85,Math.max(WN_OUT,(y-y0)/(y1-y0)))||WN_OUT;}
   return y0+(y1-y0)*(p<WN_OUT?p/WN_OUT*c.q:c.q+(1-c.q)*(p-WN_OUT)/(1-WN_OUT));}
+/* もどる: 今いる所から 草の うしろまで、はじめ ゆっくり */
+function wnBackPos(o,t){const c=o.c;if(!o.h)o.h=o.w.offsetHeight;if(c.by===undefined)c.by=wnY(o);const e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;o.w.style.transform="translate(-50%,"+(c.by+(-o.h+o.H*.02-c.by)*e).toFixed(1)+"px)";}
 function wnPos(o){if(!o.h)o.h=o.w.offsetHeight;o.w.style.transform="translate(-50%,"+wnY(o).toFixed(1)+"px)";}
 function wnPow(o,t,top,ham){const e=document.createElement("div");e.className="wn-pow";e.textContent=t;e.style.top=top;o.d.appendChild(e);let m=null;
   if(ham){m=document.createElement("div");m.className="wn-ham";m.innerHTML=WN_ART.ham;m.style.top=(wnY(o)+o.h-o.w.offsetWidth*WN_HAM)+"px";o.d.appendChild(m);}
   setTimeout(()=>{e.remove();if(m)m.remove();},700);}
-function wnClear(){wnL.forEach(o=>{o.c=null;o.w.hidden=true;});$("wnField").querySelectorAll(".wn-pow,.wn-ham").forEach(e=>e.remove());}
+function wnClear(){wnL.forEach(o=>{o.c=null;o.w.hidden=true;o.d.querySelector(".wn-fish").classList.remove("gone","in");});$("wnField").querySelectorAll(".wn-pow,.wn-ham,.wn-ban").forEach(e=>e.remove());}
 /* 字の こえ: ほかの こえが でている ときは とばす（こえを かさねない・とぎれさせない） */
 function wnSay(ch){if(wn&&wn.tell)return;const now=Date.now();let busy=false;try{busy=!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));}catch(e){}
   if(busy&&now-wnSaidAt<4000)return;if(now-wnSaidAt<450)return;wnSaidAt=now;say(kk(ch));}
 function wnTell(t,alive){const g=wn,end=Date.now()+3000;if(!g||!voiceGuideOn())return;g.tell=1;
   (function f(){if(wn!==g)return;if(alive&&!alive()){g.tell=0;return;}if(speechIdle()){g.tell=0;wnSaidAt=Date.now();say(t);return;}if(Date.now()>end){g.tell=0;return;}setTimeout(f,100);})();}
-function wnNewTarget(old){const t=shuffle(KANA.filter(x=>x!==old))[0];$("wTarget").textContent=t;return t;}
+function wnNewTarget(old){const c=KANA.filter(x=>x!==old),t=ngPick(c,[...new Set(wnWin().concat(ngTg))],ngLast)||ngPick(c,wnL.filter(o=>o.c).map(o=>o.c.ch).concat(old||[]));ngSeen(t);ngTarget(t);$("wTarget").textContent=t;return t;}
 function wnStart(){
-  const s=$("s-whack");s.classList.add("wani");s.classList.toggle("all",wnMode==="all");s.classList.remove("rush");
-  $("wnHint").textContent="でてきた わにさんを たたこう！";$("wTime").textContent=W_TIME;$("wScore").textContent=0;resetCombo();
+  const s=$("s-whack");s.classList.add("wani");s.classList.toggle("all",wnMode==="all");s.classList.toggle("find",wnMode==="find");s.classList.remove("rush","half");
+  $("wnHint").textContent=wnMode==="all"?"ぜんぶ たたこう！":"を さがそう！";$("wTime").textContent=W_TIME;$("wScore").textContent=0;resetCombo();
   wnFit();wnClear();
-  const g={left:W_TIME,hit:0,bite:0,miss:0,tg:wnNewTarget(""),nx:W_START_DELAY,last:-1,gold:0,max:0,mode:wnMode,stay:W_SPEED[wnSp]};wn=g;
-  wnSaidAt=Date.now();say(g.mode==="all"?"でてきた わにさんを たたこう":"「"+kk(g.tg)+"」を たたこう");
+  const g={left:W_TIME,hit:0,bite:0,miss:0,tg:wnNewTarget(""),nx:W_START_DELAY,last:-1,gold:0,set:0,chg:0,half:0,rd:null,max:0,mode:wnMode,stay:W_SPEED[wnSp]};wn=g;
+  wnSaidAt=Date.now();say(g.mode==="all"?"でてきた わにさんを ぜんぶ たたこう。「"+kk(g.tg)+"」":"「"+kk(g.tg)+"」を たたこう");
   let a=performance.now();
   requestAnimationFrame(function lp(b){if(wn!==g)return;let dt=Math.min(120,Math.max(0,b-a));a=b;while(dt>0&&wn===g){wnStep(Math.min(dt,40));dt-=40;}requestAnimationFrame(lp);});
 }
-function wnPut(i,ch,gold){const o=wnL[i];o.c={ch,gold,hp:gold?3:1,p:0,out:0};o.w.className=gold?"wn-w gold":"wn-w";o.w.innerHTML=WN_ART.wani(gold?WN_GOLD:WN_COL[rnd(WN_COL.length)])+"<i>"+ch+"</i>"+(gold?"<em>3かい！</em>":"");o.w.hidden=false;wnPos(o);}
+function wnPut(i,ch,gold){ngSeen(ch);const o=wnL[i];o.c={ch,gold,hp:gold?3:1,p:0,out:0};o.w.style.transition="";o.w.className=gold?"wn-w gold":"wn-w";o.d.querySelector(".wn-fish").classList.remove("gone");o.w.innerHTML=WN_ART.wani(gold?WN_GOLD:WN_COL[rnd(WN_COL.length)])+"<i>"+ch+"</i>"+(gold?"<em>3かい！</em>":"");o.w.hidden=false;wnPos(o);}
+/* 後半に はいる: 字は その時の ままで「こんどは この字だけ」。大きい 丸と こえで しらせる */
+function wnHalf(g){g.half=1;g.chg=0;g.rd=null;g.nx=Math.max(g.nx,1200);$("s-whack").classList.add("half");$("wnHint").textContent="だけ たたこう！";sfx.stamp();
+  const e=document.createElement("div");e.className="wn-ban";e.innerHTML="<b>"+g.tg+"</b><span>だけ！</span>";$("wnField").appendChild(e);setTimeout(()=>e.remove(),2300);wnTell("こんどは「"+kk(g.tg)+"」だけ たたこう");}
+/* 後半は 正解1ぴき＋別の字1ぴきの 組で 出る（だから ちょうど 半分）。まえの 組が おわってから つぎの 組 */
+function wnPairs(g,act){
+  const free=wnL.map((o,i)=>i).filter(i=>!wnL[i].c);
+  if(!g.rd){if(act)return;const q=g.tell?[1]:shuffle([1,0]);if(free.length<q.length)return;g.rd=q;}
+  if(!free.length)return;const i=free[rnd(free.length)],t=g.rd.shift();let gold=0;if(t&&!g.gold){gold=1;g.gold=1;}
+  wnPut(i,t?g.tg:wnOther(g.tg,true),gold);sfx.pop();if(g.rd.length)g.nx=WN_PAIR;else{g.rd=null;g.nx=WN_PAIR;}}
 function wnStep(dt){
   const g=wn,was=g.left;g.left-=dt/1000;const sec=String(Math.max(0,Math.ceil(g.left)));if($("wTime").textContent!==sec)$("wTime").textContent=sec;
-  if(was>WN_RUSH&&g.left<=WN_RUSH&&g.mode==="all"){$("s-whack").classList.add("rush");$("wnHint").textContent="わいわい タイム！";sfx.stamp();wnTell("わいわい タイムだよ");}
+  if(g.mode==="all"&&!g.half&&g.left<=WN_HALF)wnHalf(g);
+  if(was>WN_RUSH&&g.left<=WN_RUSH&&g.mode==="all"){$("s-whack").classList.add("rush");sfx.stamp();wnTell("あと すこし！");}
   if(g.left<=0){wnEnd();return;}
   let act=0;
   wnL.forEach(o=>{const c=o.c;if(!c)return;
-    if(c.out){c.out-=dt;if(c.out<=0){o.c=null;o.w.hidden=true;}return;}
+    if(c.out){c.out-=dt;const T=c.eat?WN_BACK:WN_HITBACK,W=c.eat?250:350;wnBackPos(o,Math.min(1,Math.max(0,(T-c.out-W)/(T-W))));
+      if(c.out<=0){o.c=null;o.w.hidden=true;if(c.eat){const f=o.d.querySelector(".wn-fish");f.classList.remove("gone","in");void f.offsetWidth;f.classList.add("in");}}return;}
     act++;c.p+=dt/g.stay;wnPos(o);
-    if(c.p>=1.08){if(g.mode==="all"||c.ch===g.tg){g.bite++;wnPow(o,"ぱくっ♪","88%");const f=o.d.querySelector(".wn-fish");f.classList.remove("eat");void f.offsetWidth;f.classList.add("eat");}o.c=null;o.w.hidden=true;}});
+    if(c.p>=1.08){if(c.ch===g.tg){g.bite++;wnPow(o,"ぱくっ♪","88%");o.d.querySelector(".wn-fish").classList.add("gone");o.w.insertAdjacentHTML("beforeend",'<img class="mf" src="img/g-wani-fish.webp" alt="">');o.w.classList.add("eat");o.w.classList.remove("glow");c.eat=1;c.out=WN_BACK;}else{c.eat=0;c.out=WN_HITBACK;}act--;return;}
+    if((g.mode==="find"||g.half)&&c.ch===g.tg&&c.p>WN_GLOW&&!c.gl){c.gl=1;o.w.classList.add("glow");}});
   g.max=Math.max(g.max,act);g.nx-=dt;
-  const rush=g.left<=WN_RUSH,lim=g.mode==="find"?2:rush?wnL.length:g.left>30?1:2;
+  const lim=g.mode==="find"?2:g.chg?0:g.left>30?1:2;
+  if(g.chg&&!act&&!wnL.some(o=>o.c)&&(speechIdle()||(g.chg+=dt)>2000)){g.chg=0;g.tg=wnNewTarget(g.tg);wnSaidAt=Date.now();say("つぎは「"+kk(g.tg)+"」");g.nx=Math.max(g.nx,500);}
+  if(g.half){if(g.nx<=0)wnPairs(g,act);return;}
   if(g.nx<=0&&act<lim){const e=wnL.map((o,i)=>i).filter(i=>!wnL[i].c&&i!==g.last);
     if(e.length){const i=e[rnd(e.length)];g.last=i;let ch,gold=0;
-      if(g.mode==="find")ch=wnL.some(o=>o.c&&o.c.ch===g.tg)?shuffle(KANA.filter(x=>x!==g.tg))[0]:g.tg;
-      else{ch=KANA[rnd(KANA.length)];if(!g.gold&&g.left<24){gold=1;g.gold=1;}}
-      wnPut(i,ch,gold);sfx.pop();if(gold){const o=wnL[i],c=o.c;wnTell("きんの わにさん。さんかい たたこう",()=>o.c===c&&!c.out&&c.p<.7);}g.nx=Math.max(WN_GAP,g.stay*(rush?.16:.24));}}
+      if(g.mode==="find")ch=wnL.some(o=>o.c&&!o.c.out&&o.c.ch===g.tg)?wnOther(g.tg):g.tg;
+      else{ch=g.tg;if(!g.gold&&g.left<24){gold=1;g.gold=1;}}
+      wnPut(i,ch,gold);sfx.pop();if(gold){const o=wnL[i],c=o.c;wnTell("きんの わにさん。さんかい たたこう",()=>o.c===c&&!c.out&&c.p<.7);}g.nx=Math.max(WN_GAP,g.stay*.24);}}
 }
 function wnHit(i){
-  const g=wn,o=wnL[i],c=o&&o.c;if(!g||!c||c.out)return;
-  if(g.mode==="find"&&c.ch!==g.tg){g.miss++;sfx.ng();wnPow(o,"ちがうよ","60%");return;}
+  const g=wn,o=wnL[i],c=o&&o.c;if(!g||!c)return;if(c.out){if(c.eat&&!c.bye){c.bye=1;sfx.tap();wnPow(o,"またね♪","45%");}return;}
+  if(c.ch!==g.tg){g.miss++;sfx.ng();wnPow(o,"ちがうよ","60%");wnL.forEach(q=>{if(q.c&&!q.c.out&&q.c.ch===g.tg){q.c.gl=1;q.w.classList.add("glow");}});if(speechIdle()){wnSaidAt=Date.now();say("「"+kk(g.tg)+"」だよ");}return;}
   c.hp--;sfx.ok();wnPow(o,c.hp?"ぽこ！":"ぽこっ！","84%",true);
   if(c.hp){c.p=Math.max(WN_OUT,c.p-.12);return;}
-  o.w.classList.add("hit");c.out=350;g.hit+=c.gold?3:1;$("wScore").textContent=g.hit;
+  o.w.classList.remove("glow");o.w.classList.add("hit");c.out=WN_HITBACK;if(g.half)wnL.forEach(q=>{if(q.c&&!q.c.out&&q.c.ch!==g.tg)q.c.out=WN_HITBACK;});g.hit+=c.gold?3:1;$("wScore").textContent=g.hit;
   if(g.mode==="find"&&g.hit%5===0){g.tg=wnNewTarget(g.tg);wnSaidAt=Date.now();say("こんどは「"+kk(g.tg)+"」");toast("こんどは「"+g.tg+"」！",1400);}
   else wnSay(c.ch);
+  if(g.mode==="all"&&++g.set>=WN_SET&&!g.half){g.set=0;g.chg=1;}
 }
+$("s-whack").querySelector(".target").addEventListener("click",()=>{if(wn&&wn.mode==="find"){wnSaidAt=Date.now();say("「"+kk(wn.tg)+"」を たたこう");}});
+/* じかんに なったら、のこりの わにさんも 草へ もどる（きゅうに きえない） */
+function wnHome(){wnL.forEach(o=>{const c=o.c,w=o.w;if(!c)return;o.c=null;w.classList.remove("glow");w.style.transition="transform .9s ease-in-out";w.style.transform="translate(-50%,"+(-(o.h||w.offsetHeight)-4)+"px)";setTimeout(()=>{if(!o.c){w.hidden=true;w.style.transition="";}},950);});$("wnField").querySelectorAll(".wn-fish.gone").forEach(f=>f.classList.remove("gone"));}
 function wnEnd(){
-  const g=wn;wn=null;window.__wnLast=g;wnClear();$("s-whack").classList.remove("rush");
-  const k=g.mode==="all"?"bestWani":"bestWaniFind",best=g.hit>(+save[k]||0);if(best){save[k]=g.hit;store();}
-  const st=Math.min(5,Math.floor(g.hit/(g.mode==="all"?5:3)));if(st)addStamp(st);
+  const g=wn;wn=null;window.__wnLast=g;wnHome();$("s-whack").classList.remove("rush","half");
+  const k=g.mode==="all"?"bestWani2":"bestWaniFind",best=g.hit>(+save[k]||0);if(best){save[k]=g.hit;store();}
+  const st=Math.min(5,Math.floor(g.hit/3));if(st)addStamp(st);
   $("rPic").textContent=best&&g.hit>0?"🏆":g.hit>=10?"🌟":"😊";
   $("rText").innerHTML="<b>"+g.hit+"</b> ひき！"+(best&&g.hit>0?"<br><span style='font-size:20px'>いちばんの きろく！</span>":"")+"<br><span style='font-size:18px'>わにさん「また あそぼう！」</span>"+(st?"<br><span style='font-size:18px'>スタンプ +"+st+"</span>":"");
-  /* れんだの さいごの 1回で「もういちど」「おうちへ」を おして しまわない ように、0.9びょうは うけつけない */
-  const ov=$("ov2");ov.style.pointerEvents="none";setTimeout(()=>{ov.style.pointerEvents="";},900);
+  /* れんだの さいごの 1回で「もういちど」「もどる」や 上の おうちを おして しまわない ように、1.2びょうは うけつけない（resLock） */
+  resLock();const ov=$("ov2");
   ov.classList.add("on");reward(g.hit?"big":"small","sparkle");
   say(nameSay(g.hit?g.hit+"ひき たたいたね！ すごいよ！":"あそんでくれて ありがとう！ つぎは きっと できるよ！"));
-  $("rAgain").onclick=()=>{sfx.tap();$("ov2").classList.remove("on");resetWhack();wnShowPick();guideSay("もういちど。だれと あそぶ？");};
+  $("rAgain").onclick=()=>{sfx.tap();$("ov2").classList.remove("on");wnStart();};
 }
 function wnResize(){if(typeof current==="undefined"||current!=="whack")return;const s=$("s-whack");
   if(s.classList.contains("pick"))wnShowPick();
