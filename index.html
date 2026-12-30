@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-42">
+<meta name="app-version" content="1218-43">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -868,6 +868,78 @@ body.res-lock #ov2,body.res-lock .top,body.res-lock .top>*{pointer-events:none!i
 .wn-w .mf{position:absolute;left:50%;bottom:-1.5%;width:52%;height:auto;inset:auto auto -1.5% 50%;transform:translateX(-50%);filter:none}
 .wn-fish.gone{visibility:hidden}.wn-fish.in{animation:wnIn .6s ease-out}@keyframes wnIn{from{transform:translateX(120%)}to{transform:none}}
 @media (orientation:landscape) and (max-width:900px){#s-whack.wani.find #wnHint{font-size:14px}#s-whack.wani.find .target::before{font-size:18px;margin-right:0}#s-whack.wani .target>b{width:44px;height:44px;font-size:26px}}
+/* ===== 1218-41 ひ55: コインおとし ===== */
+#s-coin{padding:0;position:relative;overflow:hidden}
+body[data-scr=coin] #app{height:calc(var(--vh,1vh)*100);min-height:0;overflow:hidden;max-width:none;padding:0}body[data-scr=coin] .top{display:none}
+#s-coin i{font-style:normal}
+/* 場所と 大きさは JS の CO_FIT（完成予定図の 点）から きめる。--u＝予定図の 1点が なんpxか */
+.co-bk{position:absolute;inset:0;background:linear-gradient(#a9dbe3 50%,#fbe9b4 50%)}.co-bk.w{inset:-30px;background:var(--bg) center/cover;filter:blur(16px)}
+.co-v{position:absolute;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none}.co-v.l{box-shadow:0 0 14px rgba(90,50,0,.35)}
+.co-v>*,#s-coin>span,#s-coin>button,#coB{position:absolute;box-sizing:border-box}
+#coBg,#coHk{background:var(--bg) 0 0/100% 100% no-repeat}#coCv{display:block}
+#coUs.hop{animation:coHop .5s ease-in-out 4}#coKu.hop{animation:coHop .5s ease-in-out .25s 4}@keyframes coHop{50%{transform:translateY(-9%)}}
+.co-fk{display:none;place-items:center;background:#fff;border:calc(var(--u)*6) solid #7a4a30;border-radius:50%;font-weight:700;font-size:calc(var(--u)*var(--fs,40));color:#5a321c;white-space:nowrap}.co-fk.on{display:grid;animation:popin .4s cubic-bezier(.3,1.6,.6,1)}
+.co-fk::after{content:"";position:absolute;bottom:calc(var(--u)*-26);left:38%;width:calc(var(--u)*24);height:calc(var(--u)*30);background:#fff;border:calc(var(--u)*6) solid #7a4a30;border-width:0 calc(var(--u)*6) calc(var(--u)*6) 0;transform:skewX(38deg) rotate(12deg);clip-path:polygon(0 0,130% 0,130% 130%,60% 130%)}#coF2::after{left:56%;transform:skewX(-20deg) rotate(20deg)}
+#coKan{display:grid;place-items:center;font-size:calc(var(--u)*60);line-height:1;color:#ffd257;-webkit-text-stroke:calc(var(--u)*12) #a65b22;paint-order:stroke fill;white-space:nowrap}#coB{cursor:pointer}
+#s-coin[data-m=s] #coKan{display:none}
+#coB i{position:absolute;overflow:hidden;color:#d9365e}#coB .st{position:absolute;left:0;right:0;top:0;height:100%}#coB .c{height:100%;display:grid;grid-template-rows:1.5fr 1fr;place-items:center}#coB .c.ic{grid-template-rows:1fr}#coB .ic img{width:62%;height:auto}#coB.win{animation:coWin 1s ease-in-out 3}@keyframes coWin{50%{box-shadow:0 0 0 calc(var(--m)*18) rgba(255,224,60,.95);border-radius:calc(var(--m)*36)}}#coB i:nth-child(2){color:#2b9560}#coB i:nth-child(3){color:#3a72b8}
+#coB b{font-family:var(--kana);font-weight:700;font-size:calc(var(--m)*138);line-height:1;-webkit-text-stroke:.035em currentColor}#coB .p{height:100%;width:78%;min-height:0;display:grid;place-items:center}#coB i.stop b{animation:popin .4s cubic-bezier(.3,1.6,.6,1)}
+.co-fd{display:flex;align-items:center;justify-content:center;gap:calc(var(--m)*10);color:#5a321c;font-weight:700;line-height:1.15;white-space:nowrap}.co-fd.card{background:#fdf6e6;border-radius:calc(var(--m)*30)}
+.co-fd img,.co-fd svg{height:calc(var(--m)*76);width:auto;flex:none}.co-fd span{font-size:calc(var(--m)*33)}.co-fd b{display:block;font-size:calc(var(--m)*62);line-height:1.02}.co-fd b small{font-size:.62em}.co-fd.up b{animation:popin .4s}.co-fd.lg b{font-size:calc(var(--m)*48);line-height:1.3}.co-fl{position:absolute;left:0;top:0;z-index:6;pointer-events:none}.co-fd em{position:absolute;right:2%;top:calc(var(--m)*-52);font-style:normal;font-weight:700;font-size:calc(var(--m)*66);line-height:1;color:#ffd257;-webkit-text-stroke:calc(var(--m)*10) #a65b22;paint-order:stroke fill;opacity:0;animation:coUp 2.4s ease-out}.card.co-fd em{right:auto;left:calc(100% + var(--m)*8);top:calc(50% - var(--m)*33)}@keyframes coUp{0%{opacity:0;transform:translateY(60%) scale(.5)}15%,75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-20%)}}
+#s-coin .co-bt{padding:0;border:0;background:center/100% 100% no-repeat;-webkit-tap-highlight-color:transparent}.co-bt::before{content:"";position:absolute;inset:-5px}.co-bt:active{transform:scale(.94)}
+#coOto{border-radius:24%!important;background:#fdf4df!important;border:calc(var(--m)*9) solid #fbdc97!important;box-shadow:0 0 0 calc(var(--m)*4) #b9793f,0 calc(var(--m)*8) 0 calc(var(--m)*3) #b9793f}#coOto svg{width:86%;display:block;margin:auto}
+#coTapB{padding:0;border:0;background:none;-webkit-tap-highlight-color:transparent}#coTapB img{position:absolute;display:block}
+#coTapB:active .bt,#coTapB.dn .bt{transform:translateY(3px);filter:brightness(.95)}#coTapB.hand .bt{animation:coPu 1s ease-in-out infinite}@keyframes coPu{50%{transform:scale(1.045)}}#coTapB.wait .bt{filter:saturate(.6) brightness(.96)}#coTapB.zero .bt{filter:grayscale(.8);opacity:.75}
+#coTapB .co-hint{position:absolute;pointer-events:none;border-radius:999px;box-shadow:0 0 0 0 rgba(255,224,60,.95);display:none}#coTapB.hand .co-hint{display:block;animation:coHi 1s ease-in-out infinite}@keyframes coHi{50%{box-shadow:0 0 0 calc(var(--u)*34) rgba(255,224,60,.95)}}
+#coTapB .sq{display:none}#coTapB.l{border:calc(var(--m)*18) solid #f3b3a0;border-radius:26px;background:#fdf5e2;box-shadow:0 0 0 2px #b9793f,0 5px 0 1px #b9793f;color:#5a321c;font-weight:700;overflow:hidden}#coTapB.l>img,#coTapB.l .co-hint{display:none!important}#coTapB.l .sq{position:absolute;inset:4%;display:grid;place-items:center;align-content:center;gap:4%;font-size:min(calc(var(--m)*56),22px);line-height:1.3}#coTapB.l .sq img{position:static;width:min(58%,calc(var(--h)*.42*1.39))}#coTapB.l:active,#coTapB.l.dn{transform:translateY(3px);filter:brightness(.95)}#coTapB.l.hand{animation:coHi 1s ease-in-out infinite}#coTapB.l.zero{filter:grayscale(.8);opacity:.75}
+/* 「○○ ゲット！」の カード（わくは 予定図の え） */
+#coCard{background:var(--card-img) 0 0/100% 100% no-repeat;color:#6b3d22;text-align:center;animation:popin .35s cubic-bezier(.3,1.5,.6,1);cursor:pointer;z-index:3}#coCard[hidden]{display:none}#coCard>*{position:absolute;left:0;right:0;margin:auto}
+#coCard .rb{top:1.6%;height:9.6%;display:flex;align-items:center;justify-content:center;line-height:1;font-size:calc(var(--u)*var(--rs,60));color:#fff;-webkit-text-stroke:calc(var(--u)*11) #a65b22;paint-order:stroke fill;white-space:nowrap}
+#coCard .pc{top:20%;width:45%;height:40.5%;display:grid;place-items:center}#coCard .pc .pic-img,#coB .p .pic-img{width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;object-fit:contain;border:0;padding:0;margin:0;box-shadow:none;background:none;border-radius:0;mix-blend-mode:multiply}#coCard .pc .pic-himari,#coB .p .pic-himari{display:block;width:88%;height:88%}#coCard .pc .pic-himari svg,#coB .p .pic-himari svg{width:100%;height:100%}
+#coCard .wd{-webkit-text-stroke:.03em currentColor;top:60.5%;height:18%;line-height:1;display:grid;place-items:center;grid-auto-flow:column;justify-content:center;font-size:calc(var(--u)*var(--ws,112));font-weight:700;font-family:var(--kana);white-space:nowrap}#coCard .wd b{color:#e8662a}
+#coCard .kj{top:81%;width:32%;height:13.6%;line-height:1;border-radius:999px;background:#f0883a;color:#fff;display:grid;place-items:center;font-family:var(--kana);font-size:calc(var(--u)*62)}
+.pic-himari svg{max-width:100%}
+/* 板は 台の上だけ。上の ボタン（もどる・おと）は いつも おせる */
+#coEnd,#coNone{position:absolute;inset:0;z-index:22;background:rgba(60,35,10,.45);display:grid;place-items:center;padding:8px 14px;overflow:auto}
+#coEnd[hidden],#coNone[hidden]{display:none}
+.co-c{box-sizing:border-box;width:min(100%,420px);background:#fef7e6;color:#5a321c;border:7px solid #fbd68a;outline:2px solid #b9793f;border-radius:34px;padding:14px;display:grid;justify-items:center;gap:8px;animation:popin .35s cubic-bezier(.3,1.5,.6,1)}
+.co-row{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;width:100%}
+.co-row button{min-height:72px;border-radius:22px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:700;color:#38220F;border:3px solid #7a4a1c;box-shadow:0 5px 0 rgba(90,50,0,.28)}
+.co-row button svg{width:40px;height:40px;flex:none}.co-row .a{background:#bfe3ff}.co-row .g{background:#8fdc8a}.co-row .w{background:#f1ece2}
+body.res-lock #coEnd,body.res-lock #coNone{pointer-events:none!important}
+.co-e{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.co-e div.k{border-radius:18px;background:#fff7dc;border:3px solid #ffd76b;padding:6px 4px;display:grid;justify-items:center;cursor:pointer}
+.co-e .k b{font-family:var(--kana);font-size:min(15vw,64px);line-height:1.1;color:#38220F}.co-e .pc{width:80%;aspect-ratio:1;display:grid;place-items:center}
+.co-end-t{font-size:24px;font-weight:700;text-align:center}.co-st{font-size:20px;font-weight:700}
+#coEnd .co-row button{flex-direction:column;gap:0;font-size:min(18px,4.7vw);white-space:nowrap;padding:6px 2px}
+.co-hm{width:min(28vw,110px)}.co-hm svg{width:100%;height:auto;display:block}
+/* コインの 数 */
+.co-n{display:flex;align-items:center;gap:4px;background:#fff7dc;border:3px solid #7a4a1c;border-radius:999px;padding:2px 12px 2px 4px;font-style:normal;font-size:26px;font-weight:700;color:#38220F;line-height:1;white-space:nowrap}.co-n svg,.co-n img{width:38px;height:38px;flex:none;object-fit:contain}.co-n.up{animation:popin .4s}
+.co-go{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.co-go button{padding:0;border:0;background:none;display:grid;gap:4px;justify-items:center;color:#38220F}.co-go button:first-child{grid-column:1/3}.co-go img.b{width:100%;border-radius:18px;display:block;box-shadow:0 4px 0 rgba(90,50,0,.28)}.co-go button:first-child img.b{width:min(76%,calc(var(--vh,1vh)*30),250px)}#coNone .co-hm{width:min(24vw,96px,calc(var(--vh,1vh)*11))}#coNone .co-c{gap:6px;padding:10px 12px}#coNone .co-end-t{font-size:min(23px,6.2vw);line-height:1.3}#coNone .co-row button{min-height:58px}
+.co-g{display:flex;justify-content:center;gap:0}.co-g svg,.co-g img{width:24px;height:24px;margin:0 -3px;object-fit:contain}
+/* べんきょうで コインを もらった しるし（おすところは かくさない・さわれない） */
+#coGet{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:40;pointer-events:none;display:none;align-items:center;gap:2px;background:#fff7dc;border:3px solid #f6b73c;border-radius:999px;padding:3px 14px;font-size:22px;font-weight:700;color:#38220F;white-space:nowrap}#coGet svg,#coGet img{width:30px;height:30px;margin:0 -3px;object-fit:contain}#coGet b{margin-left:8px}#coGet.sm{padding:1px 8px;font-size:17px;border-width:2px}#coGet.sm svg,#coGet.sm img{width:24px;height:24px}#coGet.sm b{margin-left:5px}#coGet.on{display:flex;animation:popin .4s cubic-bezier(.3,1.6,.6,1)}
+.co-in .co-n{font-size:22px;padding:1px 10px 1px 3px;display:inline-flex;margin-top:4px}.co-in .co-n svg,.co-in .co-n img{width:30px;height:30px}
+/* スタンプちょうの 入口 */
+.co-in{width:100%;max-width:420px;margin:0 auto 12px;border-radius:24px;border:4px solid #f6b73c;background:linear-gradient(#fff6d6,#ffe49a);box-shadow:0 5px 0 #d99a2b;display:flex;align-items:center;gap:12px;padding:8px 14px 8px 10px;color:#38220F}
+.co-in:active{transform:translateY(3px);box-shadow:0 2px 0 #d99a2b}
+.co-in .p{width:92px;height:84px;flex:none;object-fit:contain}.co-in span{flex:1;font-size:22px;font-weight:700;text-align:center;line-height:1.25}.co-in svg.go{width:44px;height:44px;flex:none}
+.co-zk{margin:14px auto 0;max-width:520px;width:100%}.co-zk h3{margin:0 0 6px;text-align:center;font-size:18px;color:var(--ink)}
+.co-zg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.co-zg button{padding:2px;border-radius:14px;background:var(--card);border:2px solid #ffd76b;display:grid;justify-items:center;min-height:74px;align-content:center;color:var(--ink)}
+.co-zg button b{font-family:var(--kana);font-size:22px;line-height:1.1}.co-zg .p{width:44px;height:44px;display:grid;place-items:center}.co-zg .p .pic-img{width:100%;height:100%;object-fit:contain;border:0;padding:0;margin:0;border-radius:8px}.co-zg .p .pic-himari{width:36px;display:block}
+.co-zg button.no{border:2px dashed #cdbfae;background:transparent}.co-zg button.no .p{filter:grayscale(1);opacity:.28}.co-zg button.no b{opacity:.45}.co-zg i{display:block}
+/* え: 白い ふちどりを けして、わくの 大きさに そろえる */
+.co-c .pc .pic-img,.co-zg .p .pic-img{width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;border:0;box-shadow:none;background:none}
+.co-c .pc{min-height:0}.co-c .pc .pic-himari,.co-zg .p .pic-himari{width:86%;height:86%}.co-c .pc .pic-himari svg{width:100%;height:100%}
+@media (orientation:landscape){
+ #coEnd .co-c{width:min(100%,640px);gap:6px}#coEnd .co-hm{display:none}.co-e .k{grid-template-columns:auto auto;align-items:center}.co-e .pc{width:min(16vw,96px)}.co-e .k b{font-size:min(9vw,60px)}
+}
+@media (max-height:460px){#coEnd .co-row button{flex-direction:row;gap:6px}#coEnd{padding:3px 6px}.co-c{padding:8px 10px}.co-row button{min-height:54px}.co-c .wd{font-size:22px}.co-end-t{font-size:19px}.co-st{font-size:16px}}
+@media (orientation:landscape) and (max-height:460px){#coEnd .co-c{width:min(100%,680px);grid-template-columns:1.7fr 1fr;padding:6px 10px}#coEnd .co-end-t,#coEnd .co-st{display:none}#coEnd .co-row{grid-template-columns:1fr!important}.co-e .k{grid-template-columns:1fr}.co-e .pc{width:min(13vw,60px)}.co-e .k b{font-size:44px}}
+@media (orientation:landscape){.co-go{grid-template-columns:repeat(3,1fr)}.co-go button:first-child{grid-column:auto}.co-go button:first-child img.b{width:100%}#coNone .co-c{width:min(100%,640px)}#coNone .co-hm{display:none}#coNone .co-end-t br{display:none}}
+@media (orientation:landscape) and (max-height:460px){#coNone .co-c{grid-template-columns:1fr auto;padding:5px 10px;gap:4px 10px}#coNone .co-end-t{grid-column:1/3;font-size:16px}#coNone .co-go img.b{height:calc(var(--vh,1vh)*28);width:auto!important;max-width:100%}#coNone .co-row{width:auto}#coNone .co-row button{padding:4px 12px;flex-direction:column;gap:0}.co-g svg,.co-g img{width:18px;height:18px}}
+@media (orientation:portrait) and (max-height:620px){#coNone .co-hm{display:none}}
 </style>
 </head>
 <body>
@@ -1136,6 +1208,30 @@ body.res-lock #ov2,body.res-lock .top,body.res-lock .top>*{pointer-events:none!i
     <div class="row"><button class="btn g" id="wStart">スタート！</button></div>
   </section>
 
+  <!-- コインおとし（1218-41 ひ55） -->
+  <section class="screen" id="s-coin">
+    <i class="co-bk" id="coBk"></i>
+    <div class="co-v" id="coV">
+      <i id="coBg"></i><canvas id="coCv" aria-label="コインおとしの だい"></canvas><i id="coHk"></i>
+      <b id="coKan" aria-hidden="true">スロット</b><img id="coUs" alt=""><img id="coKu" alt=""><span class="co-fk" id="coF1"></span><span class="co-fk" id="coF2"></span>
+      <div id="coCard" role="button" aria-label="もういちど きく" hidden><b class="rb" id="coRb"></b><div class="pc" id="coPic"></div><div class="wd" id="coWd"></div><b class="kj" id="coBig"></b></div>
+    </div>
+    <div id="coB" role="button" aria-label="スロット（とまった もじを きく）"><i></i><i></i><i></i></div>
+    <span class="co-fd" id="coN" role="img"></span><span class="co-fd" id="coZ" role="img"></span>
+    <button type="button" class="co-bt" id="coHome" aria-label="もどる"></button><button type="button" class="co-bt" id="coZk" aria-label="ずかん"></button><button type="button" class="co-bt" id="coOto" aria-label="おと"></button>
+    <button type="button" id="coTapB" aria-label="ここを おして コインを おとす"></button>
+    <div id="coEnd" hidden><div class="co-c">
+      <div class="co-hm" id="coHm" aria-hidden="true"></div><div class="co-end-t">3こ でたよ！</div>
+      <div class="co-e" id="coE"></div><div class="co-st">スタンプ +1</div>
+      <div class="co-row" style="grid-template-columns:1fr 1fr"><button type="button" class="g" id="coAgain"></button><button type="button" class="w" id="coBack"></button></div>
+    </div></div>
+    <div id="coNone" hidden><div class="co-c">
+      <div class="co-hm" id="coHm2" aria-hidden="true"></div><div class="co-end-t">べんきょうすると <br>コインが もらえるよ！</div>
+      <div class="co-go" id="coGo"></div>
+      <div class="co-row" style="grid-template-columns:1fr"><button type="button" class="w" id="coBack2"></button></div>
+    </div></div>
+  </section>
+
   <!-- book -->
   <section class="screen" id="s-book">
     <div class="bignum">スタンプ <b id="bookCount">0</b> こ<br><small style="color:var(--sub)">5こ たまるごとに シールが ふえるよ</small></div>
@@ -1261,7 +1357,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-42";
+const VERSION="1218-43";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1462,6 +1558,214 @@ GB_RAINBOW.map((c,i)=>{const a0=i*72-90,a1=a0+86,r=34,cx=50,cy=50,p=a=>[cx+r*Mat
 ];
 window.ganbariSVGs={LIST:GANBARI_LIST};
 
+/* ===== コインおとし: うごきの 計算（画面なしでも うごく。sim.mjs と アプリが おなじ物を つかう） =====
+   たかさ 0＝おく の かべ、D＝手まえの はし。台（棚）の 先 S が 行ったり来たり。
+   layer0＝棚の上（棚と いっしょに うごき、おくの かべで とまる）、layer1＝下の 台（棚の 先に おされる）。
+   おされた時だけ うごく（はずみ なし）＝ かるい・ばらつきが すくない。よこは いつも かべ＝コインは よこに こぼれない。
+   台は いつも いっぱい（2026-12-31 オーナー）。r＝ぶつかる 大きさ、R＝見える 大きさ（すこし 重なって 見える）。
+   F＝カプセルの 足もとの 大きさ（コインは ここまで 近よれる＝カプセルの まわりも すきまなし）。
+   コインを 1まい 足すと、台ぜんたいが すこし 前へ おされる。カプセルも いっしょに はこばれて 落ちる。
+   push＝手まえの カプセルを 台が おす 時に すこし 足す（いつかは かならず 落ちる）。コインの のこりが LOW まい いかの 時は もうすこし 足す（なくなりにくい）。
+   go＝コインを 入れて すこしの 間だけ おす（なにも しないで まっていても 落ちない） */
+const CO={W:300,D:300,R:18.5,r:15.4,K:31,F:20,CAPS:5,S0:64,S1:112,T:2.6,MAX:95,HOLES:[52,150,248],AIM:.5,GAP:800,HELP:1,STEP:7,FIRST:8,LOW:3,LOWP:10,PX:[45,105,165,225,255],/* はじめの 場所 */START:[[70,262],[225,232],[130,205],[255,176],[45,150]]};
+function coWorld(rnd){const w={t:0,S:CO.S0,b:[],since:0,rnd,ev:[],off:[],push:0,go:0},d=CO.r*2;
+  for(let y=CO.D-CO.r-1,q=0;y>CO.S1+CO.r-6;y-=d*.87,q++)for(let x=CO.r+(q%2)*CO.r;x<=CO.W-CO.r+1;x+=d+.35)w.b.push({x:x+rnd()*1.5,y:y+rnd()*1.5,r:CO.r,l:1,c:Math.floor(rnd()*3),a:0});
+  for(let i=0;i<9;i++)w.b.push({x:20+i*32.5+rnd()*4,y:18+rnd()*26,r:CO.r,l:0,c:Math.floor(rnd()*3),a:0});return w;}
+function coCaps(w){return w.b.filter(o=>o.cap);}
+/* つぎに 落ちそうな カプセル（いちばん 手まえ） */
+function coFront(w){let m=null;for(const o of w.b)if(o.cap&&(!m||o.y>m.y))m=o;return m;}
+/* カプセルを 1こ おく。まわりの コインだけ どける。at が あれば その 場所 */
+function coCap(w,k,at){const L=coCaps(w),free=CO.PX.slice().sort((p,q)=>{const d=x=>Math.min(999,...L.map(o=>Math.hypot(o.x-x,(o.y-170)*.8)));return d(q)-d(p)||w.rnd()-.5;});
+  const x=at?at.x:Math.min(CO.W-CO.K,Math.max(CO.K,free[0]+(w.rnd()-.5)*12)),y=at?at.y:w.S+CO.K+2;
+  w.b=w.b.filter(o=>o.cap||!(o.l===1&&Math.hypot(o.x-x,o.y-y)<CO.F+CO.r-5));const c={x,y,r:CO.K,l:1,k,cap:true,z:at?0:.8,n:w.n=(w.n||0)+1};w.b.push(c);return c;}
+/* はじめの 台を おちつかせる: カプセルは うごかさず、はみ出た・重なりすぎた コインを どける（なんど はいりなおしても 前へ すすまない） */
+function coRest(w){const L=coCaps(w).map(o=>[o,o.x,o.y]);for(let i=0;i<60;i++){coSolve(w);for(const [o,x,y] of L){o.x=x;o.y=y;}}
+  w.b=w.b.filter(o=>o.cap||(o.y<=CO.D-1&&!(o.l===1&&L.some(([c])=>Math.hypot(c.x-o.x,c.y-o.y)<CO.F+o.r-3))));coFull(w);}
+/* すきまに コインを 足す（台を いっぱいに） */
+function coFull(w,z){let n=0;for(let y=CO.D-CO.r-1;y>w.S+CO.r;y-=5)for(let x=CO.r;x<=CO.W-CO.r;x+=5)if(!w.b.some(o=>o.l===1&&Math.hypot(o.x-x,o.y-y)<(o.cap?CO.F+CO.r-3:CO.r*2-4))){w.b.push({x,y,r:CO.r,l:1,c:Math.floor(w.rnd()*3),a:0,z:z||0});n++;}return n;}
+/* おとす 場所は アプリが えらぶ（ボタンは 1つ）: AIM の わりあいで、手まえの カプセルの うしろ */
+function coDrop(w,left){const hot=coHot(w),h=w.rnd()<CO.AIM?hot:(hot+1+Math.floor(w.rnd()*2))%3;if(w.b.length>=CO.MAX)w.b.splice(w.b.findIndex(o=>!o.cap),1);
+  w.b.push({x:CO.HOLES[h]+(w.rnd()-.5)*70,y:24+w.rnd()*18,r:CO.r,l:0,c:Math.floor(w.rnd()*3),a:0,z:1});
+  w.since++;w.go=CO.T*1.6;if(w.since>(w.first?CO.FIRST-6:CO.HELP))w.push+=w.first?9:CO.STEP;if(left<=CO.LOW)w.push+=CO.LOWP;}
+function coSolve(w){const b=w.b.sort((p,q)=>p.y-q.y),far=CO.K*2+8;/* たての じゅんに ならべて、とおい 物は しらべない（はやい） */
+  for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];const dy0=q.y-p.y;if(dy0>far)break;if(p.l!==q.l)continue;
+    const m=p.cap===q.cap?p.r+q.r:CO.F+CO.r;if(dy0>m||dy0<-m)continue;let dx=q.x-p.x,dy=dy0;if(dx>m||dx<-m)continue;let d2=dx*dx+dy*dy;if(d2>=m*m)continue;
+    let d=Math.sqrt(d2);if(d<.01){dx=.1;dy=.1;d=.14;}const o=(m-d)/d*.5,wp=p.cap===q.cap?1:p.cap?.7:1.3;p.x-=dx*o*wp;p.y-=dy*o*wp;q.x+=dx*o*(2-wp);q.y+=dy*o*(2-wp);}
+  for(const o of b){if(o.x<o.r)o.x=o.r;else if(o.x>CO.W-o.r)o.x=CO.W-o.r;
+    if(o.l===0){if(o.y<o.r)o.y=o.r;}else if(o.y<w.S+o.r)o.y=w.S+o.r;}}
+function coStep(w,dt){w.t+=dt;const p=(1-Math.cos(w.t/CO.T*Math.PI*2))/2,S=CO.S0+(CO.S1-CO.S0)*p,dS=S-w.S;w.S=S;
+  for(const o of w.b){if(o.z>0){o.z-=dt*3.2;if(o.z<=0){o.z=0;w.ev.push("land");}}if(o.l===0)o.y+=dS;}
+  const f=coFront(w);if(w.go>0)w.go-=dt;if(f&&dS>0&&w.push>0&&w.go>0)f.y+=w.push*dS/(CO.S1-CO.S0);
+  for(let i=0;i<4;i++)coSolve(w);
+  for(const o of w.b)if(o.l===0&&o.y>S){o.l=1;o.y=Math.max(o.y,S+o.r*.5);w.ev.push("down");}
+  /* 1どに 落ちる カプセルは 1こだけ。いっしょに 落ちそうな 物は はしで まつ */
+  let out=null;const g=coFront(w);w.b=w.b.filter(o=>{if(o.y>CO.D+(o.cap?4:2)){if(o.cap){if(o!==g){o.y=CO.D+2;return true;}out=o;w.push=0;w.since=0;w.first=false;}else{w.ev.push("coin");w.off.push(o);}return false;}return true;});
+  return out;}
+/* おす 場所＝手まえの カプセルに いちばん 近い ところ */
+function coHot(w){const c=coFront(w);if(!c)return 1;let m=0;CO.HOLES.forEach((x,i)=>{if(Math.abs(x-c.x)<Math.abs(CO.HOLES[m]-c.x))m=i;});return m;}
+/* ===== コインおとし: 画面 ===== */
+/* コインの 数（あとから ここだけで かえられる）: gift＝はじめの プレゼント、trace＝なぞる 1字、quiz＝クイズ 1回（さいごまで）、whack＝もじたたき 1回（さいごまで）。
+   2026-12-31 オーナー「く①」。もらえるのは、いまの スタンプが 1こでも もらえた 時だけ＝かかない・はずれ だけでは ふえない */
+/* まん中の スロット（2026-12-31 オーナー「しは2」）: カプセルを とると ひとりでに 1回 まわる。コインは つかわない・「はずれ」は いわない。
+   p＝おなじ 字が 3つ そろう わりあい、coin＝そろった 時の コイン、ms＝1つずつ とまる 時こく。そろわない 時は 3つとも ちがう 字（2つだけ そろう「おしい」は 出さない） */
+const CO_SLOT={p:1/6,coin:10,ms:[1000,1500,2000]};
+/* 3つ ならべない 字の 番号（ngwords と おなじ 考え） */
+const CO_ZN=[11,16,25];
+/* cap＝カプセルが 落ちた 時の コイン（2026-12-31 オーナー「メダル10枚に」） */
+const CO_GET={gift:10,trace:2,quiz:5,whack:3,cap:10,max:9999};
+/* きろくは save.coin={c:コイン,got:{あ:1,…},n:3こ そろった 回数,box:[いまの かごの 字],caps:[台の 上の カプセル {k,x,y}]}。前からの きろくは さわらない */
+function coRec(){let r=save.coin;if(!r||typeof r!=="object"||Array.isArray(r))r=save.coin={};if(!r.got||typeof r.got!=="object"||Array.isArray(r.got))r.got={};
+  r.c=typeof r.c==="number"&&isFinite(r.c)?Math.min(CO_GET.max,Math.max(0,Math.floor(r.c))):CO_GET.gift;r.n=Math.max(0,Math.floor(+r.n||0));
+  if(!Array.isArray(r.box))r.box=[];r.box=[...new Set(r.box.filter(k=>KANA.includes(k)))].slice(0,2);const seen=r.box.slice(),num=v=>typeof v==="number"&&isFinite(v);r.caps=(Array.isArray(r.caps)?r.caps:[]).filter(o=>o&&KANA.includes(o.k)&&num(o.x)&&num(o.y)&&!seen.includes(o.k)&&seen.push(o.k)).slice(0,CO.CAPS);return r;}
+function coN(){return coRec().c;}
+function coCoin(){return CO_PIC.star?"<img alt='' src='"+CO_PIC.star+"'>":CO_ART.coin;}
+/* べんきょうで コインを もらう: コインの えを もらった 数だけ 見せる（字が よめなくても わかる）。こえは ふやさない（ほめる こえの じゃまを しない） */
+let coGetT=0;
+function coEarn(n){n=Math.floor(n);if(!(n>0))return 0;const r=coRec(),b=r.c;r.c=Math.min(CO_GET.max,r.c+n);store();const g=r.c-b;if(!g)return 0;if(current==="coin"){coNum("n",0,g);coFly("coB",g);return g;}let e=$("coGet");if(!e){e=document.createElement("div");e.id="coGet";document.body.appendChild(e);}
+  e.innerHTML=coCoin().repeat(g)+"<b>+"+g+"</b>";e.style.top=current==="trace"?Math.max(6,Math.round(pad.getBoundingClientRect().top)+3)+"px":"";e.classList.toggle("sm",current==="trace");e.style.left=current==="trace"?Math.round(pad.getBoundingClientRect().left+pad.getBoundingClientRect().width*.51)+"px":"";e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(coGetT);coGetT=setTimeout(()=>e.classList.remove("on"),2600);return g;}
+const CO_ART={
+ coin:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="26" fill="#c98a1a"/><circle cx="32" cy="31" r="26" fill="#ffd23f"/><circle cx="32" cy="31" r="20" fill="#ffe680"/><path d="M32 16l4.6 9.6 10.4 1.4-7.6 7.2 1.9 10.4L32 39.5l-9.3 5.1 1.9-10.4-7.6-7.2 10.4-1.4z" fill="#ff9f1c" stroke="#ff9f1c" stroke-width="2.5" stroke-linejoin="round"/></svg>',
+ say:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h9l12-10v32L15 30H6z" fill="#38220F"/><path d="M33 16q7 8 0 16M38 10q13 14 0 28" fill="none" stroke="#38220F" stroke-width="4" stroke-linecap="round"/></svg>',
+ next:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 7l28 17-28 17z" fill="#38220F" stroke="#38220F" stroke-width="4" stroke-linejoin="round"/></svg>',
+ back:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 16H7M15 7l-9 9 9 9" fill="none" stroke="#38220F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ again:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25.5 11A11 11 0 1 0 27 16" fill="none" stroke="#38220F" stroke-width="4" stroke-linecap="round"/><path d="M27.5 4v8.500h-8.500z" fill="#38220F"/></svg>',
+ mini:'<svg class="p" viewBox="0 0 92 84" aria-hidden="true"><rect x="4" y="4" width="84" height="76" rx="14" fill="#ffc545" stroke="#7a4a1c" stroke-width="3"/><rect x="12" y="24" width="68" height="36" fill="#bfeaf5"/><rect x="12" y="24" width="68" height="13" fill="#ff9fb8"/><g><circle cx="24" cy="15" r="7" fill="#ff9fb8" stroke="#fff" stroke-width="2.5"/><circle cx="46" cy="15" r="7" fill="#8fd6ff" stroke="#fff" stroke-width="2.5"/><circle cx="68" cy="15" r="7" fill="#a9e59a" stroke="#fff" stroke-width="2.5"/></g><circle cx="22" cy="50" r="8" fill="#ffd23f" stroke="#c98a1a" stroke-width="2"/><circle cx="71" cy="49" r="8" fill="#ffd23f" stroke="#c98a1a" stroke-width="2"/><circle cx="47" cy="50" r="13" fill="#fff" stroke="#d6336c" stroke-width="3"/><path d="M34 51a13 13 0 0 0 26 0z" fill="#ff7b92" stroke="#d6336c" stroke-width="3"/><rect x="12" y="62" width="68" height="12" rx="5" fill="#c98a4b"/></svg>'};
+let co=null,coImgs={};
+/* え（ジェミニー）: CO_PIC に ある 名前だけ つかう。よみこみ中は なにも かかない。よめなかった 時だけ プログラムの 丸 */
+const CO_PIC={"bg": "img/g-coin-bg.webp", "oku": "img/g-coin-dai-oku.webp", "star": "img/g-coin-star.webp", "muji": "img/g-coin-muji.webp", "cap0": "img/g-coin-cap-1.webp", "cap1": "img/g-coin-cap-2.webp", "cap2": "img/g-coin-cap-3.webp", "cap3": "img/g-coin-cap-4.webp", "cap4": "img/g-coin-cap-5.webp", "mae0": "img/g-coin-cap-mae-1.webp", "mae1": "img/g-coin-cap-mae-2.webp", "mae2": "img/g-coin-cap-mae-3.webp", "mae3": "img/g-coin-cap-mae-4.webp", "mae4": "img/g-coin-cap-mae-5.webp", "hosi": "img/g-coin-hosi.webp", "onpu": "img/g-coin-onpu.webp", "onpu2": "img/g-coin-onpu2.webp", "usagi": "img/g-coin-usagi.webp", "kuma": "img/g-coin-kuma.webp", "card": "img/g-coin-card.webp", "home": "img/g-coin-home.webp", "zukan": "img/g-coin-zukan.webp", "zukan2": "img/g-coin-zukan2.webp", "btn": "img/g-coin-btn.webp", "tap1": "img/g-coin-tap1.webp", "iri": "img/g-coin-iri.webp"};let coPics={};
+function coPic(n){if(!CO_PIC[n])return null;let i=coPics[n];if(!i){i=coPics[n]=new Image();i.src=CO_PIC[n];}return i.complete&&i.naturalWidth?i:null;}
+function coBad(n){const i=coPics[n];return !CO_PIC[n]||(!!i&&i.complete&&!i.naturalWidth);}
+/* 場所の 表: 数字は ぜんぶ 完成予定図（1449×2576）の 点。えの 場所が かわったら ここだけ なおす。
+   tbl＝コインが うごく 台（y0/h0＝おくの 線と はばの半分、y1/h1＝手まえの 線、top＝おくの 台が 出てくる 線、rise＝おくの 台の 高さ、cx＝まん中）
+   oku＝おくの 台の え（w＝台の はばの 何ばい、lip＝えの 上から 何わりが 上の面か（前に 出た 時は 上の面だけ のばす）、dy＝下の 線から どれだけ 下げる）。[左,上,右,下] */
+const CO_FIT={W:1449,H:2576,side:[[299,1100],[227,1162],[1211,1126]],tbl:{cx:725,y0:1165,h0:318,y1:1712,h1:592,top:1092,rise:52},oku:{w:1,dy:0,lip:.683},cv:[60,1000,1389,2010],hako:[354,1986,1096,2170],box:{x:724,y:1808,pile:1948},
+ us:[66,1858,332,2206],ku:[1098,1905,1390,2205],f1:[187,1753,386,1868],f2:[1085,1763,1267,1873],card:[430,1018,1022,1676],kan:[595,526,857,612],mado:[420,652,1030,1030],win:[[472,712,630,970],[650,712,800,970],[822,712,982,970]],
+ n:[46,108,392,246],z:[1058,108,1402,246],home:[1253,354,1411,513],zk:[1253,540,1449,717],oto:[1266,752,1398,884],tap:[60,2110,1389,2576],btn:[99,2160,1351,2409],tap1:[351,2441,1098,2551],
+ yoko:[505,2168],yokoS:[1010,2168]};
+/* つぎの もじ: まだ でていない もじから（46もじ あつまるまで、なるべく かぶらない）。2こめは にがてな もじ（あれば）。
+   かならず ngPick を とおす。hard＝この回に 出た 字＋すぐ前の 2つ（まえの 回・ほかの あそびの おだいも）。よくない 組に なる 時は、もう 出た 字を まぜる */
+function coPick(done,i,sl){/* done＝この回に 出た 字と、いま 台に ある 字。sl＝スロットに 見えている 字 */const got=coRec().got,no=k=>!done.includes(k),hard=[...new Set(done.concat(ngTg,sl||[]))],F=KANA.filter(no),w=i===1?weakList().filter(no):[];
+  return (w.length&&ngPick(w,hard,ngLast))||ngPick(F.filter(k=>!got[k]),hard,ngLast)||ngPick(F,hard,ngLast)||ngPick(F,done);}
+/* まえの つづきの カプセルも もう1ど しらべる（あいだに ほかの あそびで 出た 字と ならんで よくない 組に ならないように） */
+function coKeepOk(L,done,sl){const u=done.concat(ngTg,sl||[]);return L.filter(o=>{if(done.includes(o.k)||ngBad(o.k,u))return false;u.push(o.k);return true;});}
+function coImg(k){if(!PIC_IMG[k])return null;if(!coImgs[k]){const im=new Image();im.src=PIC_IMG[k];coImgs[k]=im;}return coImgs[k];}
+/* 画面の 形: p＝たて（予定図の とおり）、l＝よこ（台の所を 大きく、ボタンは 右）、s＝ひくい よこ */
+function coLay(){const S=$("s-coin"),box=S.getBoundingClientRect(),W=box.width,H=box.height;if(!W||!H)return;const F=CO_FIT,m=W>H*1.12?(H<430?"s":"l"):"p",y0=m==="p"?0:(m==="l"?F.yoko:F.yokoS)[0],y1=m==="p"?F.H:F.yoko[1];
+  const u=m==="p"?Math.min(W/F.W,H/F.H):Math.min(H/(y1-y0),W*.56/F.W),vw=F.W*u,ox=(W-vw)/2,top=m==="p"?(H-F.H*u)*(ox>1?0:.5):(H-(y1-y0)*u)/2,V=$("coV"),P=(e,x,y,w,h)=>{e=typeof e==="string"?$(e):e;e.style.left=x+"px";e.style.top=y+"px";e.style.width=w+"px";e.style.height=h+"px";};
+  S.style.setProperty("--u",u+"px");S.dataset.m=m;$("coZk").style.backgroundImage="url("+(m==="p"?CO_PIC.zukan:CO_PIC.zukan2)+")";V.classList.toggle("l",m!=="p");$("coBk").classList.toggle("w",ox>1);P(V,ox,top,vw,(y1-y0)*u);const v=(e,R)=>P(e,R[0]*u,(R[1]-y0)*u,(R[2]-R[0])*u,(R[3]-R[1])*u),o=(e,R)=>P(e,ox+R[0]*u,top+(R[1]-y0)*u,(R[2]-R[0])*u,(R[3]-R[1])*u);
+  P("coBg",0,-y0*u,vw,F.H*u);v("coHk",F.hako);const hk=$("coHk").style;hk.backgroundSize=vw+"px "+F.H*u+"px";hk.backgroundPosition=-F.hako[0]*u+"px "+-F.hako[1]*u+"px";v("coUs",F.us);v("coKu",F.ku);v("coF1",F.f1);v("coF2",F.f2);v("coCard",F.card);v("coKan",F.kan);v("coCv",F.cv);
+  const B=$("coB"),T=$("coTapB"),mw=F.mado[2]-F.mado[0],mh=F.mado[3]-F.mado[1];let mu=u;T.classList.toggle("l",m!=="p");["coN","coZ"].forEach(i=>$(i).classList.toggle("card",m!=="p"));
+  if(m==="p"){S.style.setProperty("--m",u+"px");o(B,F.mado);o("coN",F.n);o("coZ",F.z);o("coHome",F.home);o("coZk",F.zk);o("coOto",F.oto);o(T,F.tap);const t=(q,R)=>P(T.querySelector(q),(R[0]-F.tap[0])*u,(R[1]-F.tap[1])*u,(R[2]-R[0])*u,(R[3]-R[1])*u);t(".bt",F.btn);t(".co-hint",F.btn);t(".t1",F.tap1);T.querySelector(".bt").hidden=T.querySelector(".t1").hidden=false;}
+  else{const g=Math.min(12,ox*.06),w=Math.min(ox-g*2,280),X=ox-g-w,R=ox+vw+g,k=Math.min(w/346,m==="s"?H*.17/138:9);S.style.setProperty("--m",k+"px");const fh=138*k;P("coN",X,g,w,fh);P("coZ",X,g*2+fh,w,fh);
+    if(m==="s"){const w2=Math.min(w,(H-fh*2-g*4)*mw/mh);mu=w2/mw;P(B,X+(w-w2)/2,H-g-w2*mh/mw,w2,w2*mh/mw);}else o(B,F.mado);
+    const b=Math.min((w-g*2)/3.25,H*.2);P("coHome",R,g,b,b);P("coZk",R+b+g,g,b*.98,b);P("coOto",R+w-b*.86,g+b*.07,b*.86,b*.86);const th=Math.min(H-b-g*3,w*1.25);P(T,R,b+g*2+(H-b-g*3-th)/2,w,th);T.style.setProperty("--h",th+"px");}
+  B.style.setProperty("--m",mu+"px");B.style.background=m==="s"?"var(--bg) "+-F.mado[0]*mu+"px "+-F.mado[1]*mu+"px/"+F.W*mu+"px "+F.H*mu+"px no-repeat":"none";[...B.children].forEach((e,i)=>{const q=F.win[i];P(e,(q[0]-F.mado[0])*mu,(q[1]-F.mado[1])*mu,(q[2]-q[0])*mu,(q[3]-q[1])*mu);});
+  const c=$("coCv"),d=Math.min(2,window.devicePixelRatio||1);c.width=Math.round((F.cv[2]-F.cv[0])*u*d);c.height=Math.round((F.cv[3]-F.cv[1])*u*d);if(co)coDraw(co);}
+const coSize=coLay;
+function coLetter(k){const d=document.createElement("div");d.className="c";d.innerHTML="<b>"+k+"</b><span class='p'></span>";setPic(d.lastChild,k);return d;}
+function coIcon(n){const d=document.createElement("div");d.className="c ic";d.innerHTML=CO_PIC[n]?"<img alt='' src='"+CO_PIC[n]+"'>":CO_ART.coin;return d;}
+/* L＝3つの 字を そのまま 出す */
+function coShow(L){[...$("coB").children].forEach((e,i)=>{e.className="";e.textContent="";const t=document.createElement("div");t.className="st";t.appendChild(coLetter(L[i]));e.appendChild(t);});}
+/* スロットの 3つの 字。table＝台に 見えている 字、k＝いま とった 字。どの 字も ngPick（よくない 組を よける くじ）を とおす。まえに 出た 字が 6つ あれば その 中から（おさらい） */
+function coSlotPick(table,k){if(Math.random()<CO_SLOT.p&&!CO_ZN.includes(KANA.indexOf(k)))return [k,k,k];const got=coRec().got,L=[],A=KANA.filter(x=>got[x]),base=[...new Set(table.concat(ngTg))];
+  for(let i=0;i<3;i++){const no=x=>!L.includes(x),h=base.concat(L),q=(A.length>5&&ngPick(A.filter(no),h,ngLast))||ngPick(KANA.filter(no),h,ngLast)||ngPick(KANA.filter(no),L);L.push(q);}return L;}
+/* まわす: 1つの まどに 見える 字は、とまる 字だけ（あとは コイン・ほし・おんぷの え）。だから まわっている 間も、見える 字は しらべた 3つだけ */
+function coSpin(g,k,then){const L=g.sl=coSlotPick(coCaps(g.w).map(o=>o.k),k),B=$("coB"),win=L[0]===L[1]&&L[1]===L[2];g.spin=true;coMark(g);B.classList.remove("win");
+  [...B.children].forEach((e,i)=>{e.className="";e.textContent="";const t=document.createElement("div");t.className="st";const ic=["star","hosi","onpu","onpu2"],n=9+i*4;t.appendChild(coLetter(L[i]));for(let j=1;j<n;j++)t.appendChild(j%4===3&&j>3?coLetter(L[i]):coIcon(ic[(i+j)%4]));e.appendChild(t);
+    const ms=CO_SLOT.ms[i];if(t.animate)t.animate([{transform:"translateY(-"+(n-1)*100+"%)"},{transform:"translateY(0)"}],{duration:ms,easing:"cubic-bezier(.25,.6,.35,1)"});});
+  CO_SLOT.ms.forEach((ms,i)=>setTimeout(()=>{if(co!==g||g.sl!==L)return;B.children[i].classList.add("stop");sfx.pop();},ms));
+  g.t=setTimeout(()=>{if(co!==g)return;g.spin=false;L.forEach(x=>{ngSeen(x);ngTarget(x);});const t=L.map(kk).join("、");
+    /* 3こ そろった 絵の 画面は、こえが おわってから 出す。つづける 時は すぐ おせる */
+    let ok=0;const go=()=>{if(co===g&&!ok){ok=1;clearTimeout(g.t);then();}},fin=g.done.length>=3;
+    if(win){B.classList.add("win");coEarn(CO_SLOT.coin);reward("small","sparkle",true);}
+    say(t+(win?"。そろったね！ コイン "+CO_SLOT.coin+"まい！":""),fin||win?go:null);g.t=setTimeout(go,fin||win?(save.sound?7000:1500):500);},CO_SLOT.ms[2]+250);}
+function coOto(){$("coOto").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 18h9l12-10v32L14 30H5z" fill="#7a4a30"/>'+(save.sound?'<path d="M32 16q7 8 0 16M37 10q13 14 0 28" fill="none" stroke="#7a4a30" stroke-width="4" stroke-linecap="round"/>':'<path d="M32 18l12 12M44 18L32 30" fill="none" stroke="#d9365e" stroke-width="5" stroke-linecap="round"/>')+'</svg>';$("coOto").setAttribute("aria-label",save.sound?"おとを けす":"おとを だす");}
+let coZu=0;
+function coOpen(){coStop();$("coCard").hidden=$("coEnd").hidden=$("coNone").hidden=true;$("coF1").classList.remove("on");$("coF2").classList.remove("on");
+  const T=$("coTapB"),S=$("s-coin");if(!T.firstChild){const im=(c,n)=>"<img alt='' class='"+c+"' src='"+(CO_PIC[n]||"")+"'>";
+    [["--bg","bg"],["--card-img","card"]].forEach(([v,n])=>{if(CO_PIC[n])S.style.setProperty(v,"url("+CO_PIC[n]+")");});["star","muji","oku","cap0","cap1","cap2","cap3","cap4","mae0","mae1","mae2","mae3","mae4"].forEach(coPic);
+    $("coUs").src=CO_PIC.usagi||"";$("coKu").src=CO_PIC.kuma||"";$("coHome").style.backgroundImage="url("+CO_PIC.home+")";
+    T.innerHTML="<span class='co-hint'></span>"+im("bt","btn")+im("t1","tap1")+"<span class='sq'>"+coCoin()+"<span>ここを<br>おしてね</span></span>";
+    T.addEventListener("pointerdown",e=>{e.preventDefault();coTap();});T.addEventListener("click",e=>{if(e.detail===0)coTap();});
+    const back=()=>{sfx.tap();if(!navBack())go("book");};$("coHome").onclick=$("coBack").onclick=$("coBack2").onclick=back;$("coZk").onclick=()=>{coZu=1;back();};$("coOto").onclick=()=>{$("soundBtn").onclick();coOto();};
+    $("coBack").innerHTML=$("coBack2").innerHTML=CO_ART.back+"もどる";$("coAgain").innerHTML=CO_ART.next+"つづける";$("coCard").onclick=()=>coTalk();$("coB").onclick=()=>{if(co&&!co.spin)say(co.sl.map(kk).join("、"));};$("coAgain").onclick=()=>coMore();
+    [["trace","trow","なぞる",CO_GET.trace],["quiz","quiz","クイズ",CO_GET.quiz],["whack","whack","もじたたき",CO_GET.whack]].forEach(([p,to,nm,n])=>{const b=document.createElement("button");b.type="button";b.dataset.to=to;b.setAttribute("aria-label",nm+"で コインを もらう");
+      b.innerHTML="<img class='b' alt='' src='img/tp-"+p+"-34.webp'><span class='co-g'>"+coCoin().repeat(n)+"</span>";b.onclick=()=>{sfx.tap();guideGo(to);go(to);guideGoAfter(to);};$("coGo").appendChild(b);});
+    $("coHm2").appendChild(himariClone());$("coHm").appendChild(himariClone());}
+  coOto();const R=coRec(),g=co={w:coWorld(Math.random),done:R.box.slice(),last:0,idle:0,said:0,run:true,raf:0,se:0,fx:[],k:""};g.sl=[KANA[0],KANA[1],KANA[2]];coShow(g.sl);
+  const old=coKeepOk(R.caps,g.done,g.sl);old.forEach(o=>{coImg(o.k);coCap(g.w,o.k,{x:Math.min(CO.W-CO.K,Math.max(CO.K,o.x)),y:Math.min(CO.D-3,Math.max(CO.S0+CO.K,o.y))});});g.w.first=!Object.keys(R.got).length;coFill(g,!old.length);coRest(g.w);coKeep(g);coNum();coLay();if(!R.c)coDry(g,300);
+  let a=performance.now();const lp=n=>{if(co!==g)return;g.raf=requestAnimationFrame(lp);if(document.hidden){a=n;return;}let dt=Math.min(.1,(n-a)/1000);if(dt<1/62)return;a=n;coTick(g,dt);};g.raf=requestAnimationFrame(lp);}
+/* 台の カプセルを いつも 3こに する（とちゅうの カプセルは おぼえておく＝つぎは つづきから） */
+function coFill(g,start){for(let n=coCaps(g.w).length;n<CO.CAPS;n++){const on=coCaps(g.w).map(o=>o.k),no=g.done.concat(on),k=coPick(no,no.length,g.sl)||KANA.find(k=>!no.includes(k));coImg(k);const s=start&&CO.START[n];coCap(g.w,k,s&&{x:s[0],y:s[1]});}g.idle=0;g.said=0;coKeep(g);coMark(g);}
+function coKeep(g){const r=coRec();r.box=g.done.slice(0,2);r.caps=coCaps(g.w).map(o=>({k:o.k,x:Math.round(o.x),y:Math.round(o.y)}));store();}
+/* コインが とんで いく え（もらった 数だけ。from＝でてくる ところ） */
+function coFly(from,n){const S=$("s-coin"),R=S.getBoundingClientRect(),c=i=>{const r=(typeof i==="string"?$(i):i).getBoundingClientRect();return [r.left+r.width/2-R.left,r.top+r.height/2-R.top,r.height];},b=c("coN"),t=c($("coN").querySelector("img,svg")||$("coN")),K=$("coCard").getBoundingClientRect(),a=from==="box"?(r=>[r[0],r[1],0])(c("coHk")):c(from),w=Math.max(20,b[2]*.75);if(!S.animate||!CO_PIC.star)return;
+  for(let i=0;i<Math.min(12,n);i++){const m=document.createElement("img");m.src=CO_PIC.star;m.alt="";m.className="co-fl";m.style.width=w+"px";S.appendChild(m);const j=(i%5-2)*w*.5,f=(x,y,s,o)=>({transform:`translate(${x-w/2}px,${y-w/3}px) scale(${s})`,opacity:o});/* カードの 字を かくさない ように、カードの 左を とおる */if(from==="box"&&K.width)a[1]=Math.max(a[1],K.bottom-R.top+w*.6);const mid=from==="box"&&K.width?[f(K.left-R.left-w*.8,K.bottom-R.top+w*.4,1.15,1),f(K.left-R.left-w*.8,K.top-R.top,1,1)]:[];m.animate([f(a[0]+j,a[1],.7,0),f(a[0]+j*1.6,a[1]-(mid.length?-w*.3:w*1.4),1.15,1),...mid,f(t[0],t[1],.7,1)],{duration:850,delay:i*75,easing:"ease-in-out",fill:"both"}).onfinish=()=>m.remove();setTimeout(()=>m.remove(),2600);}}
+function coNum(up,g1,add){const n=coN(),e=$("coN"),z=$("coZ"),q=KANA.filter(k=>coRec().got[k]).length;e.classList.toggle("lg",n>999);e.innerHTML=coCoin()+"<span>コイン:<b>"+n+"<small>まい</small></b></span>"+(add?"<em>+"+add+"</em>":"");e.setAttribute("aria-label","コイン "+n+"まい");z.innerHTML=(CO_PIC.cap0?"<img alt='' src='"+CO_PIC.cap0+"'>":"")+"<span>あつめたもじ:<b>"+q+" <small>/ "+KANA.length+"</small></b></span>"+(g1?"<em>+1</em>":"");z.setAttribute("aria-label","あつめた もじ "+q);
+  if(up){const t=up==="z"?z:e;t.classList.remove("up");void t.offsetWidth;t.classList.add("up");}$("coTapB").classList.toggle("zero",!n);}
+/* コインが なくなった: 台の うごきが おちつくのを まってから、べんきょうの えの ボタンを 見せる（まけ・ざんねん とは いわない） */
+function coDry(g,ms){clearTimeout(g.dt);g.dt=setTimeout(()=>{if(co!==g||coN()||!g.run)return;g.run=false;resLock();$("coNone").hidden=false;guideSay("べんきょうすると コインが もらえるよ。どれに する？");},ms);}
+function coMore(){const g=co;if(!g||$("coEnd").hidden)return;sfx.tap();stopSpeech();$("coEnd").hidden=true;g.done=[];coFill(g);g.run=true;if(coN())guideSay("つづける");else coDry(g,300);}
+function coStop(){if(!co)return;cancelAnimationFrame(co.raf);clearTimeout(co.t);clearTimeout(co.dt);co=null;}
+function coMark(g){$("coTapB").classList.toggle("wait",!!g.spin||(!$("coCard").hidden&&!!g.talk));$("coTapB").classList.toggle("hand",(g.run&&coN()>0&&g.idle>3)||(!$("coCard").hidden&&!g.talk));}
+/* 大きい ボタン: 1回で 1まい つかう。0.8びょう いないの れんだは うけつけない（コインも へらない）。カードが 出ている 時は カードを とじるだけ */
+function coTap(){const g=co;if(!g)return;if(!$("coCard").hidden){coNext();return;}if(!g.run)return;const now=performance.now();g.idle=0;coMark(g);if(now-g.last<CO.GAP)return;const r=coRec();if(!r.c){coDry(g,0);return;}
+  g.last=now;r.c--;coDrop(g.w,r.c);coKeep(g);coNum(true);sfx.pop();if(!r.c)coDry(g,CO.T*1000*2);}
+function coTick(g,dt){for(const f of g.fx)f.t+=dt;g.fx=g.fx.filter(f=>f.cap?!f.end||f.t<f.end:f.t<.8);
+  if(g.run){const was=g.idle;g.idle+=dt;if(was<=3&&g.idle>3)coMark(g);if(g.idle>9&&!g.said&&coN()){g.said=1;guideSay("したの ボタンを おしてね");}
+    let out=null;for(let r=dt;r>0&&!out;r-=1/60)out=coStep(g.w,Math.min(r,1/60));
+    const now=performance.now();if(g.w.ev.includes("coin")&&now-g.se>160){g.se=now;sfx.tap();}g.w.ev.length=0;for(const o of g.w.off)g.fx.push({x:o.x,c:o.c,t:0});g.w.off.length=0;if(out)coGot(g,out);}
+  coDraw(g);}
+function coGot(g,o){const k=g.k=o.k;g.run=false;g.done.push(k);ngSeen(ngTarget(k));g.fx.push({cap:o,x:o.x,t:0});o.first=!coRec().got[k];const r=coRec();r.got[k]=1;r.c=Math.min(CO_GET.max,r.c+CO_GET.cap);clearTimeout(g.dt);coKeep(g);
+  g.t=setTimeout(()=>{if(co!==g)return;const w=WORDS[k][0],n=[...w].length;coNum("z",o.first,CO_GET.cap);setTimeout(()=>{if(co===g)coFly("box",CO_GET.cap);},380);/* カードが ひらいてから（カードの 場所を よける） *//* リボンの カーブに あわせて 字を ならべる */const rb=[...w+" ゲット！"],rm=(rb.length-1)/2,rs=Math.min(56,372/(n+4));$("coRb").innerHTML=rb.map((c,i)=>{const d=(i-rm)*rs;return `<span style="transform:translateY(calc(var(--u)*${(d*d/2160).toFixed(1)})) rotate(${(d/19).toFixed(1)}deg)">${c===" "?"&nbsp;":c}</span>`;}).join("");$("coRb").style.setProperty("--rs",rs);setPic($("coPic"),k);$("coBig").textContent="「"+k+"」";$("coWd").innerHTML=wordHTML(k);$("coWd").style.setProperty("--ws",Math.min(104,500/n));
+    $("coF1").textContent=w+"！";$("coF1").style.setProperty("--fs",Math.min(42,165/(n+1)));$("coF2").textContent="「"+k+"」！";$("coF1").classList.add("on");$("coF2").classList.add("on");["coUs","coKu"].forEach(e=>{e=$(e);e.classList.remove("hop");void e.offsetWidth;e.classList.add("hop");});
+    $("coCard").hidden=false;g.at=performance.now();reward("small","ok",true);coTalk("コイン "+CO_GET.cap+"まい！");},800);}
+/* 「み。みかんの、み」と 読む（を・ん などは いまの よみかたの とおり）。よみおわるまで カードは とじない＝つぎの こえと かさならない */
+function coTalk(add){const g=co;if(!g||!g.k)return;const id=g.talk=(g.tn=(g.tn||0)+1),end=()=>{if(co===g&&g.talk===id){g.talk=0;coMark(g);}};coMark(g);say(quizTalk(g.k)+(add?"。"+add:""),end);setTimeout(end,save.sound?7000:900);}
+function coNext(){const g=co;if(!g||$("coCard").hidden||g.talk||performance.now()-g.at<900)return;sfx.tap();stopSpeech();$("coCard").hidden=true;$("coF1").classList.remove("on");$("coF2").classList.remove("on");g.last=performance.now();for(const f of g.fx)if(f.cap)f.end=f.t+.35;coFill(g);coSpin(g,g.k,()=>{if(g.done.length>=3){coFin(g);return;}g.idle=0;g.run=true;coMark(g);if(!coN())coDry(g,1200);});}
+function coFin(g){const r=coRec();r.n++;r.box=[];store();const E=$("coE");E.innerHTML="";g.done.forEach(k=>{const d=document.createElement("div");d.className="k";d.setAttribute("role","button");d.innerHTML="<b></b><span class='pc'></span>";d.firstChild.textContent=k;setPic(d.lastChild,k);d.onclick=()=>say(quizTalk(k));E.appendChild(d);});
+  $("coTapB").classList.remove("hand");resLock();$("coEnd").hidden=false;reward("big","sparkle",true);say("3こ でたよ。"+g.done.map(kk).join("、")+"。すごいね！");addStamp(1);}
+/* 台の 点（0〜300）を 予定図の 点に。おくほど せまく・小さく（見おろした 形） */
+function coAt(x,y){const T=CO_FIT.tbl,t=y/CO.D,h=1/(1/T.h0+t*(1/T.h1-1/T.h0));return {x:T.cx+(x-150)/150*h,y:T.y0+(h-T.h0)*(T.y1-T.y0)/(T.h1-T.h0),s:h/150};}
+function coDraw(g){const c=$("coCv"),x=c.getContext("2d"),F=CO_FIT,q=c.width/(F.cv[2]-F.cv[0]),w=g.w;if(!c.width)return;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.setTransform(q,0,0,q,-F.cv[0]*q,-F.cv[1]*q);
+  const deco=(X,Y,c)=>{const im=coPic(c&&CO_PIC.muji?"muji":"star");if(im){const H=94*im.naturalHeight/im.naturalWidth;x.drawImage(c&&CO_PIC.muji?coHiSp(im):im,X-47,Y-H*.42,94,H);}};F.side.forEach(([X,Y],i)=>deco(X,Y,i===2));
+  /* おくの 台（先 S が 前後に うごく） */
+  const e=coAt(150,w.S),ok=coPic("oku");x.save();x.beginPath();x.rect(0,F.tbl.top,F.W,F.H);x.clip();if(ok){const W=e.s*300*F.oku.w,H=W*ok.naturalHeight/ok.naturalWidth,l=F.oku.lip,X=F.tbl.cx-W/2,Y=e.y+F.oku.dy-H*(1-l),h=Math.max(H*l,Y-F.tbl.top+2),n=ok.naturalHeight*l;x.drawImage(ok,0,0,ok.naturalWidth,n,X,Y-h,W,h+.6);x.drawImage(ok,0,n,ok.naturalWidth,ok.naturalHeight-n,X,Y,W,H*(1-l));}else if(coBad("oku")){x.fillStyle="#b9b4b0";x.fillRect(F.tbl.cx-e.s*150,F.tbl.top,e.s*300,e.y-F.tbl.top);}x.restore();
+  const L=w.b.slice().sort((a,b)=>a.y-b.y),coin=(o,X,Y,s)=>{const n=o.c===1&&CO_PIC.muji?"muji":"star",im=coPic(n),W=CO.R*2*s*1.05;if(im){const H=W*im.naturalHeight/im.naturalWidth;x.drawImage(n==="muji"?coHiSp(im):im,X-W/2,Y-H*.42,W,H);}else if(coBad(n)){x.fillStyle="#c98a1a";x.beginPath();x.ellipse(X,Y+W*.1,W/2,W*.29,0,0,7);x.fill();x.fillStyle="#ffd23f";x.beginPath();x.ellipse(X,Y,W/2,W*.29,0,0,7);x.fill();}};
+  const put=o=>{const p=coAt(o.x,o.y),z=(o.z||0)*170,Y=p.y-z-(o.l===0?F.tbl.rise*p.s/e.s:0);if(o.cap)coCapDraw(x,o,p.x,Y-CO.K*p.s*.62,CO.K*p.s);else coin(o,p.x,Y,p.s);};
+  L.forEach(o=>{if(o.l===0)put(o);});L.forEach(o=>{if(o.l===1)put(o);});
+  /* かご: 中の コイン・おちてくる コインと カプセル（手まえの いたは coHk が 上に かさなる） */
+  const B=F.box,s1=F.tbl.h1/150;[[-205,14],[-70,18],[70,16],[205,14],[-140,34],[0,38],[140,34]].forEach(([a,b],i)=>coin({c:i%2},B.x+a,B.pile+b,s1));
+  for(const f of g.fx){const p=coAt(f.x,CO.D),t=f.t;if(f.cap){const m=Math.min(1,t/.6),ez=m*m*(3-2*m),en=f.end?Math.max(0,1-(f.end-t)/.35):0,R=CO.K*p.s*(1+.0*ez),X=p.x+(B.x-p.x)*ez,Y=p.y-R*.6+(B.y-p.y+R*.6)*ez-Math.sin(m*Math.PI)*60+en*240;
+      if(m>=1&&!en){const a=.75+.25*Math.sin(t*5),G=x.createRadialGradient(X,Y,R*.7,X,Y,R*1.9);G.addColorStop(0,"rgba(255,236,120,"+a+")");G.addColorStop(1,"rgba(255,236,120,0)");x.fillStyle=G;x.beginPath();x.arc(X,Y,R*1.9,0,7);x.fill();}coCapDraw(x,f.cap,X,Y,R);}
+    else{const m=t/.8,X=p.x+(Math.max(B.x-225,Math.min(B.x+225,p.x))-p.x)*Math.min(1,m*1.6);x.globalAlpha=m>.85?(1-m)/.15:1;coin(f,X,p.y+Math.min(260,30*m+620*m*m),p.s);x.globalAlpha=1;}}}
+/* はりつける え（字や え を かさねた 物）は 1ど かいて つかいまわす＝かるく する */
+let coSp={};
+function coFont(){return getComputedStyle(document.documentElement).getPropertyValue("--kana")||"sans-serif";}
+function coSpr(id,w,h,f){let c=coSp[id];if(!c){c=document.createElement("canvas");c.width=w;c.height=h;if(f(c.getContext("2d"))!==false){if(Object.keys(coSp).length>90)coSp={};coSp[id]=c;}}return c;}
+/* まん中が 空の コインに 教科書の 形の「ひ」 */
+function coHiSp(im){const w=220,h=Math.round(w*im.naturalHeight/im.naturalWidth);return coSpr("hi",w,h,x=>{x.imageSmoothingQuality="high";x.drawImage(im,0,0,w,h);x.translate(w/2,h*.42);x.scale(1,.62);x.font="700 "+w*.5+"px "+coFont();x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=w*.06;x.strokeStyle="#a8691c";x.strokeText("ひ",0,0);x.lineWidth=w*.018;x.strokeStyle=x.fillStyle="#fff1a6";x.strokeText("ひ",0,0);x.fillText("ひ",0,0);});}
+/* ことばの え の まわりの 白を すける ように する（カプセルの 中で 白い 四角に 見えない ように）。はしから つながった 白だけ */
+function coCut(im){return coSpr("cut"+im.src,Math.round(im.naturalWidth*200/Math.max(im.naturalWidth,im.naturalHeight)),Math.round(im.naturalHeight*200/Math.max(im.naturalWidth,im.naturalHeight)),x=>{const c=x.canvas,w=c.width,h=c.height;x.imageSmoothingQuality="high";x.drawImage(im,0,0,w,h);let D;try{D=x.getImageData(0,0,w,h);}catch(e){return true;}
+  const d=D.data,seen=new Uint8Array(w*h),st=[],lo=i=>Math.min(d[i*4],d[i*4+1],d[i*4+2]);const add=i=>{if(!seen[i]&&(d[i*4+3]<20||lo(i)>232)){seen[i]=1;st.push(i);}};for(let i=0;i<w;i++){add(i);add((h-1)*w+i);}for(let j=0;j<h;j++){add(j*w);add(j*w+w-1);}
+  while(st.length){const i=st.pop(),X=i%w;d[i*4+3]=Math.min(d[i*4+3],Math.max(0,(250-lo(i))*8));if(X)add(i-1);if(X<w-1)add(i+1);if(i>=w)add(i-w);if(i<w*(h-1))add(i+w);}x.putImageData(D,0,0);});}
+/* カプセル: 1こおきに え と もじ（予定図の とおり）。え を かいてから、すける カプセルを かさねる */
+function coCapDraw(x,o,X,Y,R){const c=(o.n||0)%5,n="cap"+c,moji=(o.n||0)%2===0,S=230,q=100;
+  const sp=coSpr(o.k+c+moji,S,S,x=>{const cp=coPic(n),mp=coPic("mae"+c),im=coImgs[o.k],ok=im&&im.complete&&im.naturalWidth,R=q,no=coBad(n);x.imageSmoothingQuality="high";x.translate(S/2,S/2);const lay=p=>{const W=R*2.06,H=W*p.naturalHeight/p.naturalWidth;x.drawImage(p,-W/2,-H/2,W,H);};
+    if(no){x.fillStyle="#ffffffcc";x.beginPath();x.arc(0,0,R,0,7);x.fill();x.lineWidth=R*.08;x.strokeStyle="#7a4a30";x.stroke();}
+    if(cp)lay(cp);if(!moji&&ok){const p=coCut(im),q=R*1.22/Math.max(p.width,p.height);x.drawImage(p,-p.width*q/2,-p.height*q/2-R*.1,p.width*q,p.height*q);if(mp)lay(mp);}
+    if(moji||!im){x.font="700 "+R*1.05+"px "+coFont();x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=R*.24;x.strokeStyle="#fff";x.strokeText(o.k,0,0);x.lineWidth=R*.04;x.strokeStyle=x.fillStyle=["#6f43ab","#24804e","#2769ad","#c9531c","#cf2f57"][c];x.strokeText(o.k,0,0);x.fillText(o.k,0,0);}
+    return (no||(!!cp&&(!!mp||coBad("mae"+c))))&&(moji||!im||!!ok);});
+  const W=S*R/q;x.drawImage(sp,X-W/2,Y-W/2,W,W);}
+window.addEventListener("resize",()=>{if(co)requestAnimationFrame(coSize);});
+/* スタンプちょう: 入口と もじの ずかん */
+function buildCoinBook(){const s=$("s-book");let b=$("coIn");if(!b){b=document.createElement("button");b.type="button";b.id="coIn";b.className="co-in";b.setAttribute("aria-label","コインおとしで あそぶ");b.innerHTML=(CO_PIC.iri?"<img class='p' alt='' src='"+CO_PIC.iri+"'>":CO_ART.mini)+"<span>コインおとし<br><i class='co-n' id='coInN'></i></span>"+CO_ART.next.replace("<svg ",'<svg class="go" ');
+    b.onclick=()=>{sfx.tap();go("coin");guideGoAfter("coin");};s.insertBefore(b,s.firstElementChild);
+    const z=document.createElement("div");z.className="co-zk";z.innerHTML='<h3>もじの ずかん <span id="coZn"></span></h3><div class="co-zg" id="coZg"></div>';s.insertBefore(z,$("verLabel"));}
+  $("coInN").innerHTML=coCoin()+coN();$("coInN").setAttribute("aria-label","コイン "+coN()+"まい");const got=coRec().got,g=$("coZg");$("coZn").textContent=KANA.filter(k=>got[k]).length+" / "+KANA.length;g.innerHTML="";
+  ROWS.flat().forEach(k=>{if(!k){g.appendChild(document.createElement("i"));return;}const c=document.createElement("button");c.type="button";c.className=got[k]?"":"no";c.setAttribute("aria-label",k+"。"+WORDS[k][0]);c.innerHTML="<span class='p'></span><b></b>";setPic(c.firstChild,k);c.lastChild.textContent=k;c.onclick=()=>openPop(k);g.appendChild(c);});
+  if(coZu){coZu=0;setTimeout(()=>{if(current==="book")$("coZg").parentNode.scrollIntoView({block:"start"});},80);}}
+
 /* ===== save ===== */
 const KEY="hiraganaland_v1";
 let save={stamps:0,traced:{},bestWhack:0,sound:true,theme:"pastel",weak:{},ganbari:0};
@@ -1538,7 +1842,7 @@ function guideSay(text){
 /* つぎの こえの まえに つける ひとこと（「なぞる だよ。あめの、ア！」のように 1つに つなげて かさならない ように） */
 function takeGuideLead(){const l=guideLead;guideLead=null;return(l&&Date.now()-l.at<1500)?l.t:"";}
 /* 1218-39 ひ47: 字が まだ よめない 子の ために、つぎに なにを するかも こえで いう */
-const GUIDE_GO={table:"みる きく だよ。もじを おしてね",trow:"どの ぎょうから なぞる",trace:"なぞる だよ",quiz:"クイズ だよ。あう もじを おしてね",whack:"もじたたき だよ。だれと あそぶ？",book:"スタンプちょう だよ"};
+const GUIDE_GO={table:"みる きく だよ。もじを おしてね",trow:"どの ぎょうから なぞる",trace:"なぞる だよ",quiz:"クイズ だよ。あう もじを おしてね",whack:"もじたたき だよ。だれと あそぶ？",book:"スタンプちょう だよ",get coin(){return coN()?"コインおとし だよ。したの ボタンを おしてね":"";}};
 function guideLeadSet(t){guideLead=voiceGuideOn()?{t:t+"。",at:Date.now()}:null;}
 /* スタンプちょう: シールが あれば「おしてね」、まだなら「あと なんこ」 */
 function stampLeft(){return 5-save.stamps%5;}
@@ -1728,7 +2032,7 @@ function weakStep(d){const L=traceWeak,i=Math.max(0,L.indexOf(KANA[trIndex]));tr
 function wordHTML(k){const w=WORDS[k][0];return w.split("").map(c=>c===k?"<b>"+c+"</b>":c).join("");}
 
 /* ===== navigation ===== */
-const TITLES={home:"",table:"みる・きく",trow:"なぞる",trace:"なぞる",quiz:"クイズ",whack:"もじたたき",book:"スタンプちょう"};
+const TITLES={home:"",table:"みる・きく",trow:"なぞる",trace:"なぞる",quiz:"クイズ",whack:"もじたたき",book:"スタンプちょう",coin:"コインおとし"};
 /* 1218-23 ひ31: 題が 1ぎょうに はいらない ときだけ、ことばの きれめで 2ぎょうに（それでも はいらない ときは 字を 小さく・さいしょう 11px） */
 const TITLE_BREAK={table:["みる・","きく"],whack:["もじ","たたき"],book:["スタンプ","ちょう"]};
 let titleName="home";
@@ -1764,7 +2068,7 @@ function placeTop(name){const slot=$("homeTopSlot");if(!slot||!topBar)return;
 function setVh(){document.documentElement.style.setProperty("--vh",(window.innerHeight/100)+"px");}
 setVh();window.addEventListener("resize",setVh);
 function go(name){
-  endCelebration(false);stopWhack(false);wnStop();stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();navGo(name);
+  endCelebration(false);stopWhack(false);wnStop();coStop();stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();navGo(name);
   if(!weakEntering)traceWeak=null;updateWeakBar();
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
   $("s-"+name).classList.add("on");current=name;
@@ -1778,7 +2082,8 @@ function go(name){
   if(name!=="home"){closeSetPanel();greetDone();}
   if(name==="home"){quizStreak=0;hideHomeBubble();layoutHome();renderHomeBubble();renderWeakBox();a2hsSoon();updHome();}else a2hsClose();
   if(name==="whack"){setWhackSpeed("slow");resetWhack();wnOpen();requestAnimationFrame(fitWhack);}
-  if(name==="book")buildBook();
+  if(name==="book"){buildBook();buildCoinBook();}
+  if(name==="coin")coOpen();
   window.scrollTo(0,0);
 }
 /* ===== 1218-35 ひ43: スマホの もどるボタン。1回で 1つ前の 画面へ（ひらいている カード・小さい板が あれば さきに とじる） =====
@@ -2706,7 +3011,7 @@ function checkTrace(){
     startCelebration(great);
     if(!save.traced[k]){save.traced[k]=1;}
     const stk=stickerComingNext(),grad=noteSuccess(k);
-    reward(great?"big":"small",great?"sparkle":"ok",true);addStamp(1);
+    reward(great?"big":"small",great?"sparkle":"ok",true);addStamp(1);coEarn(CO_GET.trace);
     if(grad)graduateWeak(k,stk?3400:1800);
     $("trCount").textContent=trCountText();
   }else{
@@ -2808,6 +3113,7 @@ function endQuiz(){
   $("rPic").textContent=s>=9?"🏆":s>=6?"🌟":"😊";
   /* 1218-08 ひ12: 「中」を なくし、ことばの とちゅうで きれない ように */
   $("rText").innerHTML=(s===QN?"<b>"+QN+"</b>もん せいかい！":QN+"もんの うち<br><b>"+s+"</b>もん せいかい！")+"<br><span style='font-size:20px'>"+(s>=9?"すごい！ めいじんだね":s>=6?"よく できました":"また やってみよう")+"</span>";
+  if(s>0)coEarn(CO_GET.quiz);
   $("ov2").classList.add("on");if(s===QN)reward("super","fanfare");else if(s>=6)reward("big","sparkle");else reward("small","ok");
   say(s===QN?nameSay(s+"もん せいかい"):s+"もん せいかい");
   if(s===QN)cheer([["h",nameLine("{name}、 ぜんぶ できたね！ すごーーい！ てんさい！","ぜんぶ できたね！ すごーーい！ てんさい！")],["p","ピヨピヨ！ ぜんぶ だいせいかい！"]],2800,"happy",true);
@@ -3000,7 +3306,7 @@ function stopWhack(show){
   const sc=cur.score;wk=null;resetCombo();
   if(!show)return;
   const best=sc>save.bestWhack;if(best){save.bestWhack=sc;store();}
-  const st=Math.min(5,Math.floor(sc/30));if(st)addStamp(st);
+  const st=Math.min(5,Math.floor(sc/30));if(st){addStamp(st);coEarn(CO_GET.whack);}
   $("rPic").textContent=best&&sc>0?"🏆":sc>=60?"🌟":"😊";
   $("rText").innerHTML="<b>"+sc+"</b> てん！"+(best&&sc>0?"<br><span style='font-size:20px'>いちばんの きろく！</span>":"")+(st?"<br><span style='font-size:18px'>スタンプ +"+st+"</span>":"");
   resLock();$("ov2").classList.add("on");
@@ -3025,7 +3331,7 @@ function stopWhack(show){
 /* ===== book ===== */
 /* 1218-10 ひ10: うえに オリジナル シール 6まい（3れつ）、したに のこり（5れつ） */
 /* 1218-25 ひ33: なぞって いる とちゅう・もじたたきの とちゅうは 上の ちいさい おしらせ */
-function noticeMini(){return (current==="trace"&&!judged)||!!wk||!!wn;}
+function noticeMini(){return (current==="trace"&&!judged)||!!wk||!!wn||current==="coin";}
 function tuckNotice(){const el=$("toast");if(el.classList.contains("on")&&el.classList.contains("has-sticker"))el.classList.add("is-mini");}
 function stickerToast(i){const el=$("toast");el.classList.remove("is-exit");el.classList.toggle("is-mini",noticeMini());
   el.innerHTML="<span class='sticker-reward-svg'>"+STICKER_LIST[i].svg+"</span><span class='sticker-reward-title'>✨ あたらしい シール ✨</span><span class='sticker-reward-name'>「"+STICKER_LIST[i].name+"」 ゲット！</span>";
@@ -3718,7 +4024,7 @@ function wnHome(){wnL.forEach(o=>{const c=o.c,w=o.w;if(!c)return;o.c=null;w.clas
 function wnEnd(){
   const g=wn;wn=null;window.__wnLast=g;wnHome();$("s-whack").classList.remove("rush","ang");
   const k="bestWani3",best=g.hit>(+save[k]||0);if(best){save[k]=g.hit;store();}
-  const st=Math.min(5,Math.floor(g.hit/3));if(st)addStamp(st);
+  const st=Math.min(5,Math.floor(g.hit/3));if(st){addStamp(st);coEarn(CO_GET.whack);}
   $("rPic").textContent=best&&g.hit>0?"🏆":g.hit>=10?"🌟":"😊";
   $("rText").innerHTML="<b>"+g.hit+"</b> ひき！"+(best&&g.hit>0?"<br><span style='font-size:20px'>いちばんの きろく！</span>":"")+"<br><span style='font-size:18px'>わにさん「また あそぼう！」</span>"+(st?"<br><span style='font-size:18px'>スタンプ +"+st+"</span>":"");
   /* れんだの さいごの 1回で「もういちど」「もどる」や 上の おうちを おして しまわない ように、1.2びょうは うけつけない（resLock） */
