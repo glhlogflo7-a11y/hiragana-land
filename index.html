@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-37">
+<meta name="app-version" content="1218-38">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -778,6 +778,51 @@ body[data-scr=book] #app{max-width:900px}#s-book .sticker-grid{max-width:none;gr
 @media (orientation:landscape) and (max-height:300px){#s-trace .weak-bar:not([hidden]){margin-bottom:3px;padding-top:0;padding-bottom:0}#s-trace .weak-bar button{min-height:30px;padding-top:2px;padding-bottom:2px}#s-trace .pen-toggle{margin:7px auto 5px}#s-trace .pen-toggle .pen-btn,#s-trace .pen-toggle .btn.tr-nav{min-height:41px}#s-trace .tr-btns .btn.tb{min-height:45px;padding-top:1px;padding-bottom:1px}#s-trace .tr-btns .btn.tb .ti{width:22px;height:22px}#s-trace.on{padding-bottom:4px}.btn.trow-cont{min-height:42px;margin-bottom:7px}.trow-btn{min-height:52px;padding:3px 7px}#s-trow{padding-bottom:6px}}
 @media (orientation:landscape) and (max-height:520px){.trow-q{display:none}#s-book .bignum br{display:none}#s-book .bignum small{margin-left:10px}}
 #s-trace.on{padding-bottom:8px}#s-whack.on{overflow:hidden;overflow:clip}
+
+/* ===== 1218-38 ひ46: もじたたきの「わにさん」（え は ジェミニー） ===== */
+#wnField{display:none;position:relative;border-radius:24px;overflow:hidden;box-sizing:border-box;border:4px solid #4d9b4a;background:linear-gradient(#58c4e8,#8fe0ee 75%,#ffe6a8 76%,#ffe0a0);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#s-whack.wani #wnField{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}
+#s-whack.wani #wField,#s-whack.wani .row,#s-whack.wani #wSpeedBox,#s-whack.wani .msg{display:none}
+#s-whack.pick>*:not(#wnPick){visibility:hidden}
+#wnHint{display:none;font-weight:700;text-align:center;flex:1;line-height:1.3;word-break:keep-all}
+#s-whack.wani.all #wnHint{display:block}#s-whack.wani.all .target{flex:1;min-height:52px;font-size:16px}#s-whack.wani.all .target>span,#s-whack.wani.all .target>b{display:none}
+.wn-lane{position:relative;overflow:hidden;border-left:3px dotted #ffffffaa}.wn-lane:first-child{border-left:0}
+.wn-kusa{position:absolute;left:0;right:0;top:0;height:21%;z-index:3;pointer-events:none}
+.wn-rope{position:absolute;left:0;right:0;top:76%;height:8px;background:repeating-linear-gradient(90deg,#fff 0 14px,#ff6b6b 14px 28px);z-index:1;pointer-events:none}
+.wn-fish{position:absolute;left:0;right:0;bottom:3%;height:17%;z-index:1;display:flex;align-items:center;justify-content:center;pointer-events:none}.wn-fish svg{height:86%;max-width:74%}
+.wn-fish.eat{animation:wnEat .7s}@keyframes wnEat{40%{transform:scale(.1)}}
+.wn-w{position:absolute;left:50%;top:0;width:var(--ww);z-index:2;pointer-events:none;will-change:transform}.wn-w[hidden]{display:none}
+.wn-w svg{display:block;width:100%;overflow:visible}.wn-w .x{display:none}.wn-w.hit .o{display:none}.wn-w.hit .x{display:inline}
+.wn-w i{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:calc(var(--ww)*.5);height:calc(var(--ww)*.5);border-radius:50%;background:#fffaf0;border:3px solid #38220f;box-sizing:border-box;font:600 calc(var(--ww)*.29)/1 var(--kana);display:flex;align-items:center;justify-content:center;color:#38220f}
+.wn-w em{position:absolute;left:50%;top:96%;transform:translateX(-50%);font-size:15px;font-style:normal;font-weight:700;color:#38220f;background:#fff3b0;border:2px solid #a66a00;border-radius:12px;padding:0 6px;white-space:nowrap}
+.wn-pow{position:absolute;z-index:6;left:50%;transform:translate(-50%,-50%);font-size:clamp(14px,calc(var(--ww)*.185),30px);font-weight:700;color:#fff;-webkit-text-stroke:4px #d32f2f;paint-order:stroke fill;white-space:nowrap;animation:wnPop .7s forwards;pointer-events:none}@keyframes wnPop{0%{scale:.4}30%{scale:1.15}80%{opacity:1}100%{opacity:0;scale:1}}
+.wn-ham{position:absolute;z-index:5;width:calc(var(--ww)*.55);right:-4%;pointer-events:none;transform-origin:90% 90%;animation:wnHam .3s ease-out}@keyframes wnHam{0%{transform:rotate(45deg)}60%{transform:rotate(-12deg)}100%{transform:none}}
+#s-whack.wani.rush #wnField{border-color:#ff9800;box-shadow:0 0 0 3px #ffd54f}
+#wnPick{display:none;position:fixed;z-index:4;left:10px;right:10px;top:var(--pt,64px);bottom:8px;align-items:center;justify-content:center;pointer-events:none}
+#s-whack.pick #wnPick{display:flex}
+.wn-card{pointer-events:auto;box-sizing:border-box;width:min(100%,430px);background:var(--card);color:var(--ink);border:4px solid #f6b73c;border-radius:26px;padding:12px 14px 14px;display:grid;gap:8px;box-shadow:0 4px 0 var(--line)}
+.wn-card .lab{text-align:center;font-size:15px;font-weight:700;margin-bottom:-4px}
+.wn-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wn-seg button{box-sizing:border-box;min-height:58px;border:3px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);font:700 18px/1.25 var(--ui);padding:4px;cursor:pointer}
+.wn-seg small{display:block;font-size:14px;font-weight:500}.wn-seg .is-active{background:#d8f5df;border-color:#1e6b41;color:#123d25}
+.wn-seg.off{opacity:.35;pointer-events:none}
+.wn-card .btn{width:100%;min-height:58px;font-size:22px;margin:0}
+@media (max-width:340px){.wn-seg button{font-size:16px;min-height:52px}.wn-seg small{font-size:14px}}
+@media (orientation:landscape){
+#s-whack #wnField{grid-column:2;grid-row:1/5;margin-top:-54px;height:calc(var(--vh,1vh)*100 - 16px);width:calc(100% - 164px);justify-self:start}
+#s-whack.wani.all .target{font-size:clamp(14px,1.75vw,20px);white-space:normal;padding:8px 6px;flex:none}
+}
+@media (orientation:landscape) and (max-height:460px){#wnPick{left:70px;right:70px;top:56px;bottom:6px}.wn-card{grid-template-columns:1fr 1fr;width:min(100%,640px);padding:10px}.wn-card .lab{display:none}.wn-seg button{min-height:54px;font-size:16px}.wn-card .btn{min-height:54px}}
+@media (prefers-reduced-motion:reduce){.wn-ham,.wn-pow,.wn-fish.eat{animation-duration:.01s}.wn-pow{animation:none}}
+/* ジェミニーの え（1218-38） */
+#wnField{background:#58c4e8 url("img/g-wani-bg-tate.webp") center/100% 100% no-repeat}
+#wnField::before{content:"";position:absolute;left:-1px;right:-1px;top:-2px;height:calc(21% + 2px);z-index:3;pointer-events:none;background:url("img/g-wani-kusa.webp") bottom center/cover no-repeat}
+.wn-kusa{display:none}
+.wn-w{aspect-ratio:0.22731}.wn-w img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.wn-w i{top:76.345%;z-index:1}/* 川の 青と 水色の わにを 見分けやすく する 白い ふち */.wn-w img{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 2px #ffffffcc)}.wn-w.gold i{top:69.237%}.wn-w em{top:99%}
+.wn-w img.x{display:none}.wn-w.hit img.o{display:none}.wn-w.hit img.x{display:block}
+.wn-fish img{height:86%;max-width:74%;object-fit:contain}
+.wn-ham img{display:block;width:100%}.wn-ham{width:calc(var(--ww)*.42);right:-12%;margin-top:calc(var(--ww)*-.08)}.wn-ham .wn-star{position:absolute;left:-32%;top:-32%;width:140%;z-index:-1;animation:wnStar .7s forwards}@keyframes wnStar{0%{scale:.3}20%{scale:1.1}45%{opacity:1}75%,100%{opacity:0}}
+@media (orientation:landscape){#wnField{background-image:url("img/g-wani-bg-yoko.webp")}}
 </style>
 </head>
 <body>
@@ -1024,7 +1069,7 @@ body[data-scr=book] #app{max-width:900px}#s-book .sticker-grid{max-width:none;gr
   <!-- whack -->
   <section class="screen" id="s-whack">
     <div class="wtop">
-      <div class="target">この もじ<b id="wTarget">あ</b>を たたこう</div>
+      <div class="target"><span>この もじ</span><b id="wTarget">あ</b><span>を たたこう</span><div id="wnHint"></div></div>
       <div class="wstat">⏱ <b id="wTime">40</b><br>⭐ <b id="wScore">0</b></div>
     </div>
     <div class="whud" id="wHud">
@@ -1035,6 +1080,16 @@ body[data-scr=book] #app{max-width:900px}#s-book .sticker-grid{max-width:none;gr
       <div id="wCombo" class="combo-badge" hidden aria-live="polite">3れんぞく！</div>
     </div>
     <div class="field" id="wField"></div>
+    <div id="wnField" aria-label="わにさんが でてくる かわ"></div>
+    <div id="wnPick"><div class="wn-card">
+      <div class="lab">だれと あそぶ？</div>
+      <div class="wn-seg" id="wnWho"><button type="button" data-v="mole">もぐらさん<small>いまの あそび</small></button><button type="button" data-v="wani">わにさん<small>あたらしい！</small></button></div>
+      <div class="lab">わにさんの あそびかた</div>
+      <div class="wn-seg" id="wnMd"><button type="button" data-v="all">どんどん<small>ぜんぶ たたく</small></button><button type="button" data-v="find">もじさがし<small>おだいを たたく</small></button></div>
+      <div class="lab">はやさ</div>
+      <div class="wn-seg" id="wnSpd"><button type="button" data-v="slow">ゆっくり</button><button type="button" data-v="normal">ふつう</button></div>
+      <button type="button" class="btn g" id="wnGo">スタート！</button>
+    </div></div>
     <div class="msg" id="wMsg"></div>
     <div class="row"><button class="btn g" id="wStart">スタート！</button></div>
   </section>
@@ -1164,7 +1219,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-37";
+const VERSION="1218-38";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1661,7 +1716,7 @@ function placeTop(name){const slot=$("homeTopSlot");if(!slot||!topBar)return;
 function setVh(){document.documentElement.style.setProperty("--vh",(window.innerHeight/100)+"px");}
 setVh();window.addEventListener("resize",setVh);
 function go(name){
-  endCelebration(false);stopWhack(false);stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();navGo(name);
+  endCelebration(false);stopWhack(false);wnStop();stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();navGo(name);
   if(!weakEntering)traceWeak=null;updateWeakBar();
   document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));
   $("s-"+name).classList.add("on");current=name;
@@ -1674,7 +1729,7 @@ function go(name){
   if(name==="quiz")startQuiz();
   if(name!=="home"){closeSetPanel();greetDone();}
   if(name==="home"){quizStreak=0;hideHomeBubble();layoutHome();renderHomeBubble();renderWeakBox();a2hsSoon();}else a2hsClose();
-  if(name==="whack"){setWhackSpeed("slow");resetWhack();requestAnimationFrame(fitWhack);}
+  if(name==="whack"){setWhackSpeed("slow");resetWhack();wnOpen();requestAnimationFrame(fitWhack);}
   if(name==="book")buildBook();
   window.scrollTo(0,0);
 }
@@ -2884,13 +2939,13 @@ function stopWhack(show){
     say(nameSay(sc+"てん"));
     cheer([["h",nameLine("{name}、 さいごまで できたね！ いっぱい たたけた！","さいごまで できたね！ いっぱい たたけた！")],["p","がんばったピヨ！ ピヨピヨ たいこだね！"]],2600);
   }
-  $("rAgain").onclick=()=>{$("ov2").classList.remove("on");resetWhack();};
+  $("rAgain").onclick=()=>{$("ov2").classList.remove("on");resetWhack();wnShowPick();};
 }
 
 /* ===== book ===== */
 /* 1218-10 ひ10: うえに オリジナル シール 6まい（3れつ）、したに のこり（5れつ） */
 /* 1218-25 ひ33: なぞって いる とちゅう・もじたたきの とちゅうは 上の ちいさい おしらせ */
-function noticeMini(){return (current==="trace"&&!judged)||!!wk;}
+function noticeMini(){return (current==="trace"&&!judged)||!!wk||!!wn;}
 function tuckNotice(){const el=$("toast");if(el.classList.contains("on")&&el.classList.contains("has-sticker"))el.classList.add("is-mini");}
 function stickerToast(i){const el=$("toast");el.classList.remove("is-exit");el.classList.toggle("is-mini",noticeMini());
   el.innerHTML="<span class='sticker-reward-svg'>"+STICKER_LIST[i].svg+"</span><span class='sticker-reward-title'>✨ あたらしい シール ✨</span><span class='sticker-reward-name'>「"+STICKER_LIST[i].name+"」 ゲット！</span>";
@@ -3383,6 +3438,118 @@ document.querySelectorAll(".guide-btn").forEach(b=>b.addEventListener("click",()
 (function(){const b=$("bgmBtn");if(b)b.addEventListener("click",()=>{try{guideSay(himariAudio.isBgmOn()?"おんがく オン":"おんがく オフ");}catch(e){}});})();
 $("s-trace").addEventListener("pointerdown",e=>{if(celebrating&&e.target!==pad)endCelebration(false);},true);
 window.__guide={guideSay,guideThen,startCelebration,endCelebration,isCelebrating:()=>celebrating,voiceGuideOn};
+
+/* ===== 1218-38 ひ46: もじたたきの「わにさん」（え は ジェミニー） =====
+   ・くさから でて、さかなを たべに くる。たたくと「ぽこっ！」、まにあわないと「ぱくっ♪」（てんは へらない）
+   ・どんどん＝ぜんぶ たたく／もじさがし＝おだいの 字だけ
+   ・40びょう。はやさは もぐらと おなじ（ゆっくり4びょう・ふつう2.5びょう）で、だんだん はやく しない（ひ18）。さいごの 10びょうは かずだけ ふえる */
+var wn=null,wnL=[],wnWho="mole",wnMode="all",wnSp="slow",wnSaidAt=0;
+const WN_KEY="hiragana_land_whack_who",WN_RUSH=10,WN_GAP=700;
+try{wnWho=localStorage.getItem(WN_KEY)==="wani"?"wani":"mole";}catch(e){}
+const WN_HAM=.74; /* ハンマーは みぎめの あたり。わらった 口と 字は かくさない */
+const WN_COL=["green","aqua","orange"],WN_GOLD="gold",WN_IMG=t=>"img/g-wani-"+t+".webp";
+const WN_ART={
+ wani:c=>`<img class="o" src="${WN_IMG(c+"-a")}" alt="" draggable="false"><img class="x" src="${WN_IMG(c+"-b")}" alt="" draggable="false">`,
+ ham:`<img class="wn-star" src="img/g-wani-pop.webp" alt=""><img src="img/g-wani-hammer.webp" alt="">`,
+ kusa:"",
+ fish:`<img src="img/g-wani-fish.webp" alt="" draggable="false">`};
+/* はじめの 1ぴきが まっしろに ならない ように、えらぶ 画面で さきに よみこむ */
+let wnPre=null;
+function wnPreload(){if(wnPre)return;wnPre=[...WN_COL,WN_GOLD].flatMap(c=>[c+"-a",c+"-b"]).concat("bg-tate","bg-yoko","kusa","fish","hammer","pop").map(t=>{const i=new Image();i.src=WN_IMG(t);if(i.decode)i.decode().catch(()=>{});return i;});}
+function wnSeg(id,v){[...$(id).children].forEach(b=>{const a=b.dataset.v===v;b.classList.toggle("is-active",a);b.setAttribute("aria-pressed",a?"true":"false");});}
+function wnShowPick(){
+  const s=$("s-whack");s.classList.remove("wani","all","rush");s.classList.add("pick");
+  wnSeg("wnWho",wnWho);wnSeg("wnMd",wnMode);wnSeg("wnSpd",wnSp);$("wnMd").classList.toggle("off",wnWho!=="wani");
+  const t=document.querySelector(".top").getBoundingClientRect();s.style.setProperty("--pt",Math.round(t.bottom+4)+"px");
+}
+function wnOpen(){wnPreload();wnMode="all";wnSp="slow";wnShowPick();}
+function wnStop(){wn=null;const s=$("s-whack");s.classList.remove("wani","all","rush","pick");}
+$("wnWho").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnWho=b.dataset.v;try{localStorage.setItem(WN_KEY,wnWho);}catch(_){}sfx.tap();guideSay(wnWho==="wani"?"わにさんと あそぶ":"もぐらさんと あそぶ");wnSeg("wnWho",wnWho);$("wnMd").classList.toggle("off",wnWho!=="wani");});
+$("wnMd").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnMode=b.dataset.v;sfx.tap();guideSay(wnMode==="all"?"どんどん。ぜんぶ たたく":"もじさがし。おだいを たたく");wnSeg("wnMd",wnMode);});
+$("wnSpd").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnSp=b.dataset.v;sfx.tap();wnSeg("wnSpd",wnSp);});
+$("wnGo").addEventListener("click",()=>{
+  if(!$("s-whack").classList.contains("pick"))return;
+  $("s-whack").classList.remove("pick");
+  if(wnWho==="mole"){setWhackSpeed(wnSp);fitWhack();$("wStart").click();return;}
+  sfx.tap();wnStart();
+});
+function wnFit(){
+  const f=$("wnField"),land=matchMedia("(orientation:landscape)").matches,n=land?5:3;
+  f.style.setProperty("--n",n);
+  if(land)f.style.removeProperty("height");else f.style.height=Math.max(220,innerHeight-f.getBoundingClientRect().top-window.scrollY-18)+"px";
+  if(wnL.length!==n){f.innerHTML="";wnL=[];
+    for(let i=0;i<n;i++){const d=document.createElement("div");d.className="wn-lane";d.innerHTML=`<div class="wn-kusa">${WN_ART.kusa}</div><div class="wn-w" hidden></div><div class="wn-rope"></div><div class="wn-fish">${WN_ART.fish}</div>`;
+      d.addEventListener("pointerdown",e=>{e.preventDefault();wnHit(i);});f.appendChild(d);wnL.push({d,w:d.querySelector(".wn-w"),c:null});}}
+  const r=f.getBoundingClientRect();f.style.setProperty("--ww",Math.floor(Math.min(wnL[0].d.clientWidth,r.height*.42))+"px");
+  wnL.forEach(o=>{o.H=o.d.clientHeight;o.h=0;if(o.c){o.c.q=0;wnPos(o);}});
+}
+/* はじめの 2わり強の じかんで 字が くさから ぜんぶ 出る 所まで すすみ、そのあと ゆっくり すすむ（字を よむ じかんを とる。ぜんぶの じかんは おなじ） */
+const WN_OUT=.22;
+function wnY(o){const y0=-o.h+o.H*.1,y1=o.H*.77-o.h,c=o.c,p=Math.min(1,c.p);
+  if(!c.q){const e=o.w.querySelector("i"),y=o.H*.2-(e.offsetTop-e.offsetHeight/2);c.q=Math.min(.85,Math.max(WN_OUT,(y-y0)/(y1-y0)))||WN_OUT;}
+  return y0+(y1-y0)*(p<WN_OUT?p/WN_OUT*c.q:c.q+(1-c.q)*(p-WN_OUT)/(1-WN_OUT));}
+function wnPos(o){if(!o.h)o.h=o.w.offsetHeight;o.w.style.transform="translate(-50%,"+wnY(o).toFixed(1)+"px)";}
+function wnPow(o,t,top,ham){const e=document.createElement("div");e.className="wn-pow";e.textContent=t;e.style.top=top;o.d.appendChild(e);let m=null;
+  if(ham){m=document.createElement("div");m.className="wn-ham";m.innerHTML=WN_ART.ham;m.style.top=(wnY(o)+o.h-o.w.offsetWidth*WN_HAM)+"px";o.d.appendChild(m);}
+  setTimeout(()=>{e.remove();if(m)m.remove();},700);}
+function wnClear(){wnL.forEach(o=>{o.c=null;o.w.hidden=true;});$("wnField").querySelectorAll(".wn-pow,.wn-ham").forEach(e=>e.remove());}
+/* 字の こえ: ほかの こえが でている ときは とばす（こえを かさねない・とぎれさせない） */
+function wnSay(ch){const now=Date.now();let busy=false;try{busy=!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));}catch(e){}
+  if(busy&&now-wnSaidAt<4000)return;if(now-wnSaidAt<450)return;wnSaidAt=now;say(kk(ch));}
+function wnNewTarget(old){const t=shuffle(KANA.filter(x=>x!==old))[0];$("wTarget").textContent=t;return t;}
+function wnStart(){
+  const s=$("s-whack");s.classList.add("wani");s.classList.toggle("all",wnMode==="all");s.classList.remove("rush");
+  $("wnHint").textContent="でてきた わにさんを たたこう！";$("wTime").textContent=W_TIME;$("wScore").textContent=0;resetCombo();
+  wnFit();wnClear();
+  const g={left:W_TIME,hit:0,bite:0,miss:0,tg:wnNewTarget(""),nx:W_START_DELAY,last:-1,gold:0,max:0,mode:wnMode,stay:W_SPEED[wnSp]};wn=g;
+  wnSaidAt=Date.now();say(g.mode==="all"?"でてきた わにさんを たたこう":"「"+kk(g.tg)+"」を たたこう");
+  let a=performance.now();
+  requestAnimationFrame(function lp(b){if(wn!==g)return;let dt=Math.min(120,Math.max(0,b-a));a=b;while(dt>0&&wn===g){wnStep(Math.min(dt,40));dt-=40;}requestAnimationFrame(lp);});
+}
+function wnPut(i,ch,gold){const o=wnL[i];o.c={ch,gold,hp:gold?3:1,p:0,out:0};o.w.className=gold?"wn-w gold":"wn-w";o.w.innerHTML=WN_ART.wani(gold?WN_GOLD:WN_COL[rnd(WN_COL.length)])+"<i>"+ch+"</i>"+(gold?"<em>3かい！</em>":"");o.w.hidden=false;wnPos(o);}
+function wnStep(dt){
+  const g=wn,was=g.left;g.left-=dt/1000;const sec=String(Math.max(0,Math.ceil(g.left)));if($("wTime").textContent!==sec)$("wTime").textContent=sec;
+  if(was>WN_RUSH&&g.left<=WN_RUSH&&g.mode==="all"){$("s-whack").classList.add("rush");$("wnHint").textContent="わいわい タイム！";sfx.stamp();}
+  if(g.left<=0){wnEnd();return;}
+  let act=0;
+  wnL.forEach(o=>{const c=o.c;if(!c)return;
+    if(c.out){c.out-=dt;if(c.out<=0){o.c=null;o.w.hidden=true;}return;}
+    act++;c.p+=dt/g.stay;wnPos(o);
+    if(c.p>=1.08){if(g.mode==="all"||c.ch===g.tg){g.bite++;wnPow(o,"ぱくっ♪","88%");const f=o.d.querySelector(".wn-fish");f.classList.remove("eat");void f.offsetWidth;f.classList.add("eat");}o.c=null;o.w.hidden=true;}});
+  g.max=Math.max(g.max,act);g.nx-=dt;
+  const rush=g.left<=WN_RUSH,lim=g.mode==="find"?2:rush?wnL.length:g.left>30?1:2;
+  if(g.nx<=0&&act<lim){const e=wnL.map((o,i)=>i).filter(i=>!wnL[i].c&&i!==g.last);
+    if(e.length){const i=e[rnd(e.length)];g.last=i;let ch,gold=0;
+      if(g.mode==="find")ch=wnL.some(o=>o.c&&o.c.ch===g.tg)?shuffle(KANA.filter(x=>x!==g.tg))[0]:g.tg;
+      else{ch=KANA[rnd(KANA.length)];if(!g.gold&&g.left<24){gold=1;g.gold=1;}}
+      wnPut(i,ch,gold);sfx.pop();g.nx=Math.max(WN_GAP,g.stay*(rush?.16:.24));}}
+}
+function wnHit(i){
+  const g=wn,o=wnL[i],c=o&&o.c;if(!g||!c||c.out)return;
+  if(g.mode==="find"&&c.ch!==g.tg){g.miss++;sfx.ng();wnPow(o,"ちがうよ","60%");return;}
+  c.hp--;sfx.ok();wnPow(o,c.hp?"ぽこ！":"ぽこっ！","84%",true);
+  if(c.hp){c.p=Math.max(WN_OUT,c.p-.12);return;}
+  o.w.classList.add("hit");c.out=350;g.hit+=c.gold?3:1;$("wScore").textContent=g.hit;
+  if(g.mode==="find"&&g.hit%5===0){g.tg=wnNewTarget(g.tg);wnSaidAt=Date.now();say("こんどは「"+kk(g.tg)+"」");toast("こんどは「"+g.tg+"」！",1400);}
+  else wnSay(c.ch);
+}
+function wnEnd(){
+  const g=wn;wn=null;window.__wnLast=g;wnClear();$("s-whack").classList.remove("rush");
+  const k=g.mode==="all"?"bestWani":"bestWaniFind",best=g.hit>(+save[k]||0);if(best){save[k]=g.hit;store();}
+  const st=Math.min(5,Math.floor(g.hit/(g.mode==="all"?5:3)));if(st)addStamp(st);
+  $("rPic").textContent=best&&g.hit>0?"🏆":g.hit>=10?"🌟":"😊";
+  $("rText").innerHTML="<b>"+g.hit+"</b> ひき！"+(best&&g.hit>0?"<br><span style='font-size:20px'>いちばんの きろく！</span>":"")+"<br><span style='font-size:18px'>わにさん「また あそぼう！」</span>"+(st?"<br><span style='font-size:18px'>スタンプ +"+st+"</span>":"");
+  /* れんだの さいごの 1回で「もういちど」「おうちへ」を おして しまわない ように、0.9びょうは うけつけない */
+  const ov=$("ov2");ov.style.pointerEvents="none";setTimeout(()=>{ov.style.pointerEvents="";},900);
+  ov.classList.add("on");reward(g.hit?"big":"small","sparkle");
+  say(nameSay(g.hit?g.hit+"ひき たたいたね！ すごいよ！":"あそんでくれて ありがとう！ つぎは きっと できるよ！"));
+  $("rAgain").onclick=()=>{$("ov2").classList.remove("on");resetWhack();wnShowPick();};
+}
+function wnResize(){if(typeof current==="undefined"||current!=="whack")return;const s=$("s-whack");
+  if(s.classList.contains("pick"))wnShowPick();
+  else if(s.classList.contains("wani")){const n=matchMedia("(orientation:landscape)").matches?5:3;if(wnL.length!==n)wnL.forEach(o=>o.c=null);wnFit();}}
+/* まわした すぐは むきと 大きさが まだ かわって いない ことが あるので、すこし あとに もういちど */
+let wnRT=0;window.addEventListener("resize",()=>{wnResize();clearTimeout(wnRT);wnRT=setTimeout(wnResize,220);});
 
 navStart();
 /* 1218-29 ひ37: もじたたきは 画面の たかさに あわせて あなを たてに のばし、もぐらを 大きく（下の あきを つかう・スタートは 画面に入れる） */
