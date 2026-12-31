@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-45">
+<meta name="app-version" content="1218-46">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1357,7 +1357,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-45";
+const VERSION="1218-46";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1565,11 +1565,18 @@ window.ganbariSVGs={LIST:GANBARI_LIST};
    台は いつも いっぱい（2026-12-31 オーナー）。r＝ぶつかる 大きさ、R＝見える 大きさ（すこし 重なって 見える）。
    F＝カプセルの 足もとの 大きさ（コインは ここまで 近よれる＝カプセルの まわりも すきまなし）。
    コインを 1まい 足すと、台ぜんたいが すこし 前へ おされる。カプセルも いっしょに はこばれて 落ちる。
-   push＝手まえの カプセルを 台が おす 時に すこし 足す（いつかは かならず 落ちる）。コインの のこりが LOW まい いかの 時は もうすこし 足す（なくなりにくい）。
+   flow＝コインを 1まい 入れる たびに、カプセルと まわりの コインが いっしょに すこしずつ 前へ ながれる 分（1こだけ 急に すすまない。2026-12-31 オーナー「自然に流れて落ちるように」）。
+   台の 先が 前へ 出る 間だけ、FMAX までの はやさで ながす。コインの のこりが LOW まい いかの 時は すこし 多い（なくなりにくい）。はじめての 1こめと、LATE 回より ながく 落ちない 時も すこし 多い。
+   MOUTH＝ゲットばこの 口の はんぶんの はば（まん中 150 から）。ここより 外で 落ちた コインは 箱の よこを 落ちる（くじでは なく、落ちた 場所で きまる。2026-12-31 オーナー「必ずゲット箱に入らず…自然に落ちるように」）。CMOUTH＝カプセルの 時（大きいので、まん中が 口の 中なら 入る）。
+   GD＝手まえの 左右の ガード（[たて, かべからの はば]。内がわへ ななめに せまくなり、コインも カプセルも これに そって 箱の 方へ ながれる。2026-12-31 オーナーの 赤い線）。GC・GK＝ガードに ふれる 大きさ（コイン・カプセルの 足もと）。
    go＝コインを 入れて すこしの 間だけ おす（なにも しないで まっていても 落ちない） */
-const CO={W:300,D:300,R:18.5,r:15.4,K:31,F:20,CAPS:5,S0:64,S1:112,T:2.6,MAX:95,HOLES:[52,150,248],AIM:.5,GAP:800,HELP:1,STEP:7,FIRST:8,LOW:3,LOWP:10,PX:[45,105,165,225,255],/* はじめの 場所 */START:[[70,262],[225,232],[130,205],[255,176],[45,150]]};
-function coWorld(rnd){const w={t:0,S:CO.S0,b:[],since:0,rnd,ev:[],off:[],push:0,go:0},d=CO.r*2;
-  for(let y=CO.D-CO.r-1,q=0;y>CO.S1+CO.r-6;y-=d*.87,q++)for(let x=CO.r+(q%2)*CO.r;x<=CO.W-CO.r+1;x+=d+.35)w.b.push({x:x+rnd()*1.5,y:y+rnd()*1.5,r:CO.r,l:1,c:Math.floor(rnd()*3),a:0});
+const CO={W:300,D:300,R:18.5,r:15.4,K:31,F:20,CAPS:5,S0:64,S1:112,T:2.6,MAX:95,HOLES:[52,150,248],AIM:.5,GAP:800,FLOW:5,FMAX:20,LATE:10,LOW:3,LOWF:2,MOUTH:84,CMOUTH:76,GD:[[214,0],[256,9],[304,37]],GC:20.5,GK:24,FIRSTF:1.5,PX:[70,110,150,190,230],/* はじめの 場所 */START:[[74,262],[210,236],[128,205],[246,166],[62,150]]};
+/* ガードの 内がわの 線（左。右は さかさま）と、そこに いられる いちばん 左 */
+function coGd(y){const G=CO.GD;if(y<=G[0][0])return 0;for(let i=1;i<G.length;i++)if(y<=G[i][0]||i===G.length-1){const a=G[i-1],b=G[i];return a[1]+(b[1]-a[1])*Math.min(1,(y-a[0])/(b[0]-a[0]));}}
+function coMinX(o){const g=o.l===0?0:coGd(o.y);return Math.max(o.r,g?g+(o.cap?CO.GK:CO.r+(CO.GC-CO.r)*Math.min(1,g/8)):0);}
+function coIn(o){return Math.abs(o.x-CO.W/2)<(o.cap?CO.CMOUTH:CO.MOUTH);}
+function coWorld(rnd){const w={t:0,S:CO.S0,b:[],rnd,ev:[],off:[],flow:0,go:0,since:0},d=CO.r*2;
+  for(let y=CO.D-CO.r-1,q=0;y>CO.S1+CO.r-6;y-=d*.87,q++)for(let x=CO.r+(q%2)*CO.r;x<=CO.W-CO.r+1;x+=d+.35){const o={x:x+rnd()*1.5,y:y+rnd()*1.5,r:CO.r,l:1,c:Math.floor(rnd()*3),a:0},m=coMinX(o)-4;if(o.x>=m&&o.x<=CO.W-m)w.b.push(o);}
   for(let i=0;i<9;i++)w.b.push({x:20+i*32.5+rnd()*4,y:18+rnd()*26,r:CO.r,l:0,c:Math.floor(rnd()*3),a:0});return w;}
 function coCaps(w){return w.b.filter(o=>o.cap);}
 /* つぎに 落ちそうな カプセル（いちばん 手まえ） */
@@ -1577,31 +1584,32 @@ function coFront(w){let m=null;for(const o of w.b)if(o.cap&&(!m||o.y>m.y))m=o;re
 /* カプセルを 1こ おく。まわりの コインだけ どける。at が あれば その 場所 */
 function coCap(w,k,at){const L=coCaps(w),free=CO.PX.slice().sort((p,q)=>{const d=x=>Math.min(999,...L.map(o=>Math.hypot(o.x-x,(o.y-170)*.8)));return d(q)-d(p)||w.rnd()-.5;});
   const x=at?at.x:Math.min(CO.W-CO.K,Math.max(CO.K,free[0]+(w.rnd()-.5)*12)),y=at?at.y:w.S+CO.K+2;
-  w.b=w.b.filter(o=>o.cap||!(o.l===1&&Math.hypot(o.x-x,o.y-y)<CO.F+CO.r-5));const c={x,y,r:CO.K,l:1,k,cap:true,z:at?0:.8,n:w.n=(w.n||0)+1};w.b.push(c);return c;}
+  w.b=w.b.filter(o=>o.cap||!(o.l===1&&Math.hypot(o.x-x,o.y-y)<CO.F+CO.r-5));const c={x,y,r:CO.K,l:1,k,cap:true,z:at?0:.8,n:w.n=(w.n||0)+1},m=coMinX(c);c.x=Math.max(m,Math.min(CO.W-m,c.x));w.b.push(c);return c;}
 /* はじめの 台を おちつかせる: カプセルは うごかさず、はみ出た・重なりすぎた コインを どける（なんど はいりなおしても 前へ すすまない） */
 function coRest(w){const L=coCaps(w).map(o=>[o,o.x,o.y]);for(let i=0;i<60;i++){coSolve(w);for(const [o,x,y] of L){o.x=x;o.y=y;}}
   w.b=w.b.filter(o=>o.cap||(o.y<=CO.D-1&&!(o.l===1&&L.some(([c])=>Math.hypot(c.x-o.x,c.y-o.y)<CO.F+o.r-3))));coFull(w);
   /* 台を 2おうふく うごかして なじませる。ここで はみ出た コインは 数えない（ひらくだけで コインが ふえない ように） */
-  for(let i=0,n=Math.round(CO.T*60);i<n;i++){coStep(w,1/30);for(const [o,x,y] of L){o.x=x;o.y=y;if(!w.b.includes(o))w.b.push(o);}}w.b=w.b.filter(o=>o.cap||o.y<CO.D-6);w.t=0;w.S=CO.S0;w.ev.length=w.off.length=0;}
+  for(let i=0,n=Math.round(CO.T*60);i<n;i++){coStep(w,1/30);for(const [o,x,y] of L){o.x=x;o.y=y;if(!w.b.includes(o))w.b.push(o);}}w.b=w.b.filter(o=>o.cap||o.y<CO.D-10);w.t=0;w.S=CO.S0;w.ev.length=w.off.length=0;}
 /* すきまに コインを 足す（台を いっぱいに） */
-function coFull(w,z){let n=0;for(let y=CO.D-CO.r-1;y>w.S+CO.r;y-=5)for(let x=CO.r;x<=CO.W-CO.r;x+=5)if(!w.b.some(o=>o.l===1&&Math.hypot(o.x-x,o.y-y)<(o.cap?CO.F+CO.r-3:CO.r*2-4))){w.b.push({x,y,r:CO.r,l:1,c:Math.floor(w.rnd()*3),a:0,z:z||0});n++;}return n;}
+function coFull(w,z){let n=0;for(let y=CO.D-CO.r-1;y>w.S+CO.r;y-=5)for(let x=CO.r;x<=CO.W-CO.r;x+=5)if(Math.min(x,CO.W-x)>=coMinX({r:CO.r,l:1,y})-2&&!w.b.some(o=>o.l===1&&Math.hypot(o.x-x,o.y-y)<(o.cap?CO.F+CO.r-3:CO.r*2-4))){w.b.push({x,y,r:CO.r,l:1,c:Math.floor(w.rnd()*3),a:0,z:z||0});n++;}return n;}
 /* おとす 場所は アプリが えらぶ（ボタンは 1つ）: AIM の わりあいで、手まえの カプセルの うしろ */
 function coDrop(w,left){const hot=coHot(w),h=w.rnd()<CO.AIM?hot:(hot+1+Math.floor(w.rnd()*2))%3;if(w.b.length>=CO.MAX)w.b.splice(w.b.findIndex(o=>!o.cap),1);
   w.b.push({x:CO.HOLES[h]+(w.rnd()-.5)*70,y:24+w.rnd()*18,r:CO.r,l:0,c:Math.floor(w.rnd()*3),a:0,z:1});
-  w.since++;w.go=CO.T*1.6;if(w.since>(w.first?CO.FIRST-6:CO.HELP))w.push+=w.first?9:CO.STEP;if(left<=CO.LOW)w.push+=CO.LOWP;}
+  w.go=CO.T*1.6;w.flow=Math.min(CO.FMAX*2,w.flow+CO.FLOW*(1+Math.max(0,++w.since-CO.LATE)*.25)*(w.first?CO.FIRSTF:1)*(left<=CO.LOW?CO.LOWF:1));}
 function coSolve(w){const b=w.b.sort((p,q)=>p.y-q.y),far=CO.K*2+8;/* たての じゅんに ならべて、とおい 物は しらべない（はやい） */
   for(let i=0;i<b.length;i++)for(let j=i+1;j<b.length;j++){const p=b[i],q=b[j];const dy0=q.y-p.y;if(dy0>far)break;if(p.l!==q.l)continue;
     const m=p.cap===q.cap?p.r+q.r:CO.F+CO.r;if(dy0>m||dy0<-m)continue;let dx=q.x-p.x,dy=dy0;if(dx>m||dx<-m)continue;let d2=dx*dx+dy*dy;if(d2>=m*m)continue;
     let d=Math.sqrt(d2);if(d<.01){dx=.1;dy=.1;d=.14;}const o=(m-d)/d*.5,wp=p.cap===q.cap?1:p.cap?.7:1.3;p.x-=dx*o*wp;p.y-=dy*o*wp;q.x+=dx*o*(2-wp);q.y+=dy*o*(2-wp);}
-  for(const o of b){if(o.x<o.r)o.x=o.r;else if(o.x>CO.W-o.r)o.x=CO.W-o.r;
+  for(const o of b){const m=coMinX(o);if(o.x<m)o.x=m;else if(o.x>CO.W-m)o.x=CO.W-m;
     if(o.l===0){if(o.y<o.r)o.y=o.r;}else if(o.y<w.S+o.r)o.y=w.S+o.r;}}
 function coStep(w,dt){w.t+=dt;const p=(1-Math.cos(w.t/CO.T*Math.PI*2))/2,S=CO.S0+(CO.S1-CO.S0)*p,dS=S-w.S;w.S=S;
   for(const o of w.b){if(o.z>0){o.z-=dt*3.2;if(o.z<=0){o.z=0;w.ev.push("land");}}if(o.l===0)o.y+=dS;}
-  const f=coFront(w);if(w.go>0)w.go-=dt;if(f&&dS>0&&w.push>0&&w.go>0)f.y+=w.push*dS/(CO.S1-CO.S0);
+  /* カプセルと、その まわりの コインを いっしょに ながす（とおい コインほど すこし） */
+  if(w.go>0){w.go-=dt;if(dS>0&&w.flow>0){const d=Math.min(w.flow,CO.FMAX*dS/(CO.S1-CO.S0)),L=coCaps(w);w.flow-=d;for(const o of w.b)if(o.l===1){let k=0;if(o.cap)k=1;else for(const c of L){const q=((c.x-o.x)**2+(c.y-o.y)**2)/2600;if(q<4)k=Math.max(k,Math.exp(-q));}o.y+=d*k;}}}
   for(let i=0;i<4;i++)coSolve(w);
   for(const o of w.b)if(o.l===0&&o.y>S){o.l=1;o.y=Math.max(o.y,S+o.r*.5);w.ev.push("down");}
-  /* 1どに 落ちる カプセルは 1こだけ。いっしょに 落ちそうな 物は はしで まつ */
-  let out=null;const g=coFront(w);w.b=w.b.filter(o=>{if(o.y>CO.D+(o.cap?4:2)){if(o.cap){if(o!==g){o.y=CO.D+2;return true;}out=o;w.push=0;w.since=0;w.first=false;}else{w.ev.push("coin");w.off.push(o);}return false;}return true;});
+  /* はしを こえた 物は そのまま 落ちる（はしで 止めて またせない）。1回の けいさんで かえす カプセルは 1こ。のこりは つぎの 1/60びょうで */
+  let out=null;const D=CO.D+2;w.b=w.b.filter(o=>{if(o.y<=D||(o.cap&&out))return true;o.in=coIn(o);if(o.cap){out=o;w.flow=0;w.go=0;/* 外れた 時は、つぎが すこし 早く 落ちる */w.since=o.in?0:CO.LATE;if(o.in)w.first=false;}else{w.ev.push("coin");w.off.push(o);}return false;});
   return out;}
 /* おす 場所＝手まえの カプセルに いちばん 近い ところ */
 function coHot(w){const c=coFront(w);if(!c)return 1;let m=0;CO.HOLES.forEach((x,i)=>{if(Math.abs(x-c.x)<Math.abs(CO.HOLES[m]-c.x))m=i;});return m;}
@@ -1640,7 +1648,7 @@ function coBad(n){const i=coPics[n];return !CO_PIC[n]||(!!i&&i.complete&&!i.natu
 /* 場所の 表: 数字は ぜんぶ 完成予定図（1449×2576）の 点。えの 場所が かわったら ここだけ なおす。
    tbl＝コインが うごく 台（y0/h0＝おくの 線と はばの半分、y1/h1＝手まえの 線、top＝おくの 台が 出てくる 線、rise＝おくの 台の 高さ、cx＝まん中）
    oku＝おくの 台の え（w＝台の はばの 何ばい、lip＝えの 上から 何わりが 上の面か（前に 出た 時は 上の面だけ のばす）、dy＝下の 線から どれだけ 下げる）。[左,上,右,下] */
-const CO_FIT={W:1449,H:2576,side:[[299,1100],[227,1162],[1211,1126]],tbl:{cx:725,y0:1165,h0:318,y1:1712,h1:592,top:1092,rise:52},oku:{w:1,dy:0,lip:.683},cv:[60,1000,1389,2010],hako:[354,1986,1096,2170],box:{x:724,y:1808,pile:1948},
+const CO_FIT={W:1449,H:2576,side:[[299,1100],[227,1162],[1211,1126]],tbl:{cx:725,y0:1165,h0:318,y1:1712,h1:592,top:1092,rise:52},oku:{w:1,dy:0,lip:.683},cv:[60,1000,1389,2250],hako:[354,1986,1096,2170],box:{x:724,y:1808,pile:1948},
  us:[66,1858,332,2206],ku:[1098,1905,1390,2205],f1:[187,1753,386,1868],f2:[1085,1763,1267,1873],card:[430,1018,1022,1676],kan:[595,526,857,612],mado:[420,652,1030,1030],win:[[472,712,630,970],[650,712,800,970],[822,712,982,970]],
  n:[46,108,392,246],z:[1058,108,1402,246],home:[1253,354,1411,513],zk:[1253,540,1449,717],oto:[1266,752,1398,884],tap:[60,2110,1389,2576],btn:[99,2160,1351,2409],tap1:[351,2441,1098,2551],
  yoko:[505,2168],yokoS:[1010,2168]};
@@ -1696,7 +1704,7 @@ function coOpen(){coStop();$("coCard").hidden=$("coNone").hidden=true;$("coSt").
     [["trace","trow","なぞる",CO_GET.trace],["quiz","quiz","クイズ",CO_GET.quiz],["whack","whack","もじあそび",CO_GET.whack]].forEach(([p,to,nm,n])=>{const b=document.createElement("button");b.type="button";b.dataset.to=to;b.setAttribute("aria-label",nm+"で コインを もらう");
       b.innerHTML="<img class='b' alt='' src='img/tp-"+(p==="whack"?"asobi":p+"-34")+".webp'><span class='co-g'>"+coCoin().repeat(n)+"</span>";b.onclick=()=>{sfx.tap();if(to==="whack"&&wnWho==="coin")wnWho=wnPl;guideGo(to);go(to);guideGoAfter(to);};$("coGo").appendChild(b);});
     $("coHm2").appendChild(himariClone());}
-  coOto();const R=coRec(),g=co={w:coWorld(Math.random),done:R.box.slice(),bx:0,last:0,idle:0,said:0,run:true,raf:0,se:0,fx:[],k:""};g.sl=[KANA[0],KANA[1],KANA[2]];coShow(g.sl);
+  coOto();const R=coRec(),g=co={q:[],w:coWorld(Math.random),done:R.box.slice(),bx:0,last:0,idle:0,said:0,run:true,raf:0,se:0,fx:[],k:""};g.sl=[KANA[0],KANA[1],KANA[2]];coShow(g.sl);
   const old=coKeepOk(R.caps,g.done,g.sl);old.forEach(o=>{coImg(o.k);coCap(g.w,o.k,{x:Math.min(CO.W-CO.K,Math.max(CO.K,o.x)),y:Math.min(CO.D-3,Math.max(CO.S0+CO.K,o.y))});});g.w.first=!Object.keys(R.got).length;coFill(g,!old.length);coRest(g.w);coKeep(g);coNum();coLay();if(!R.c)coDry(g,300);
   let a=performance.now();const lp=n=>{if(co!==g)return;g.raf=requestAnimationFrame(lp);if(document.hidden){a=n;return;}let dt=Math.min(.1,(n-a)/1000);if(dt<1/62)return;a=n;coTick(g,dt);};g.raf=requestAnimationFrame(lp);}
 /* 台の カプセルを いつも CO.CAPS こに する（とちゅうの カプセルは おぼえておく＝つぎは つづきから） */
@@ -1715,23 +1723,44 @@ function coBox(g,n){if(!(n>0))return;const r=coRec(),b=r.c;r.c=Math.min(CO_GET.m
 function coNumN(){const n=coN(),e=$("coN"),q=e.querySelector("b");if(!q){coNum("n");return;}q.firstChild.nodeValue=n;e.classList.toggle("lg",n>999);e.setAttribute("aria-label","コイン "+n+"まい");$("coTapB").classList.toggle("zero",!n);e.classList.remove("up");void e.offsetWidth;e.classList.add("up");}
 /* コインが なくなった: 台の うごきが おちつくのを まってから、べんきょうの えの ボタンを 見せる（まけ・ざんねん とは いわない） */
 function coDry(g,ms){clearTimeout(g.dt);g.dt=setTimeout(()=>{if(co!==g||coN()||!g.run)return;g.run=false;resLock();$("coNone").hidden=false;guideSay("べんきょうすると コインが もらえるよ。どれに する？");},ms);}
-function coStop(){if(!co)return;const g=co;if(g.owe){g.owe=false;const r=coRec();r.n++;r.box=[];addStamp(1);}clearTimeout(g.bt);clearTimeout(g.st);cancelAnimationFrame(co.raf);clearTimeout(co.t);clearTimeout(co.dt);co=null;}
+function coStop(){if(!co)return;const g=co;if(g.owe){g.owe=false;const r=coRec();r.n++;r.box=[];addStamp(1);}for(const o of g.q)coTake(g,o);if(g.q.length){while(g.done.length>=3){const r=coRec();r.n++;g.done=g.done.slice(3);addStamp(1);}coRec().box=g.done.slice(0,2);store();}clearTimeout(g.bt);clearTimeout(g.st);cancelAnimationFrame(co.raf);clearTimeout(co.t);clearTimeout(co.dt);co=null;}
 function coMark(g){$("coTapB").classList.toggle("wait",!!g.spin||(!$("coCard").hidden&&!!g.talk));$("coTapB").classList.toggle("hand",(g.run&&coN()>0&&g.idle>3)||(!$("coCard").hidden&&!g.talk));}
 /* 大きい ボタン: 1回で 1まい つかう。0.8びょう いないの れんだは うけつけない（コインも へらない）。カードが 出ている 時は カードを とじるだけ */
 function coTap(){const g=co;if(!g)return;if(!$("coCard").hidden){coNext();return;}if(!g.run)return;const now=performance.now();g.idle=0;coMark(g);if(now-g.last<CO.GAP)return;const r=coRec();if(!r.c){if(now-g.last>CO.T*2000)coDry(g,0);return;}/* さいごの 1まいの あとは、台が おちつくまで まつ（ゲットばこに はいれば つづけられる） */
   g.last=now;r.c--;coDrop(g.w,r.c);coKeep(g);coNum(true);sfx.pop();if(!r.c)coDry(g,CO.T*1000*2);}
-function coTick(g,dt){for(const f of g.fx)f.t+=dt;g.fx=g.fx.filter(f=>f.cap?!f.end||f.t<f.end:f.t<(f.plus?1.1:.8));
-  if(g.run){const was=g.idle;g.idle+=dt;if(was<=3&&g.idle>3)coMark(g);if(g.idle>9&&!g.said&&coN()){g.said=1;guideSay("したの ボタンを おしてね");}
+function coTick(g,dt){for(const f of g.fx){f.t+=dt;if(f.cap)coFall(f,dt);else if(!f.plus)coCoinFall(f,dt);}g.fx=g.fx.filter(f=>f.cap?!f.dead&&(!f.end||f.t<f.end):f.plus?f.t<1.1:!f.dead);
+  if(g.run){const was=g.idle;g.idle+=dt;if(was<=3&&g.idle>3)coMark(g);if(g.idle>9&&!g.said&&coN()){g.said=1;guideSay("したの ボタンを おしてね");}}
+  /* 台は カードや スロットの 間も うごいて いる（カプセルが 落ちた しゅんかんに ぴたっと 止まらない）。「べんきょう」の 絵の 時だけ 止まる */
+  if($("coNone").hidden){
     let out=null;for(let r=dt;r>0&&!out;r-=1/60)out=coStep(g.w,Math.min(r,1/60));
-    g.w.ev.length=0;for(const o of g.w.off)g.fx.push({x:o.x,c:o.c,t:0});coBox(g,g.w.off.length);g.w.off.length=0;if(out)coGot(g,out);}
+    g.w.ev.length=0;for(const o of g.w.off)coCoinFx(g,o);coBox(g,g.w.off.filter(o=>o.in).length);g.w.off.length=0;for(const o of coCaps(g.w))coLean(o,dt);if(out){coDropFx(g,out);if(!out.in){g.miss=.9;coKeep(g);}else if(g.run)coGot(g,out);else g.q.push(out);}
+    /* 箱から 外れた カプセルは、字も コインも もらえない（「はずれ」とは いわない）。すこし あとで 台に あたらしい 1こを 足す。その字は また 出て くる */if(g.miss>0&&(g.miss-=dt)<=0){if(g.run)coFill(g);else g.miss=.1;}}
   coDraw(g);}
-function coGot(g,o){const k=g.k=o.k;g.run=false;g.done.push(k);ngSeen(ngTarget(k));g.fx.push({cap:o,x:o.x,t:0});o.first=!coRec().got[k];const r=coRec();r.got[k]=1;r.c=Math.min(CO_GET.max,r.c+CO_GET.cap);clearTimeout(g.dt);coKeep(g);
+/* カプセルが 落ちる うごき（予定図の 点で）: はしで かたむく → その 場所から だんだん はやく 落ちる・ころがる → はこで 小さく はずんで とまる。字が よめる ように、さいごは まっすぐに もどる */
+function coDropFx(g,o){const p=coAt(o.x,o.y),B=CO_FIT.box,R=CO.K*p.s,X=p.x,to=o.in===false?X+(X<B.x?-26:26):Math.max(B.x-200,Math.min(B.x+200,X+(o.a||0)*60));o.fx={cap:o,x:o.x,t:0,X,Y:p.y-R*.62,R,vx:(to-X)/.62,vy:35,a:o.a||0,va:0,hit:0,land:0,out:o.in===false};g.fx.push(o.fx);}
+function coFall(f,dt){const B=CO_FIT.box,W=B.x;for(let r=dt;r>0;r-=1/120){const d=Math.min(r,1/120);
+  if(f.out){/* 箱の ふちに あたって 外へ。うさぎ・くまと ボタンの うしろへ きえる */const s=f.x<150?-1:1;f.vy+=1750*Math.min(1,.25+f.t*2.6)*d;f.Y+=f.vy*d;f.X+=f.vx*d;if(!f.hit&&f.Y>B.y-6){f.hit=1;f.vy*=-.16;f.vx=s*Math.max(190,(B.x+s*505-f.X)*s/.42);}if((f.X-W)*s>505){f.X=W+s*505;f.vx*=-.1;}f.va+=((f.vx/f.R)*.9-f.va)*Math.min(1,d*7);f.a+=f.va*d;if(f.Y>CO_FIT.cv[3]+f.R)f.dead=1;continue;}
+  if(!f.land){f.vy+=1750*Math.min(1,.25+f.t*2.6)*d;f.Y+=f.vy*d;f.X+=f.vx*d;f.va+=(f.vx/f.R*.75-f.va)*Math.min(1,d*7);const w=224;if(f.X<W-w&&f.vx<0||f.X>W+w&&f.vx>0)f.vx*=-.35;
+    if(f.Y>=B.y+78&&f.vy>0){f.Y=B.y+78;f.hit++;if(f.hit===1)sfx.pop();f.vx*=.35;f.vy*=-.3;if(f.hit>2||f.vy>-45){f.land=1;f.vy=0;}}}
+  else{f.X+=f.vx*d;f.vx*=1-Math.min(1,d*5);}
+  if(f.hit)f.va+=(-70*f.a-9*f.va)*d;f.a+=f.va*d;}}
+/* コインが 落ちる うごき: はしから そのまま 下へ、だんだん はやく。箱の 口の 上なら 中へ、外なら 箱の よこを 落ちて ボタンの うしろへ きえる（「はずれ」とは いわない）。口の ふちに さわった 時だけ すこし はねる */
+function coCoinFx(g,o){const p=coAt(o.x,CO.D),B=CO_FIT.box,m=CO.MOUTH*CO_FIT.tbl.h1/150,d=p.x-B.x,e=Math.abs(d),sg=d<0?-1:1,w=CO.R*p.s;let v=(g.w.rnd()-.5)*30;if(o.in&&e>m-w*.8)v=-sg*(60+(e-m+w*.8)*1.1);else if(!o.in&&e<m+w*.8)v=sg*(50+(m+w*.8-e)*.9);
+  g.fx.push({x:o.x,c:o.c,t:0,in:o.in,X:p.x,Y:p.y,s:p.s,vx:0,tv:v,vy:30,a:0,va:(g.w.rnd()-.5)*1.6,land:0});}
+function coCoinFall(f,dt){const B=CO_FIT.box;for(let r=dt;r>0;r-=1/120){const d=Math.min(r,1/120);if(f.land){f.land+=d;if(f.land>.3)f.dead=1;continue;}
+  f.vy+=2300*Math.min(1,.3+f.t*3)*d;f.Y+=f.vy*d;/* ふちの 高さで はねる */if(f.Y>B.y+10&&f.vx!==f.tv){f.vx=f.tv;f.va+=f.tv/120;}f.X+=f.vx*d;f.a+=f.va*d;
+  if(f.in){if(f.Y>B.pile+20){f.Y=B.pile+20;f.land=.001;}}else if(f.Y>CO_FIT.cv[3]+60)f.dead=1;}}
+/* 台の 上: よこに おされたら その むきに すこし かたむく。はしに 来たら ゆれる */
+function coLean(o,dt){const v=(o.x-(o.lx===undefined?o.x:o.lx))/Math.max(dt,.001);o.lx=o.x;const e=Math.max(0,(o.y-(CO.D-16))/18),t=Math.max(-.3,Math.min(.3,v/55))+(o.x<150?1:-1)*.16*Math.min(1,e);o.a=(o.a||0)+(t-(o.a||0))*Math.min(1,dt*5);}
+/* とった 字と コインの きろく */
+function coTake(g,o){const k=o.k,r=coRec();o.first=!r.got[k];r.got[k]=1;r.c=Math.min(CO_GET.max,r.c+CO_GET.cap);g.done.push(k);ngSeen(ngTarget(k));}
+function coGot(g,o){const k=g.k=o.k;g.run=false;g.cur=o;if(!o.fx)coDropFx(g,o);coTake(g,o);clearTimeout(g.dt);coKeep(g);
   g.t=setTimeout(()=>{if(co!==g)return;const w=WORDS[k][0],n=[...w].length;coNum("z",o.first,CO_GET.cap);setTimeout(()=>{if(co===g)coFly("box",CO_GET.cap);},380);/* カードが ひらいてから（カードの 場所を よける） *//* リボンの カーブに あわせて 字を ならべる */const rb=[...w+" ゲット！"],rm=(rb.length-1)/2,rs=Math.min(56,372/(n+4));$("coRb").innerHTML=rb.map((c,i)=>{const d=(i-rm)*rs;return `<span style="transform:translateY(calc(var(--u)*${(d*d/2160).toFixed(1)})) rotate(${(d/19).toFixed(1)}deg)">${c===" "?"&nbsp;":c}</span>`;}).join("");$("coRb").style.setProperty("--rs",rs);setPic($("coPic"),k);$("coBig").textContent="「"+k+"」";$("coWd").innerHTML=wordHTML(k);$("coWd").style.setProperty("--ws",Math.min(104,500/n));
     $("coF1").textContent=w+"！";$("coF1").style.setProperty("--fs",Math.min(42,165/(n+1)));$("coF2").textContent="「"+k+"」！";$("coF1").classList.add("on");$("coF2").classList.add("on");["coUs","coKu"].forEach(e=>{e=$(e);e.classList.remove("hop");void e.offsetWidth;e.classList.add("hop");});
-    $("coCard").hidden=false;g.at=performance.now();reward("small","ok",true);coTalk("コイン "+CO_GET.cap+"まい！");},800);}
+    $("coCard").hidden=false;g.at=performance.now();reward("small","ok",true);coTalk("コイン "+CO_GET.cap+"まい！");},Math.max(150,1050-o.fx.t*1000));}
 /* 「み。みかんの、み」と 読む（を・ん などは いまの よみかたの とおり）。よみおわるまで カードは とじない＝つぎの こえと かさならない */
 function coTalk(add){const g=co;if(!g||!g.k)return;const id=g.talk=(g.tn=(g.tn||0)+1),end=()=>{if(co===g&&g.talk===id){g.talk=0;coMark(g);}};coMark(g);say(quizTalk(g.k)+(add?"。"+add:""),end);setTimeout(end,save.sound?7000:900);}
-function coNext(){const g=co;if(!g||$("coCard").hidden||g.talk||performance.now()-g.at<900)return;sfx.tap();stopSpeech();$("coCard").hidden=true;$("coF1").classList.remove("on");$("coF2").classList.remove("on");g.last=performance.now();for(const f of g.fx)if(f.cap)f.end=f.t+.35;coFill(g);coSpin(g,g.k,()=>{g.idle=0;g.run=true;coMark(g);if(!coN())coDry(g,1200);});}
+function coNext(){const g=co;if(!g||$("coCard").hidden||g.talk||performance.now()-g.at<900)return;sfx.tap();stopSpeech();$("coCard").hidden=true;$("coF1").classList.remove("on");$("coF2").classList.remove("on");g.last=performance.now();for(const f of g.fx)if(f.cap===g.cur)f.end=f.t+.35;coFill(g);coSpin(g,g.k,()=>{g.idle=0;g.run=true;/* 2こ いっしょに 落ちた 時は、つぎの カードへ */if(g.q.length){coGot(g,g.q.shift());return;}coMark(g);if(!coN())coDry(g,1200);});}
 /* カプセル 3こで スタンプ 1こ。あそびは とめない（2026-12-31 オーナー「3つ溜まったらゲームが終わるのをやめて」）。まえの 回の 字は ngTg・ngLast が おぼえていて、つぎの くじでも よける */
 function coStamp(g){const r=coRec();r.n++;r.box=[];g.done=[];store();coStampAdd(g);}
 /* シールが もらえる 時（スタンプ 5こめ ごと）だけ、スロットの こえが おわって お祝いが すむまで まつ＝こえが かさならない */
@@ -1743,14 +1772,26 @@ function coDraw(g){const c=$("coCv"),x=c.getContext("2d"),F=CO_FIT,q=c.width/(F.
   const deco=(X,Y,c)=>{const im=coPic(c&&CO_PIC.muji?"muji":"star");if(im){const H=94*im.naturalHeight/im.naturalWidth;x.drawImage(c&&CO_PIC.muji?coHiSp(im):im,X-47,Y-H*.42,94,H);}};F.side.forEach(([X,Y],i)=>deco(X,Y,i===2));
   /* おくの 台（先 S が 前後に うごく） */
   const e=coAt(150,w.S),ok=coPic("oku");x.save();x.beginPath();x.rect(0,F.tbl.top,F.W,F.H);x.clip();if(ok){const W=e.s*300*F.oku.w,H=W*ok.naturalHeight/ok.naturalWidth,l=F.oku.lip,X=F.tbl.cx-W/2,Y=e.y+F.oku.dy-H*(1-l),h=Math.max(H*l,Y-F.tbl.top+2),n=ok.naturalHeight*l;x.drawImage(ok,0,0,ok.naturalWidth,n,X,Y-h,W,h+.6);x.drawImage(ok,0,n,ok.naturalWidth,ok.naturalHeight-n,X,Y,W,H*(1-l));}else if(coBad("oku")){x.fillStyle="#b9b4b0";x.fillRect(F.tbl.cx-e.s*150,F.tbl.top,e.s*300,e.y-F.tbl.top);}x.restore();
+  coGuard(x);
   const L=w.b.slice().sort((a,b)=>a.y-b.y),coin=(o,X,Y,s)=>{const n=o.c===1&&CO_PIC.muji?"muji":"star",im=coPic(n),W=CO.R*2*s*1.05;if(im){const H=W*im.naturalHeight/im.naturalWidth;x.drawImage(n==="muji"?coHiSp(im):im,X-W/2,Y-H*.42,W,H);}else if(coBad(n)){x.fillStyle="#c98a1a";x.beginPath();x.ellipse(X,Y+W*.1,W/2,W*.29,0,0,7);x.fill();x.fillStyle="#ffd23f";x.beginPath();x.ellipse(X,Y,W/2,W*.29,0,0,7);x.fill();}};
-  const put=o=>{const p=coAt(o.x,o.y),z=(o.z||0)*170,Y=p.y-z-(o.l===0?F.tbl.rise*p.s/e.s:0);if(o.cap)coCapDraw(x,o,p.x,Y-CO.K*p.s*.62,CO.K*p.s);else coin(o,p.x,Y,p.s);};
+  const put=o=>{const p=coAt(o.x,o.y),z=(o.z||0)*170,Y=p.y-z-(o.l===0?F.tbl.rise*p.s/e.s:0);if(o.cap)coCapDraw(x,o,p.x,Y-CO.K*p.s*.62,CO.K*p.s,o.a);else coin(o,p.x,Y,p.s);};
   L.forEach(o=>{if(o.l===0)put(o);});L.forEach(o=>{if(o.l===1)put(o);});
   /* かご: 中の コイン・おちてくる コインと カプセル（手まえの いたは coHk が 上に かさなる） */
   const B=F.box,s1=F.tbl.h1/150;[[-205,14],[-70,18],[70,16],[205,14],[-140,34],[0,38],[140,34]].forEach(([a,b],i)=>coin({c:i%2},B.x+a,B.pile+b,s1));
-  for(const f of g.fx){const t=f.t;if(f.plus){const S=t<.15?.6+t/.15*.5:1.1-Math.min(.1,(t-.15)*.5);x.save();x.globalAlpha=t>.8?Math.max(0,(1.1-t)/.3):1;x.translate(B.x+165,B.y+72-t*50);x.scale(S,S);x.font="700 104px "+coPF();x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=20;x.strokeStyle="#a65b22";x.strokeText("+"+f.plus,0,0);x.fillStyle="#ffd257";x.fillText("+"+f.plus,0,0);x.restore();continue;}const p=coAt(f.x,CO.D);if(f.cap){const m=Math.min(1,t/.6),ez=m*m*(3-2*m),en=f.end?Math.max(0,1-(f.end-t)/.35):0,R=CO.K*p.s*(1+.0*ez),X=p.x+(B.x-p.x)*ez,Y=p.y-R*.6+(B.y-p.y+R*.6)*ez-Math.sin(m*Math.PI)*60+en*240;
-      if(m>=1&&!en){const a=.75+.25*Math.sin(t*5),G=x.createRadialGradient(X,Y,R*.7,X,Y,R*1.9);G.addColorStop(0,"rgba(255,236,120,"+a+")");G.addColorStop(1,"rgba(255,236,120,0)");x.fillStyle=G;x.beginPath();x.arc(X,Y,R*1.9,0,7);x.fill();}coCapDraw(x,f.cap,X,Y,R);}
-    else{const m=t/.8,X=p.x+(Math.max(B.x-225,Math.min(B.x+225,p.x))-p.x)*Math.min(1,m*1.6);x.globalAlpha=m>.85?(1-m)/.15:1;coin(f,X,p.y+Math.min(260,30*m+620*m*m),p.s);x.globalAlpha=1;}}}
+  for(const f of g.fx){const t=f.t;if(f.plus){const S=t<.15?.6+t/.15*.5:1.1-Math.min(.1,(t-.15)*.5);x.save();x.globalAlpha=t>.8?Math.max(0,(1.1-t)/.3):1;x.translate(B.x+165,B.y+72-t*50);x.scale(S,S);x.font="700 104px "+coPF();x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=20;x.strokeStyle="#a65b22";x.strokeText("+"+f.plus,0,0);x.fillStyle="#ffd257";x.fillText("+"+f.plus,0,0);x.restore();continue;}const p=coAt(f.x,CO.D);if(f.cap){const en=f.end?Math.max(0,1-(f.end-t)/.35):0,R=f.R,X=f.X,Y=f.Y+en*240;
+      if(f.land&&!en){const a=(.75+.25*Math.sin(t*5))*Math.min(1,(t-.7)*3),G=x.createRadialGradient(X,Y,R*.7,X,Y,R*1.9);G.addColorStop(0,"rgba(255,236,120,"+Math.max(0,a)+")");G.addColorStop(1,"rgba(255,236,120,0)");x.fillStyle=G;x.beginPath();x.arc(X,Y,R*1.9,0,7);x.fill();}coCapDraw(x,f.cap,X,Y,R,f.a);}
+    else{x.save();x.translate(f.X,f.Y);x.rotate(f.a);if(f.land)x.globalAlpha=Math.max(0,1-f.land/.3);coin(f,0,0,f.s);x.restore();}}}
+/* 手まえの 左右の ガード（赤い線の 所）: いまの「ガード」と おなじ 色。左を 1ど かいて、右は さかさまに つかう。線は CO.GD と おなじ */
+function coGuard(x){const X0=100,Y0=1420,W=210,H=330,k=1.5,sp=coSpr("gd",W*k,H*k,x=>{x.scale(k,k);x.translate(-X0,-Y0);x.lineJoin=x.lineCap="round";const I=[],O=[];for(let y=CO.GD[0][0];y<=304;y+=3){const p=coAt(coGd(y),y),q=coAt(0,y);I.push([p.x,p.y]);O.push([q.x-3,q.y]);}const n=I.length-1,h=i=>38*(.8+.2*i/n);
+    const path=(L,c)=>{x.beginPath();L.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));if(c)x.closePath();},up=L=>L.map(([a,b],i)=>[a,b-h(i)]),IT=up(I),OT=up(O),mix=(t,u)=>IT.map((p,i)=>[p[0]+(OT[i][0]-p[0])*t,p[1]+u]);
+    /* かげ */path(I);x.strokeStyle="rgba(90,70,70,.16)";x.lineWidth=16;x.stroke();
+    /* 上の面 */path([...IT,...OT.slice().reverse()],1);x.fillStyle="#fde6a8";x.fill();x.strokeStyle="#a86a3a";x.lineWidth=5;x.stroke();
+    const a=Math.round(n*.36),A=IT.map((p,i)=>[p[0]-15,p[1]]).slice(a,n-4),Bq=OT.map((p,i)=>[p[0]+15,p[1]]).slice(a,n-4),G=x.createLinearGradient(0,IT[a][1],0,IT[n][1]);G.addColorStop(0,"#f9b9b4");G.addColorStop(.5,"#cdb2e2");G.addColorStop(1,"#9adbd6");path([...A,...Bq.reverse()],1);x.fillStyle=G;x.fill();x.strokeStyle="#c98d5c";x.lineWidth=2.5;x.stroke();
+    /* 内がわの ふち（赤い線の 所） */path(IT);x.strokeStyle="#a86a3a";x.lineWidth=13;x.stroke();x.strokeStyle="#ffd366";x.lineWidth=8;x.stroke();x.strokeStyle="#fff3c4";x.lineWidth=2.5;x.stroke();
+    /* 手まえの面 */const f=[IT[n],I[n],O[n],OT[n]];path(f,1);x.fillStyle="#7cc6d0";x.fill();x.strokeStyle="#6f7f8c";x.lineWidth=4;x.stroke();x.fillStyle="#a5dde2";x.fillRect(OT[n][0]+4,OT[n][1]+3,IT[n][0]-OT[n][0]-8,7);
+    const star=(X,Y,r,c,l)=>{x.beginPath();for(let i=0;i<10;i++){const q=-Math.PI/2+i*Math.PI/5,R=i%2?r*.5:r;x.lineTo(X+Math.cos(q)*R,Y+Math.sin(q)*R);}x.closePath();x.lineWidth=l;x.strokeStyle="#c07f2d";x.stroke();x.fillStyle=c;x.fill();},m=(i,t)=>[IT[i][0]+(OT[i][0]-IT[i][0])*t,IT[i][1]];
+    const s=m(n-9,.5);star(s[0],s[1],20,"#ffd457",4);const d=m(n-17,.5);x.fillStyle="#fff";x.beginPath();x.arc(d[0],d[1],4,0,7);x.fill();const mx=(I[n][0]+O[n][0])/2,my=I[n][1]-h(n)/2+3;[-42,0,42].forEach(q=>star(mx+q,my,9,"#ffe08a",2));});
+  x.drawImage(sp,X0,Y0,W,H);x.save();x.translate(CO_FIT.tbl.cx*2,0);x.scale(-1,1);x.drawImage(sp,X0,Y0,W,H);x.restore();}
 /* はりつける え（字や え を かさねた 物）は 1ど かいて つかいまわす＝かるく する */
 let coSp={},coPf="";function coPF(){return coPf||(coPf=getComputedStyle($("coN")).fontFamily||"sans-serif");}
 function coFont(){return getComputedStyle(document.documentElement).getPropertyValue("--kana")||"sans-serif";}
@@ -1762,13 +1803,13 @@ function coCut(im){return coSpr("cut"+im.src,Math.round(im.naturalWidth*200/Math
   const d=D.data,seen=new Uint8Array(w*h),st=[],lo=i=>Math.min(d[i*4],d[i*4+1],d[i*4+2]);const add=i=>{if(!seen[i]&&(d[i*4+3]<20||lo(i)>232)){seen[i]=1;st.push(i);}};for(let i=0;i<w;i++){add(i);add((h-1)*w+i);}for(let j=0;j<h;j++){add(j*w);add(j*w+w-1);}
   while(st.length){const i=st.pop(),X=i%w;d[i*4+3]=Math.min(d[i*4+3],Math.max(0,(250-lo(i))*8));if(X)add(i-1);if(X<w-1)add(i+1);if(i>=w)add(i-w);if(i<w*(h-1))add(i+w);}x.putImageData(D,0,0);});}
 /* カプセル: 1こおきに え と もじ（予定図の とおり）。え を かいてから、すける カプセルを かさねる */
-function coCapDraw(x,o,X,Y,R){const c=(o.n||0)%5,n="cap"+c,moji=(o.n||0)%2===0,S=230,q=100;
+function coCapDraw(x,o,X,Y,R,A){const c=(o.n||0)%5,n="cap"+c,moji=(o.n||0)%2===0,S=230,q=100;
   const sp=coSpr(o.k+c+moji,S,S,x=>{const cp=coPic(n),mp=coPic("mae"+c),im=coImgs[o.k],ok=im&&im.complete&&im.naturalWidth,R=q,no=coBad(n);x.imageSmoothingQuality="high";x.translate(S/2,S/2);const lay=p=>{const W=R*2.06,H=W*p.naturalHeight/p.naturalWidth;x.drawImage(p,-W/2,-H/2,W,H);};
     if(no){x.fillStyle="#ffffffcc";x.beginPath();x.arc(0,0,R,0,7);x.fill();x.lineWidth=R*.08;x.strokeStyle="#7a4a30";x.stroke();}
     if(cp)lay(cp);if(!moji&&ok){const p=coCut(im),q=R*1.22/Math.max(p.width,p.height);x.drawImage(p,-p.width*q/2,-p.height*q/2-R*.1,p.width*q,p.height*q);if(mp)lay(mp);}
     if(moji||!im){x.font="700 "+R*1.05+"px "+coFont();x.textAlign="center";x.textBaseline="middle";x.lineJoin="round";x.lineWidth=R*.24;x.strokeStyle="#fff";x.strokeText(o.k,0,0);x.lineWidth=R*.04;x.strokeStyle=x.fillStyle=["#6f43ab","#24804e","#2769ad","#c9531c","#cf2f57"][c];x.strokeText(o.k,0,0);x.fillText(o.k,0,0);}
     return (no||(!!cp&&(!!mp||coBad("mae"+c))))&&(moji||!im||!!ok);});
-  const W=S*R/q;x.drawImage(sp,X-W/2,Y-W/2,W,W);}
+  const W=S*R/q;if(A>.01||A<-.01){x.save();x.translate(X,Y);x.rotate(A);x.drawImage(sp,-W/2,-W/2,W,W);x.restore();}else x.drawImage(sp,X-W/2,Y-W/2,W,W);}
 window.addEventListener("resize",()=>{if(co)requestAnimationFrame(coSize);});
 /* スタンプちょう: コインおとしで あつめた もじの ずかん（入口は もじあそび。ひ53 オーナー「入口は1つだけ」） */
 function buildCoinBook(){const s=$("s-book");if(!$("coZg")){const z=document.createElement("div");z.className="co-zk";z.innerHTML='<h3>もじの ずかん <span id="coZn"></span></h3><div class="co-zg" id="coZg"></div>';s.insertBefore(z,$("verLabel"));}
