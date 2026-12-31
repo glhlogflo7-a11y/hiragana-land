@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-47">
+<meta name="app-version" content="1218-48">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1409,7 +1409,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-47";
+const VERSION="1218-48";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1622,7 +1622,7 @@ window.ganbariSVGs={LIST:GANBARI_LIST};
    MOUTH＝ゲットばこの 口の はんぶんの はば（まん中 150 から）。ここより 外で 落ちた コインは 箱の よこを 落ちる（くじでは なく、落ちた 場所で きまる。2026-12-31 オーナー「必ずゲット箱に入らず…自然に落ちるように」）。CMOUTH＝カプセルの 時（大きいので、まん中が 口の 中なら 入る）。
    GD＝手まえの 左右の ガード（[たて, かべからの はば]。内がわへ ななめに せまくなり、コインも カプセルも これに そって 箱の 方へ ながれる。2026-12-31 オーナーの 赤い線）。GC・GK＝ガードに ふれる 大きさ（コイン・カプセルの 足もと）。
    go＝コインを 入れて すこしの 間だけ おす（なにも しないで まっていても 落ちない） */
-const CO={W:300,D:300,R:18.5,r:15.4,K:31,F:20,CAPS:5,S0:64,S1:112,T:2.6,MAX:95,HOLES:[52,150,248],AIM:.5,GAP:800,FLOW:5,FMAX:20,LATE:10,LOW:3,LOWF:2,MOUTH:84,CMOUTH:76,GD:[[214,0],[256,9],[304,37]],GC:20.5,GK:24,FIRSTF:1.5,PX:[70,110,150,190,230],/* はじめの 場所 */START:[[74,262],[210,236],[128,205],[246,166],[62,150]]};
+const CO={W:300,D:300,R:18.5,r:15.4,K:31,F:20,CAPS:5,S0:64,S1:112,T:2.6,MAX:95,HOLES:[52,150,248],AIM:.5,GAP:800,FLOW:5,FMAX:20,LATE:10,LOW:3,LOWF:2,MOUTH:84,CMOUTH:76,GD:[[246,0],[272,8],[300,28]],GC:20.5,GK:24,FIRSTF:1.5,PX:[70,110,150,190,230],/* はじめの 場所 */START:[[74,262],[210,236],[128,205],[246,166],[62,150]]};
 /* ガードの 内がわの 線（左。右は さかさま）と、そこに いられる いちばん 左 */
 function coGd(y){const G=CO.GD;if(y<=G[0][0])return 0;for(let i=1;i<G.length;i++)if(y<=G[i][0]||i===G.length-1){const a=G[i-1],b=G[i];return a[1]+(b[1]-a[1])*Math.min(1,(y-a[0])/(b[0]-a[0]));}}
 function coMinX(o){const g=o.l===0?0:coGd(o.y);return Math.max(o.r,g?g+(o.cap?CO.GK:CO.r+(CO.GC-CO.r)*Math.min(1,g/8)):0);}
@@ -1694,16 +1694,16 @@ const CO_ART={
  mini:'<svg class="p" viewBox="0 0 92 84" aria-hidden="true"><rect x="4" y="4" width="84" height="76" rx="14" fill="#ffc545" stroke="#7a4a1c" stroke-width="3"/><rect x="12" y="24" width="68" height="36" fill="#bfeaf5"/><rect x="12" y="24" width="68" height="13" fill="#ff9fb8"/><g><circle cx="24" cy="15" r="7" fill="#ff9fb8" stroke="#fff" stroke-width="2.5"/><circle cx="46" cy="15" r="7" fill="#8fd6ff" stroke="#fff" stroke-width="2.5"/><circle cx="68" cy="15" r="7" fill="#a9e59a" stroke="#fff" stroke-width="2.5"/></g><circle cx="22" cy="50" r="8" fill="#ffd23f" stroke="#c98a1a" stroke-width="2"/><circle cx="71" cy="49" r="8" fill="#ffd23f" stroke="#c98a1a" stroke-width="2"/><circle cx="47" cy="50" r="13" fill="#fff" stroke="#d6336c" stroke-width="3"/><path d="M34 51a13 13 0 0 0 26 0z" fill="#ff7b92" stroke="#d6336c" stroke-width="3"/><rect x="12" y="62" width="68" height="12" rx="5" fill="#c98a4b"/></svg>'};
 let co=null,coImgs={};
 /* え（ジェミニー）: CO_PIC に ある 名前だけ つかう。よみこみ中は なにも かかない。よめなかった 時だけ プログラムの 丸 */
-const CO_PIC={"bg": "img/g-coin-bg.webp", "oku": "img/g-coin-dai-oku.webp", "star": "img/g-coin-star.webp", "muji": "img/g-coin-muji.webp", "cap0": "img/g-coin-cap-1.webp", "cap1": "img/g-coin-cap-2.webp", "cap2": "img/g-coin-cap-3.webp", "cap3": "img/g-coin-cap-4.webp", "cap4": "img/g-coin-cap-5.webp", "mae0": "img/g-coin-cap-mae-1.webp", "mae1": "img/g-coin-cap-mae-2.webp", "mae2": "img/g-coin-cap-mae-3.webp", "mae3": "img/g-coin-cap-mae-4.webp", "mae4": "img/g-coin-cap-mae-5.webp", "hosi": "img/g-coin-hosi.webp", "onpu": "img/g-coin-onpu.webp", "onpu2": "img/g-coin-onpu2.webp", "usagi": "img/g-coin-usagi.webp", "kuma": "img/g-coin-kuma.webp", "card": "img/g-coin-card.webp", "home": "img/g-coin-home.webp", "zukan": "img/g-coin-zukan.webp", "zukan2": "img/g-coin-zukan2.webp", "btn": "img/g-coin-btn.webp", "tap1": "img/g-coin-tap1.webp", "iri": "img/g-coin-iri.webp"};let coPics={};
+const CO_PIC={"bg": "img/g-coin-bg-48.webp", "oku": "img/g-coin-dai-oku-48.webp", "star": "img/g-coin-star.webp", "muji": "img/g-coin-muji.webp", "cap0": "img/g-coin-cap-1.webp", "cap1": "img/g-coin-cap-2.webp", "cap2": "img/g-coin-cap-3.webp", "cap3": "img/g-coin-cap-4.webp", "cap4": "img/g-coin-cap-5.webp", "mae0": "img/g-coin-cap-mae-1.webp", "mae1": "img/g-coin-cap-mae-2.webp", "mae2": "img/g-coin-cap-mae-3.webp", "mae3": "img/g-coin-cap-mae-4.webp", "mae4": "img/g-coin-cap-mae-5.webp", "hosi": "img/g-coin-hosi.webp", "onpu": "img/g-coin-onpu.webp", "onpu2": "img/g-coin-onpu2.webp", "usagi": "img/g-coin-usagi.webp", "kuma": "img/g-coin-kuma.webp", "card": "img/g-coin-card.webp", "home": "img/g-coin-home.webp", "zukan": "img/g-coin-zukan.webp", "zukan2": "img/g-coin-zukan2.webp", "btn": "img/g-coin-btn.webp", "tap1": "img/g-coin-tap1.webp", "iri": "img/g-coin-iri.webp"};let coPics={};
 function coPic(n){if(!CO_PIC[n])return null;let i=coPics[n];if(!i){i=coPics[n]=new Image();i.src=CO_PIC[n];}return i.complete&&i.naturalWidth?i:null;}
 function coBad(n){const i=coPics[n];return !CO_PIC[n]||(!!i&&i.complete&&!i.naturalWidth);}
 /* 場所の 表: 数字は ぜんぶ 完成予定図（1449×2576）の 点。えの 場所が かわったら ここだけ なおす。
    tbl＝コインが うごく 台（y0/h0＝おくの 線と はばの半分、y1/h1＝手まえの 線、top＝おくの 台が 出てくる 線、rise＝おくの 台の 高さ、cx＝まん中）
    oku＝おくの 台の え（w＝台の はばの 何ばい、lip＝えの 上から 何わりが 上の面か（前に 出た 時は 上の面だけ のばす）、dy＝下の 線から どれだけ 下げる）。[左,上,右,下] */
-const CO_FIT={W:1449,H:2576,side:[[299,1100],[227,1162],[1211,1126]],tbl:{cx:725,y0:1165,h0:318,y1:1712,h1:592,top:1092,rise:52},oku:{w:1,dy:0,lip:.683},cv:[60,1000,1389,2250],hako:[354,1986,1096,2170],box:{x:724,y:1808,pile:1948},
- us:[66,1858,332,2206],ku:[1098,1905,1390,2205],f1:[187,1753,386,1868],f2:[1085,1763,1267,1873],card:[430,1018,1022,1676],kan:[595,526,857,612],mado:[420,652,1030,1030],win:[[472,712,630,970],[650,712,800,970],[822,712,982,970]],
- n:[46,108,392,246],z:[1058,108,1402,246],home:[1253,354,1411,513],zk:[1253,540,1449,717],oto:[1266,752,1398,884],tap:[60,2110,1389,2576],btn:[99,2160,1351,2409],tap1:[351,2441,1098,2551],
- yoko:[505,2168],yokoS:[1010,2168]};
+const CO_FIT={W:1449,H:2576,side:[],tbl:{cx:724.5,y0:1310,h0:296,y1:1831,h1:431,top:1280,rise:46},oku:{w:1.02,dy:8,lip:.40},cv:[30,1180,1420,2540],hako:[300,2328,1150,2495],box:{x:724,y:2235,pile:2310},
+ us:[0,2200,250,2520],ku:[1200,2210,1449,2500],f1:[30,1680,250,1800],f2:[1200,1680,1420,1800],card:[430,980,1022,1640],kan:[600,20,850,90],mado:[490,198,962,424],win:[[497,205,632,415],[652,205,799,415],[817,205,952,415]],
+ n:[18,6,350,118],z:[1098,6,1430,118],home:[1262,470,1416,624],zk:[1264,640,1442,806],oto:[1274,826,1406,958],tap:[40,1884,1410,2168],btn:[120,1892,1330,2088],tap1:[430,2092,1020,2162],
+ yoko:[180,2200],yokoS:[700,2200]};
 /* つぎの もじ: まだ でていない もじから（46もじ あつまるまで、なるべく かぶらない）。2こめは にがてな もじ（あれば）。
    かならず ngPick を とおす。hard＝この回に 出た 字＋すぐ前の 2つ（まえの 回・ほかの あそびの おだいも）。よくない 組に なる 時は、もう 出た 字を まぜる */
 function coPick(done,i,sl){/* done＝この回に 出た 字と、いま 台に ある 字。sl＝スロットに 見えている 字 */const got=coRec().got,no=k=>!done.includes(k),hard=[...new Set(done.concat(ngTg,sl||[]))],F=KANA.filter(no),w=i===1?weakList().filter(no):[];
@@ -1826,7 +1826,7 @@ function coDraw(g){const c=$("coCv"),x=c.getContext("2d"),F=CO_FIT,q=c.width/(F.
   const deco=(X,Y,c)=>{const im=coPic(c&&CO_PIC.muji?"muji":"star");if(im){const H=94*im.naturalHeight/im.naturalWidth;x.drawImage(c&&CO_PIC.muji?coHiSp(im):im,X-47,Y-H*.42,94,H);}};F.side.forEach(([X,Y],i)=>deco(X,Y,i===2));
   /* おくの 台（先 S が 前後に うごく） */
   const e=coAt(150,w.S),ok=coPic("oku");x.save();x.beginPath();x.rect(0,F.tbl.top,F.W,F.H);x.clip();if(ok){const W=e.s*300*F.oku.w,H=W*ok.naturalHeight/ok.naturalWidth,l=F.oku.lip,X=F.tbl.cx-W/2,Y=e.y+F.oku.dy-H*(1-l),h=Math.max(H*l,Y-F.tbl.top+2),n=ok.naturalHeight*l;x.drawImage(ok,0,0,ok.naturalWidth,n,X,Y-h,W,h+.6);x.drawImage(ok,0,n,ok.naturalWidth,ok.naturalHeight-n,X,Y,W,H*(1-l));}else if(coBad("oku")){x.fillStyle="#b9b4b0";x.fillRect(F.tbl.cx-e.s*150,F.tbl.top,e.s*300,e.y-F.tbl.top);}x.restore();
-  coGuard(x);
+  /* 1218-48: 三角の ガードは あたらしい えに かいて ある */
   const L=w.b.slice().sort((a,b)=>a.y-b.y),coin=(o,X,Y,s)=>{const n=o.c===1&&CO_PIC.muji?"muji":"star",im=coPic(n),W=CO.R*2*s*1.05;if(im){const H=W*im.naturalHeight/im.naturalWidth;x.drawImage(n==="muji"?coHiSp(im):im,X-W/2,Y-H*.42,W,H);}else if(coBad(n)){x.fillStyle="#c98a1a";x.beginPath();x.ellipse(X,Y+W*.1,W/2,W*.29,0,0,7);x.fill();x.fillStyle="#ffd23f";x.beginPath();x.ellipse(X,Y,W/2,W*.29,0,0,7);x.fill();}};
   const put=o=>{const p=coAt(o.x,o.y),z=(o.z||0)*170,Y=p.y-z-(o.l===0?F.tbl.rise*p.s/e.s:0);if(o.cap)coCapDraw(x,o,p.x,Y-CO.K*p.s*.62,CO.K*p.s,o.a);else coin(o,p.x,Y,p.s);};
   L.forEach(o=>{if(o.l===0)put(o);});L.forEach(o=>{if(o.l===1)put(o);});
