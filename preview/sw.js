@@ -7,7 +7,7 @@
      ページは この sw.js と おなじ版で ある ことを 見てから しまう（ちがえば しまわずに やめて、つぎの ときに やりなおす）
    ・新しい版を 出す ときは、下の VERSION を index.html の VERSION と おなじに かえる（かえないと 新しい しまい場所に ならない） */
 const VERSION="1218-66";
-const CACHE="preview-hiraland-"+VERSION;
+const CACHE="preview-hiraland-1218-66b";
 const SCOPE=new URL("./",self.location.href).href;
 const PAGE=SCOPE+"index.html";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png",
@@ -19,12 +19,13 @@ const NET_WAIT=3500;
 self.addEventListener("install",e=>{
   e.waitUntil(fill().then(()=>self.skipWaiting()));
 });
-const num=v=>{const m=/^(\d+)-(\d+)$/.exec(v);return m?m[1]*10000+(+m[2]):0;};
+const num=v=>{const m=/^(\d+)-(\d+)[a-z]?$/.exec(v);return m?m[1]*10000+(+m[2]):0;};
 function get(u,mode){return fetch(new Request(u,{cache:mode})).then(res=>{if(!res||!res.ok)throw new Error("get "+u);return res;});}
 async function fill(){
   /* さきに ページ。まだ 前の版が 返って きたら、ここで やめる（前の版の まま あそべる） */
   const t=await get(PAGE,"no-cache").then(res=>res.text());
   if(t.indexOf('content="'+VERSION+'"')<0)throw new Error("page is not "+VERSION);
+  if(t.indexOf('id="previewZeroBtn"')<0&&t.indexOf("previewZeroBtn")<0)throw new Error("page is not 1218-66b");
   const c=await caches.open(CACHE);
   /* 1218-34 より 前は おなじ 名前で 中身が ちがう 絵が ある ので つかわない */
   const old=(await caches.keys()).filter(k=>k.indexOf("preview-hiraland-")===0&&k!==CACHE&&num(k.slice(17))>=num("1218-34")).sort((a,b)=>num(b.slice(17))-num(a.slice(17)));

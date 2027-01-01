@@ -2023,14 +2023,16 @@ function coOto(){$("coOto").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="tru
 /* 「べんきょうすると コインが もらえるよ」の 3つの 絵の ボタン（コインおとし・キャッチャー） */
 /* 1218-66: みる・きく は 1にち 5まいまで（端末の 日付で 0じに リセット） */
 function listenDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+let previewListen=null,previewZero=null;
 function listenRec(){
+ if(typeof previewListen!=="undefined"&&previewListen)return previewListen;
  const r=coRec(),day=listenDay();
  if(!r.listen||typeof r.listen!=="object"||r.listen.day!==day)r.listen={day:day,n:0,told:false};
  r.listen.n=Math.max(0,Math.min(CO_GET.listenDay,Math.floor(+r.listen.n||0)));
  return r.listen;
 }
 function listenItem(){
- const full=typeof save!=="undefined"&&save&&listenRec().n>=CO_GET.listenDay;
+ const full=!(typeof previewZero!=="undefined"&&previewZero)&&typeof save!=="undefined"&&save&&listenRec().n>=CO_GET.listenDay;
  return {p:"table",to:"table",nm:"みる・きく",n:CO_GET.listen,
   desc:"もじを みて おとを きくよ",
   when:full?"きょうは いっぱい":"1もじ きくと 1まい",
@@ -2071,7 +2073,7 @@ function listenAnnounce(){
  if(!listenPending()||current!=="table")return;
  const d=listenRec();
  if(!save.sound||!("speechSynthesis" in window)){
-   d.told=true;store();return;
+   d.told=true;if(!previewListen)store();return;
  }
  if(!speechIdle()){
    listenTimer=setTimeout(listenAnnounce,250);return;
@@ -2085,7 +2087,7 @@ function listenAnnounce(){
    if(!box.firstChild)box.appendChild(himariClone());
    talker=box.firstChild;
  }
- d.told=true;store();
+ d.told=true;if(!previewListen)store();
  say("きょうの コインは いっぱい！ また あした きいてね",null,talker);
 }
 function listenTap(k){
@@ -2095,8 +2097,8 @@ function listenTap(k){
  let got=0;
  const duplicate=prev&&prev.day===d.day&&now>=prev.at&&now-prev.at<2000;
  if(!duplicate&&d.n<CO_GET.listenDay){
-   d.n+=CO_GET.listen;
-   got=coEarn(CO_GET.listen);
+       d.n+=CO_GET.listen;
+    got=previewListen?CO_GET.listen:coEarn(CO_GET.listen);
    if(got){
      listenLast[k]={at:now,day:d.day};
      listenChime();
@@ -2104,7 +2106,7 @@ function listenTap(k){
    }else{
      d.n-=CO_GET.listen;
    }
-   store();
+   if(!previewListen)store();
  }
  if(!got)listenRender();
  const talker=popTalker();
@@ -5621,7 +5623,7 @@ $("installBtn").onclick=async()=>{sfx.tap();const ev=installEvt;if(!ev)return;in
 function updateOfflineState(){const el=$("offlineState");if(!el)return;
   const set=(t,ok)=>{el.textContent="電波なしの じゅんび："+t;el.classList.toggle("is-ready",!!ok);};
   if(!("serviceWorker" in navigator)||!window.caches){set("この ブラウザでは できません",false);return;}
-  caches.keys().then(ks=>{const k=ks.indexOf("preview-hiraland-"+VERSION)>=0;
+  caches.keys().then(ks=>{const k=ks.indexOf("preview-hiraland-1218-66b")>=0;
     set(k?"できたよ（ネットが なくても ひらけます）":"まだ（ネットが ある ときに いちど ひらいてね）",k);}).catch(()=>set("かくにん できませんでした",false));}
 function closeAdult(){closeReset();const m=$("adultModal");if(m&&!m.hidden){m.hidden=true;stopSpeech();}}
 /* 1218-09 ひ17: なぞりの ふとさ と スタンプを けす（2かい かくにん） */
@@ -5894,6 +5896,108 @@ function fitWhack(){try{const f=$("wField");if(!f||!f.offsetParent)return;f.clas
  if(cellH>cellW*1.08){const ar=Math.max(.7,cellW/Math.min(cellH,cellW*1.4));f.style.setProperty("--hole-ar",ar.toFixed(3));f.classList.add("tall");}
 }catch(e){}}
 window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==="whack")fitWhack();});
+
+/* しさくばん専用のテスト。保存されているコインは変更しない。 */
+(function(){
+ const box=document.createElement("div");box.id="previewTests";
+ box.innerHTML='<button type="button" id="previewZeroBtn">ためしに：コイン0のとき</button><button type="button" id="previewListenBtn">ためしに：みる・きくの5まい</button><button type="button" id="previewListenEnd">ためしを おわる</button><span id="previewTestMsg" role="status" hidden></span>';
+ document.body.appendChild(box);
+ const zero=$("previewZeroBtn"),listen=$("previewListenBtn"),end=$("previewListenEnd"),msg=$("previewTestMsg");
+ let msgTimer=0;
+ function notice(t){msg.textContent=t;msg.hidden=false;clearTimeout(msgTimer);msgTimer=setTimeout(()=>msg.hidden=true,2500);}
+ function idle(screen){
+   if(screen==="catch"){
+     if(!ca)return false;
+     return $("caCard").hidden&&(ca.is3d?(!!ca3&&ca3.state.st==="ready"):ca.st==="move"&&!ca.paid);
+   }
+   if(screen==="coin"){
+     const g=co;if(!g)return false;
+     return !(g.spin||g.q.length||g.fx.length||g.bt||g.miss>0||g.w.go>0||!$("coCard").hidden||g.w.b.some(o=>o.z>0));
+   }
+   return false;
+ }
+ function endListen(){
+   if(!previewListen)return;
+   previewListen=null;listenLast={};clearTimeout(listenTimer);
+   listenRendered="";listenRender();
+ }
+ function refresh(){
+   const badge=document.getElementById("previewBadge");
+   if(badge){const r=badge.getBoundingClientRect();box.style.top=Math.round(r.top+r.height/2)+"px";box.style.right=Math.round(innerWidth-r.left+3)+"px";}
+   const screen=current;
+   const game=screen==="catch"||screen==="coin";
+   const overlay=screen==="catch"?!$("caNone").hidden:screen==="coin"?$("coNone").hidden===false:false;
+   zero.hidden=!game||overlay;
+   listen.hidden=screen!=="table";
+   listen.textContent=previewListen?"ためしを さいしょから":"ためしに：みる・きくの5まい";
+   end.hidden=!(screen==="table"&&previewListen);
+ }
+ zero.onclick=()=>{
+   const screen=current;
+   if(screen!=="catch"&&screen!=="coin")return;
+   if(previewZero)return;
+   if(!idle(screen)){notice("うごきや カードが おわってから おしてね");return;}
+   const g=screen==="catch"?ca:co;
+   clearTimeout(g.dt);
+   stopSpeech();
+   previewZero={screen,g,run:g.run};
+   const ov=$(screen==="catch"?"caNone":"coNone");
+   const labels=$(screen==="catch"?"caGo":"coGo");
+   const it=coInviteItems().find(x=>x.to==="table");
+   const listenButton=labels.querySelector('[data-to="table"] .co-when');
+   if(listenButton)listenButton.textContent=it.when;
+   if(screen==="catch")$("caMsg").classList.remove("on");
+   else g.run=false;
+   resLock();ov.hidden=false;coInviteSay(screen==="catch"?"caHm2":"coHm2");
+   refresh();
+ };
+ listen.onclick=()=>{
+   if(current!=="table")return;
+   if($("ov").classList.contains("on"))closePop();
+   stopSpeech();clearTimeout(listenTimer);
+   previewListen={day:listenDay(),n:0,told:false};listenLast={};
+   listenRendered="";listenRender();
+   notice("ためし中：ほぞんデータは かわりません");
+   refresh();
+ };
+ end.onclick=()=>{
+   stopSpeech();endListen();notice("ふつうの ひょうじに もどしました");refresh();
+ };
+ for(const id of ["caBack2","coBack2"]){
+   document.addEventListener("click",e=>{
+     if(!previewZero||!e.target.closest||!e.target.closest("#"+id))return;
+     e.preventDefault();e.stopImmediatePropagation();
+     const z=previewZero;previewZero=null;
+     coInviteCancel();stopSpeech();
+     $(z.screen==="catch"?"caNone":"coNone").hidden=true;
+     if(z.screen==="coin"&&co===z.g){co.run=z.run;coMark(co);}
+     refreshLabels();refresh();
+   },true);
+ }
+ function refreshLabels(){
+   const it=coInviteItems().find(x=>x.to==="table");
+   document.querySelectorAll('#caGo [data-to="table"] .co-when,#coGo [data-to="table"] .co-when').forEach(e=>e.textContent=it.when);
+ }
+ const originalGo=go;
+ go=function(name){
+   if(previewZero){
+     const z=previewZero;
+     // The selected learning mode is entered by the normal invitation handler.
+     previewZero=null;
+     if(z.screen==="coin"&&co===z.g)co.run=z.run;
+     $(z.screen==="catch"?"caNone":"coNone").hidden=true;
+   }
+   if(name!=="table"&&previewListen)endListen();
+   const result=originalGo.apply(this,arguments);
+   refresh();
+   return result;
+ };
+ const observer=new MutationObserver(refresh);
+ for(const id of ["caNone","coNone"])observer.observe($(id),{attributes:true,attributeFilter:["hidden"]});
+ observer.observe(document.body,{attributes:true,attributeFilter:["data-scr"]});
+ setInterval(refresh,400);
+ refresh();
+})();
 </script>
 <script>
 /* 1218-60: 入力欄以外では、文字の選択と長押しメニューを止める */
@@ -5909,8 +6013,16 @@ window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();
 })();
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-66">しさくばん 1218-66</div>
+<div id="previewBadge" aria-label="しさくばん 1218-66b">しさくばん 1218-66b</div>
 <style>
+
+#previewTests{position:fixed;z-index:2147483646;right:0;top:calc(50% + 80px);display:flex;flex-direction:column;align-items:flex-end;transform:translateY(-50%);gap:4px;pointer-events:none;max-width:calc(100vw - 16px)}
+#previewTests button,#previewTestMsg{pointer-events:auto;border:2px solid #fff;border-radius:12px 0 0 12px;background:#5c3078;color:#fff;padding:7px 9px;font:700 12px/1.3 var(--ui,sans-serif);box-shadow:0 2px 6px #0004;white-space:nowrap}
+#previewTests [hidden]{display:none!important}
+#previewTests button{writing-mode:horizontal-tb;padding:5px 7px;font-size:11px;min-width:0;min-height:28px;border-radius:10px}
+#previewTestMsg{position:absolute;right:0;top:100%;margin-top:4px;width:max-content}
+#previewTestMsg{background:#fff;color:#5c3078;white-space:normal;max-width:240px}
+#previewBadge{top:50%}
 #previewBadge{position:fixed;z-index:2147483647;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
 </style>
 </body>
