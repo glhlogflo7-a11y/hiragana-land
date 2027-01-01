@@ -13,8 +13,8 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-58">
-<title>ひらがなランド しさくばん 1218-58</title>
+<meta name="app-version" content="1218-59">
+<title>ひらがなランド しさくばん 1218-59</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1117,6 +1117,10 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
 #trGateCue.ready{background:rgba(239,250,237,.96);border-color:#9bd3a6;color:#326f43}
 #padwrap.trace-locked{box-shadow:0 4px 0 var(--line),0 0 0 2px #d8ccef}
 #padwrap.trace-locked #pad{cursor:default}
+.ca-i.word img{position:absolute;left:0;width:100%;object-fit:contain;object-position:50% 100%;transform:none}
+.ca-i.word b.t{font-size:calc(var(--u)*82)!important;transform:none}
+#caIn .ca-p,#caIn .ca-ps{display:none}
+@media(max-width:340px){.ca-i.word b.t{font-size:calc(var(--u)*84)!important}}
 </style>
 </head>
 <body>
@@ -1595,7 +1599,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-58";
+const VERSION="1218-59";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -2068,10 +2072,10 @@ const CA_COL=["#c2255c","#1c62a0","#835300","#1c7046","#6a3fa6","#b8430c"];
 const CA_FIT={W:1080,H:1920,glass:[133,453,947,1473],rail:516,x0:526,iy:[1362,1211,1060],r:82,arm:[270,400,304,534],box:[284,1365],hako:[136,1140,448,1466],
  pile:[[500,0.02,2,0],[790,0.01,4,0],[800,0.14,1,1],[790,0.92,5,0]],
  ti:[250,100,830,164],od:[176,172,904,300],tb:122,sg:50,home:[30,6,146,122],n:[168,14,512,116],s:[530,14,792,116],zk:[812,6,928,122],oto:[946,10,1054,118],tap:[150,1736,930,1898],pad:[28,1548,1052,1718],msg:[470,620,980,760],card:[230,500,850,1189],land:[48,396,1032,1530],
- goal:[148,980,430,1136],floor:[0,0,1080,1920],
- xmin:510,xmax:840,yBack:740,yFront:1280,sBack:.70,sFront:1.02,armBack:400,armFront:880,armSBack:.46,armSFront:.64,hit:170,depth:300,floorBack:930,floorFront:1452,contactBack:1010,contactFront:1424};
+ goal:[145,1280,425,1435],floor:[0,0,1080,1920],
+ xmin:280,xmax:850,yBack:740,yFront:1280,sBack:.70,sFront:1.02,armBack:400,armFront:880,armSBack:.46,armSFront:.64,hit:220,depth:300,floorBack:930,floorFront:1452,contactBack:1010,contactFront:1424};
 /* 1218-49: けいひんの 場所 [x, おくゆき 0=おく 1=てまえ]。左の とりだし口の よこから 右はしまで */
-const CA_SLOT=[[545,0.08],[690,0.16],[820,0.06],[560,0.84],[700,0.94],[820,0.82]];
+const CA_SLOT=[[400,0.00],[760,0.00],[270,0.25],[815,0.56],[610,1.00],[545,0.42]];
 const caContact=d=>CA_FIT.contactBack+(CA_FIT.contactFront-CA_FIT.contactBack)*d;
 const caDepY=(d,nui)=>caContact(d)-CA_FIT.r*caDepS(d);
 const caDepS=d=>CA_FIT.sBack+(CA_FIT.sFront-CA_FIT.sBack)*d;
@@ -2085,7 +2089,7 @@ function caPick(vis,nui){const no=k=>!vis.includes(k)&&!(k==="を"&&vis.includes
   if(nui){const N=Object.keys(CA_PIC.nui).filter(no);return (Math.random()<CA.HIMA&&N.includes("ひ")&&ngPick(["ひ"],h))||ngPick(N,h);}const got=coRec().got,F=KANA.filter(no),w=Math.random()<.3?weakList().filter(no):[],n=Math.random()<.6?F.filter(k=>!got[k]):[];
   return (w.length&&ngPick(w,h,ngLast))||(n.length&&ngPick(n,h,ngLast))||ngPick(F,h,ngLast)||ngPick(F,vis);}
 function caNew(g,i,last){const vis=g.it.filter((o,j)=>o&&j!==i).map(o=>o.k).concat(last||[]);let k=null,nui=false;if(g.it.filter((o,j)=>o&&j!==i&&o.nui).length<(g.is3d?CA.NUI3:CA.NUI)){k=caPick(vis,true);nui=!!k;}if(!k)k=caPick(vis);
-  const u=g.it.filter((o,j)=>o&&j!==i&&!o.nui).map(o=>o.c),c=shuffle(([0,1,2,3,4,5].filter(x=>!u.includes(x)).length?[0,1,2,3,4,5].filter(x=>!u.includes(x)):[0,1,2,3,4,5]))[0];const sl=CA_SLOT[i]||CA_SLOT[i%CA_SLOT.length],d=sl[1],yy=caDepY(d,nui);return g.it[i]={k,nui,c,i,x:sl[0],y:yy,hx:sl[0],hy:yy,d,s:caDepS(d),a:0,in:0,e:null};}
+  const u=g.it.filter((o,j)=>o&&j!==i&&!o.nui).map(o=>o.c),c=shuffle(([0,1,2,3,4,5].filter(x=>!u.includes(x)).length?[0,1,2,3,4,5].filter(x=>!u.includes(x)):[0,1,2,3,4,5]))[0];const sl=CA_SLOT[i]||CA_SLOT[i%CA_SLOT.length],d=sl[1],yy=caDepY(d,nui);return g.it[i]={k,nui:caWordHas(k),c,i,x:sl[0],y:yy,hx:sl[0],hy:yy,d,s:caDepS(d),a:0,in:0,e:null};}
 /* おだい: いま 見えている 中から。すぐ前の こえと よくない 組に ならない 字（見えている 字は もう しらべて ある）。まだ とって いない 字・にがてな 字を さきに */
 function caOdai(g){const A=g.it.map(o=>o.k),B=A.filter(k=>k!==g.od),L=B.length?B:A,ok=L.filter(k=>!ngBad(k,ngTg.filter(x=>x!==k))),P=ok.length?ok:L,got=coRec().got,q=P.filter(k=>!got[k]||isWeak(k)),t=(q.length&&Math.random()<.7?shuffle(q.slice()):shuffle(P.slice()))[0];g.od=t;g.miss=0;ngSeen(ngTarget(t));return t;}
 function caAsk(){return ca&&ca.od?wordTalk(ca.od)+"どこかな？":"";}
@@ -2203,8 +2207,50 @@ function caFront(g){if(!g||!g.it)return;if(g.is3d){if(ca3)ca3.arrangeTarget();re
  for(const j of [ti,fi]){const o=g.it[j];if(!o)continue;const sl=CA_SLOT[j],d=sl[1],yy=caDepY(d,o.nui);o.i=j;o.x=o.hx=sl[0];o.y=o.hy=yy;o.d=d;o.s=caDepS(d);}}
 function caTake(g){const k=g.cur.k,r=coRec(),c=caRec();r.got[k]=1;g.win=k===g.od;const add=g.win?CA.HIT:CA.GET;r.c=Math.min(CO_GET.max,r.c+add);if(g.win)c.s++;g.pend=g.win?1:0;g.pendCoins=add;/* 見せるのは カードが ひらいてから */c.n++;store();ngSeen(ngTarget(k));}
 /* ---- 画面 ---- */
-function caEl(o){const F=CA_FIT,d=document.createElement("div"),g=document.createElement("div"),b=document.createElement("b"),im=document.createElement("img");d.className="ca-i"+(o.nui?" nui":"");g.className="g";im.alt="";im.draggable=false;im.src=o.nui?CA_PIC.nui[o.k]:CA_PIC.cap[o.c];im.onerror=()=>{im.style.visibility="hidden";};
-  const w=F.r*2,h=o.nui?w*1.12:w;g.style.cssText=`left:calc(var(--u)*${-w/2});top:calc(var(--u)*${F.r-h});width:calc(var(--u)*${w});height:calc(var(--u)*${h})`;b.textContent=o.k;b.style.fontSize=`calc(var(--u)*${o.nui?68:94})`;b.style.color=o.nui?"#38220F":CA_COL[o.c];if(o.nui)b.className="t";g.append(im,b);const sh=document.createElement("i");sh.className="ca-sh";const sw=F.r*1.7,shh=F.r*.42,bot=F.r;sh.style.cssText="left:calc(var(--u)*"+(-sw/2)+");top:calc(var(--u)*"+(bot-shh*.55)+");width:calc(var(--u)*"+sw+");height:calc(var(--u)*"+shh+")";d.append(sh,g);d.setAttribute("role","button");d.setAttribute("aria-label",o.k);
+/* 1218-59 試作: ことばカードの絵を、元ファイルを変えずに景品として表示する */
+const caWordCache=new Map();
+function caWordHas(k){return !!(k&&(PIC_IMG[k]||k==="ひ"));}
+function caWordArt(k){
+ if(!caWordHas(k))return Promise.resolve(null);
+ if(caWordCache.has(k))return caWordCache.get(k);
+ const task=new Promise((resolve,reject)=>{
+  let src=PIC_IMG[k];
+  if(k==="ひ"){
+   const sv=himariClone().querySelector("svg");
+   sv.querySelectorAll(".face-happy,.face-cheer,.hm-mouth-o").forEach(e=>e.remove());
+   sv.setAttribute("width","400");sv.setAttribute("height","400");
+   src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(sv));
+  }
+  const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;
+ }).then(im=>{
+  const w=400,h=400,c=document.createElement("canvas");c.width=w;c.height=h;
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(im,0,0,w,h);
+  const data=x.getImageData(0,0,w,h),px=data.data,seen=new Uint8Array(w*h),q=new Int32Array(w*h);
+  let head=0,tail=0;
+  const add=i=>{if(seen[i])return;seen[i]=1;const j=i*4;if(px[j+3]===0||Math.min(px[j],px[j+1],px[j+2])>=246)q[tail++]=i;};
+  for(let a=0;a<w;a++){add(a);add((h-1)*w+a);}
+  for(let b=0;b<h;b++){add(b*w);add(b*w+w-1);}
+  while(head<tail){
+   const i=q[head++],j=i*4,a=i%w,m=Math.min(px[j],px[j+1],px[j+2]);
+   px[j+3]=m>=252?0:Math.min(px[j+3],Math.round((252-m)*255/7));
+   if(a>0)add(i-1);if(a<w-1)add(i+1);if(i>=w)add(i-w);if(i<w*(h-1))add(i+w);
+  }
+  let l=w,t=h,r=-1,b=-1;
+  for(let i=0;i<w*h;i++)if(px[i*4+3]>20){const a=i%w,y=(i-a)/w;if(a<l)l=a;if(a>r)r=a;if(y<t)t=y;if(y>b)b=y;}
+  if(r<l)throw new Error("empty word picture");
+  x.putImageData(data,0,0);
+  l=Math.max(0,l-1);t=Math.max(0,t-1);r=Math.min(w-1,r+1);b=Math.min(h-1,b+1);
+  const out=document.createElement("canvas");out.width=r-l+1;out.height=b-t+1;
+  out.getContext("2d").drawImage(c,l,t,out.width,out.height,0,0,out.width,out.height);
+  return out;
+ });
+ caWordCache.set(k,task);
+ task.catch(()=>caWordCache.delete(k));
+ return task;
+}
+function caWordURL(k){return caWordArt(k).then(c=>{if(!c)return null;if(!c.wordURL)c.wordURL=c.toDataURL("image/png");return c.wordURL;});}
+function caEl(o){const F=CA_FIT,d=document.createElement("div"),g=document.createElement("div"),b=document.createElement("b"),im=document.createElement("img");d.className="ca-i"+(o.nui?" nui":"")+(o.nui&&caWordHas(o.k)?" word":"");g.className="g";im.alt="";im.draggable=false;if(o.nui&&caWordHas(o.k)){im.dataset.word=PIC_IMG[o.k]||"himariChar";caWordURL(o.k).then(url=>{im.src=url;}).catch(()=>{d.classList.remove("nui","word");b.className="";b.style.color=CA_COL[o.c];b.style.fontSize="calc(var(--u)*94)";im.style.cssText="";g.style.height="calc(var(--u)*164)";g.style.top="calc(var(--u)*-82)";im.src=CA_PIC.cap[o.c];});}else im.src=o.nui?CA_PIC.nui[o.k]:CA_PIC.cap[o.c];im.onerror=()=>{im.style.visibility="hidden";};
+  const word=o.nui&&caWordHas(o.k),size=F.r*2*1.4,below=50,w=word?size:F.r*2,h=word?size+below:o.nui?w*1.12:w;if(word)im.style.cssText="height:calc(var(--u)*"+size+");bottom:calc(var(--u)*"+below+");top:auto";g.style.cssText=`left:calc(var(--u)*${-w/2});top:calc(var(--u)*${F.r-h});width:calc(var(--u)*${w});height:calc(var(--u)*${h})`;b.textContent=o.k;b.style.fontSize=`calc(var(--u)*${o.nui?68:94})`;b.style.color=o.nui?"#38220F":CA_COL[o.c];if(o.nui)b.className="t";g.append(im,b);const sh=document.createElement("i");sh.className="ca-sh";const sw=F.r*1.7*(word?1.4:1),shh=F.r*.42,bot=F.r;sh.style.cssText="left:calc(var(--u)*"+(-sw/2)+");top:calc(var(--u)*"+(bot-shh*.55)+");width:calc(var(--u)*"+sw+");height:calc(var(--u)*"+shh+")";d.append(sh,g);d.setAttribute("role","button");d.setAttribute("aria-label",o.k);
   d.addEventListener("pointerdown",e=>{e.preventDefault();const g=ca;if(!g||g.st!=="move"||!$("caNone").hidden)return;g.idle=0;sfx.tap();say(quizTalk(o.k));});o.e=d;return d;}
 function caDraw(g){const u=g.u,F=CA_FIT,tr=(e,x,y,sc,a)=>{e.style.transform="translate("+(x*u).toFixed(2)+"px,"+(y*u).toFixed(2)+"px)"+(sc!==1||a?" rotate("+(a||0).toFixed(3)+"rad) scale("+sc.toFixed(3)+")":"");};if(!u)return;
   const hit=g.st==="move"?caUnder(g):null,c=g.cur,far=g.st==="carry"||g.st==="open"||g.st==="card",rz=o=>3+Math.round((o.d||0)*6),z=far?12:c?rz(c)+1:1;
@@ -2459,7 +2505,7 @@ function caTick(g,dt,timerDt=dt){if(!$("caNone").hidden)return;
 /* 「かに ゲット！」の カード（コインおとしと おなじ わく） */
 function caGot(g){const o=g.cur,k=o.k,word=caPrizeWord(k),w=word||k,n=[...w].length,rb=[...w+" ゲット！"],rm=(rb.length-1)/2,rs=Math.min(56,372/(n+4));
   $("caRb").innerHTML=rb.map((c,i)=>{const d=(i-rm)*rs;return `<span style="transform:translateY(calc(var(--u)*${(d*d/2160).toFixed(1)})) rotate(${(d/19).toFixed(1)}deg)">${c===" "?"&nbsp;":c}</span>`;}).join("");$("caRb").style.setProperty("--rs",rs);
-  if(o.nui){$("caPic").innerHTML="<img class='pic-img' alt='' src='"+CA_PIC.nui[k]+"'>";}else if(word)setPic($("caPic"),k);else $("caPic").textContent=k;$("caBig").textContent="「"+k+"」";if(word)$("caWd").innerHTML=wordHTML(k);else $("caWd").textContent=k;$("caWd").style.setProperty("--ws",Math.min(104,500/n));
+  if(o.nui&&!caWordHas(k)){$("caPic").innerHTML="<img class='pic-img' alt='' src='"+CA_PIC.nui[k]+"'>";}else if(word)setPic($("caPic"),k);else $("caPic").textContent=k;$("caBig").textContent="「"+k+"」";if(word)$("caWd").innerHTML=wordHTML(k);else $("caWd").textContent=k;$("caWd").style.setProperty("--ws",Math.min(104,500/n));
   $("caMsg").classList.remove("on");$("caCard").hidden=false;g.at=performance.now();g.pend=0;g.pendCoins=0;const earned=g.win?CA.HIT:CA.GET;caNum(earned);caCountCoins(g,earned);caSetPraise(g,k);reward(g.win?"super":"big",g.win?"fanfare":"sparkle",true);caCelebrate(g);caTalk("");}
 function caTalk(add){const g=ca;if(!g||$("caCard").hidden)return;const id=g.talk=++g.tn,end=()=>{if(ca===g&&g.talk===id){g.talk=0;caBtn();ca3UI();}};caBtn();ca3UI();say(g.praiseSay||g.praise||quizTalk(g.cur.k),end);setTimeout(end,save.sound?7000:900);}
 function caDrop2D(g){g.paid=false;g.hold={};document.querySelectorAll("#caPad .dn").forEach(e=>e.classList.remove("dn"));caGrab(g);caBtn();}
@@ -4996,7 +5042,7 @@ function fitWhack(){try{const f=$("wField");if(!f||!f.offsetParent)return;f.clas
 }catch(e){}}
 window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==="whack")fitWhack();});
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-58">しさくばん 1218-58</div>
+<div id="previewBadge" aria-label="しさくばん 1218-59">しさくばん 1218-59</div>
 <style>
 #previewBadge{position:fixed;z-index:2147483647;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
 </style>

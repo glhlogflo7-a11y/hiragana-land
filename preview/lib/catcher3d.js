@@ -6,20 +6,23 @@ const CHUTE = { x0: -1.42, x1: -0.72, z0: 0.48, z1: 1.12, cx: -1.07, cz: 0.80 };
 const PLAY = { xmin: -1.16, xmax: 1.16, zmin: -0.88, zmax: 0.88 };
 const CA3_SUCCESS_P = 1 / 2;
 const HOME = { x: -1.07, z: 0.80 };
-const CLAW_TOP = 2.12, CLAW_DROP = 0.56, HIT_R = 0.82;
+const CLAW_TOP = 2.12, CLAW_DROP = 0.56, HIT_R = 1.00;
+const WORD_SIZE = 1.4; // 旧カプセルの直径に対する、ことばの絵の長辺
+const clawDrop = p => p && p.item && p.item.nui ? 0.82 : CLAW_DROP;
+const holdOffset = p => p && p.item && p.item.nui ? 0.72 : 0.46;
 
 /* 6この 景品スロット（左てまえの ゲット口と ぶつからない 2列配置） */
 /* 1218-51: 字の けいひんは 9こ（おく 3・まん中 3・てまえ 3）。左てまえの ゲット口を さける */
 const SLOTS = [
-  [-0.98, -0.84],
-  [ 0.02, -0.84],
-  [ 1.02, -0.84],
-  [-1.02, -0.06],
-  [ 0.00, -0.06],
-  [ 1.02, -0.06],
-  [-0.22,  0.82],
-  [ 0.44,  0.84],
-  [ 1.08,  0.82]
+  [-1.12, -1.03],
+  [-0.37, -1.03],
+  [ 0.37, -1.03],
+  [ 1.12, -1.03],
+  [-0.78, -0.12],
+  [ 0.00, -0.18],
+  [ 0.82, -0.08],
+  [ 0.08,  0.98],
+  [ 0.94,  0.86]
 ];
 const TARGET_SLOT = 7;
 /* 字の ない かざりの カプセル（2こ）。アームには つかまらない */
@@ -342,7 +345,45 @@ function readyFonts() {
   return fontsReady;
 }
 
+function paintWordPrize(cv, img, o) {
+  const U = 2, pad = 8;
+  const size = 164 * 0.00335 / 0.00355 * WORD_SIZE;
+  const fs = 76, d = fs * 1.34;
+  const W = Math.max(size, d + 8);
+  const below = d * 0.36;
+  const H = size + below;
+  cv.width = Math.ceil((W + pad * 2) * U);
+  cv.height = Math.ceil((H + pad * 2) * U);
+  const x = cv.getContext("2d");
+  x.setTransform(U, 0, 0, U, 0, 0);
+  const bottom = pad + H;
+  let dw = W;
+  if (img) {
+    const iw = img.width || img.naturalWidth, ih = img.height || img.naturalHeight;
+    const sc = size / Math.max(iw, ih);
+    dw = iw * sc;
+    const dh = ih * sc;
+    x.drawImage(img, pad + (W - dw) / 2, bottom - below - dh, dw, dh);
+  }
+  const cx = pad + W / 2;
+  const cy = bottom - d / 2;
+  const bc = cv.badgeCanvas || document.createElement("canvas");
+  cv.badgeCanvas = bc;
+  bc.width = cv.width; bc.height = cv.height;
+  const bx = bc.getContext("2d");
+  bx.setTransform(U, 0, 0, U, 0, 0);
+  bx.beginPath(); bx.arc(cx, cy, d / 2 - fs * 0.04, 0, Math.PI * 2);
+  bx.fillStyle = "#fffaf0"; bx.fill();
+  bx.lineWidth = fs * 0.08; bx.strokeStyle = "#7a4a30"; bx.stroke();
+  bx.font = '700 ' + fs + 'px "Klee One","Zen Maru Gothic","Hiragino Mincho ProN",serif';
+  bx.textAlign = "center"; bx.textBaseline = "middle";
+  bx.fillStyle = "#38220F";
+  bx.fillText(o.k, cx, cy + fs * 0.04);
+  return { w: W + pad * 2, h: H + pad * 2, bottomPad: pad };
+}
+
 function paintPrize(cv, img, o) {
+  if (o && o.nui && o.k && typeof caWordHas === "function" && caWordHas(o.k)) return paintWordPrize(cv, img, o);
   const U = 2, R = 82, W = R * 2;
   const nui = !!(o && o.nui);
   const H = nui ? W * 1.12 : W;
@@ -354,7 +395,12 @@ function paintPrize(cv, img, o) {
   const x = cv.getContext("2d");
   x.setTransform(U, 0, 0, U, 0, 0);
   const ox = pad, oy = pad;
-  if (img) {
+  if (img && nui && o.k && typeof caWordHas === "function" && caWordHas(o.k) && img instanceof HTMLCanvasElement) {
+    const iw = img.width, ih = img.height;
+    const sc = Math.min(180 / iw, 138 / ih);
+    const dw = iw * sc, dh = ih * sc;
+    x.drawImage(img, ox + (W - dw) / 2, oy + 136 - dh, dw, dh);
+  } else if (img) {
     const sc = Math.min(W / img.naturalWidth, H / img.naturalHeight);
     const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
     x.drawImage(img, ox + (W - dw) / 2, oy + (H - dh), dw, dh);
@@ -386,7 +432,8 @@ function paintPrize(cv, img, o) {
 function buildPrizeSprite(o, shadowTex, decoCap) {
   const root = new THREE.Group();
   const cv = document.createElement("canvas");
-  const src = decoCap != null ? ART.cap[decoCap % ART.cap.length] : (o.nui ? ART.nui[o.k] : ART.cap[(o.c || 0) % ART.cap.length]);
+  const wordArt = decoCap == null && o && o.nui && typeof caWordHas === "function" && caWordHas(o.k);
+  const src = decoCap != null ? ART.cap[decoCap % ART.cap.length] : wordArt ? (PIC_IMG[o.k] ? new URL("../" + PIC_IMG[o.k], import.meta.url).href : "himariChar") : (o.nui ? ART.nui[o.k] : ART.cap[(o.c || 0) % ART.cap.length]);
   const spec = decoCap != null ? null : o;
   let lay = paintPrize(cv, null, spec);
   const tex = new THREE.CanvasTexture(cv);
@@ -407,12 +454,23 @@ function buildPrizeSprite(o, shadowTex, decoCap) {
     sp.scale.set(wW, hW, 1);
     sp.center.set(0.5, (lay.bottomPad * unit) / hW);
     plane.position.set(0.5 - sp.center.x, 0.5 - sp.center.y, 0);
+    if (sp.userData.badgePlane) sp.userData.badgePlane.position.copy(plane.position);
     sp.position.set(0, 0, 0);
   };
+  let badgePlane = null, badgeTex = null;
+  if (wordArt) {
+    badgeTex = new THREE.CanvasTexture(cv.badgeCanvas);
+    badgeTex.colorSpace = THREE.SRGBColorSpace;
+    const badgeMat = new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide });
+    badgePlane = new THREE.Mesh(plane.geometry, badgeMat);
+    badgePlane.renderOrder = 90;
+    sp.userData.badgePlane = badgePlane;
+    adjust.add(badgePlane);
+  }
   apply();
   root.add(sp);
   const nui = !!(o && o.nui && decoCap == null);
-  const sw = (decoCap != null ? 0.42 : nui ? 0.62 : 0.58) * (decoCap != null ? 0.8 : PRIZE_SCALE);
+  const sw = (decoCap != null ? 0.42 : wordArt ? 0.80 : nui ? 0.62 : 0.58) * (decoCap != null ? 0.8 : PRIZE_SCALE);
   const sh = new THREE.Mesh(
     new THREE.PlaneGeometry(sw, sw * 0.62),
     new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 })
@@ -420,10 +478,17 @@ function buildPrizeSprite(o, shadowTex, decoCap) {
   sh.rotation.x = -Math.PI / 2;
   sh.position.y = 0.018;
   root.add(sh);
-  Promise.all([loadImg(src).catch(() => null), readyFonts()]).then(([img]) => {
-    lay = paintPrize(cv, img, spec);
+  Promise.all([(wordArt ? caWordArt(o.k) : loadImg(src)).catch(() => null), readyFonts()]).then(async ([img]) => {
+    if (!img && wordArt) {
+      const fallback = await loadImg(ART.cap[(o.c || 0) % ART.cap.length]).catch(() => null);
+      lay = paintPrize(cv, fallback, { ...spec, nui: false });
+    } else lay = paintPrize(cv, img, spec);
     apply();
     tex.needsUpdate = true;
+    if (badgePlane) {
+      badgePlane.visible = !!img;
+      badgeTex.needsUpdate = true;
+    }
   });
   return { root, body: sp, badge: null, shadow: sh, src };
 }
@@ -717,6 +782,7 @@ class Catcher3D {
     DECO_SLOTS.forEach(([dx, dz], i) => {
       const d = buildPrizeSprite(null, this.shadowTex, i === 0 ? 2 : 4);
       d.root.position.set(dx, 0, dz);
+      d.root.visible = false;
       cab.add(d.root);
       this.deco.push(d);
     });
@@ -781,7 +847,7 @@ class Catcher3D {
 
     /* お題の 景品ヒントリング（ミス後・時間経過でやさしく光る） */
     this.glowRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.28, 0.37, 28),
+      new THREE.RingGeometry(0.38, 0.49, 28),
       new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 })
     );
     this.glowRing.rotation.x = -Math.PI / 2;
@@ -1220,7 +1286,7 @@ class Catcher3D {
     } else if (s.st === "down") {
       s.t += dt;
       const t = Math.min(1, s.t / DUR.down);
-      s.y = CLAW_TOP + (CLAW_DROP - CLAW_TOP) * es(t);
+      s.y = CLAW_TOP + (clawDrop(s.cur) - CLAW_TOP) * es(t);
       if (s.cur) {
         const a = es(t);
         s.x = s.x0 + (s.cur.hx - s.x0) * a;
@@ -1249,11 +1315,11 @@ class Catcher3D {
     } else if (s.st === "up") {
       s.t += dt;
       const t = Math.min(1, s.t / DUR.up);
-      s.y = CLAW_DROP + (CLAW_TOP - CLAW_DROP) * es(t);
+      s.y = clawDrop(s.cur) + (CLAW_TOP - clawDrop(s.cur)) * es(t);
       if (s.cur) {
         const px = s.cur.hx + (s.x - s.cur.hx) * es(t);
         const pz = s.cur.hz + (s.z - s.cur.hz) * es(t);
-        s.cur.root.position.set(px, Math.max(0, s.y - 0.46), pz);
+        s.cur.root.position.set(px, Math.max(0, s.y - holdOffset(s.cur)), pz);
         if (s.slip) {
           const near = Math.max(0, Math.min(1, (t - (s.slipCarry ? 0.75 : s.slipAt - 0.25)) / 0.25));
           s.cur.body.rotation.z = Math.sin(near * Math.PI * 0.5) * 0.20;
@@ -1306,7 +1372,7 @@ class Catcher3D {
       s.z = s.z0 + (HOME.z - s.z0) * es(t);
       s.y = CLAW_TOP;
       if (s.cur) {
-        s.cur.root.position.set(s.x, s.y - 0.46, s.z);
+        s.cur.root.position.set(s.x, s.y - holdOffset(s.cur), s.z);
         s.cur.body.rotation.z = s.slip ? 0.12 + Math.sin(t * Math.PI * 3) * 0.12 : Math.sin(t * Math.PI * 2) * 0.08;
       }
       if (s.cur && s.slip && t >= s.slipAt) {
