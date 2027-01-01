@@ -13,8 +13,8 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-53">
-<title>ひらがなランド しさくばん 1218-53</title>
+<meta name="app-version" content="1218-54">
+<title>ひらがなランド しさくばん 1218-54</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1094,20 +1094,17 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
 #wnWho [data-v=coin]{grid-column:auto;flex-direction:column;gap:2px}#wnWho [data-v=coin] .wn-pi{width:100%}
 @media (orientation:landscape){#wnWho{grid-template-columns:repeat(4,1fr)}.wn-card{width:min(100%,640px)}#wnWho button{white-space:nowrap}}
 @media (orientation:landscape) and (max-width:760px){#wnWho button{font-size:13px;padding-left:2px;padding-right:2px}}
-/* ===== 1218-53: じゆうに うごかす 30びょう ===== */
-#ca3Timer,#ca2Timer{display:flex;align-items:center;gap:9px;justify-content:center;color:#7a4a30;font:800 15px/1 var(--ui)}
-#ca3Timer{height:clamp(28px,4.2vmin,36px)}
-#ca3Timer b,#ca2Timer b{font-size:clamp(25px,4.5vmin,32px);line-height:1;color:#b82860;font-variant-numeric:tabular-nums}
-#ca3Timer>span,#ca2Timer>span{white-space:nowrap;min-width:90px;text-align:center}
-.ca-timebar{flex:1;max-width:360px;height:12px;background:#ebd9c5;border-radius:99px;overflow:hidden}
-.ca-timebar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#7fd6b0,#a5df8b);transform-origin:left center;transition:transform .15s linear}
-#s-catch.is3d #ca3StepMsg{white-space:normal;overflow:visible;text-overflow:clip}
+/* ===== 1218-54: カウントダウンは 左上の じょうたい表示に ひとつだけ ===== */
+#s-catch.is3d #ca3StepMsg{white-space:normal;overflow:visible;text-overflow:clip;min-height:1.25em}
 #s-catch.is3d.land #ca3StepMsg{font-size:clamp(10px,1.25vw,12px);white-space:nowrap}
-#ca2Timer{position:absolute;z-index:30;left:50%;top:calc(30% + 4px);transform:translateX(-50%);width:min(92%,420px);box-sizing:border-box;flex-wrap:wrap;gap:3px 8px;padding:5px 12px;border:2px solid #f3b5ca;border-radius:16px;background:rgba(255,250,240,.94);pointer-events:none}
+#ca3Badge.s1,#ca2Timer{background:#fff8fc;border-color:#e77fa8;color:#713b2c;white-space:nowrap;font-weight:900;box-sizing:border-box}
+#s-catch.is3d #ca3Badge.s1{font-size:clamp(13px,2.2vmin,20px);line-height:1.15;padding:3px 9px;z-index:12}
+#ca2Timer{position:absolute;z-index:30;left:12px;top:30%;padding:4px 10px;border:2px solid #e77fa8;border-radius:999px;font:900 clamp(14px,3vmin,21px)/1.15 var(--ui);pointer-events:none;box-shadow:0 2px 6px rgba(90,50,0,.12)}
 #ca2Timer[hidden],#s-catch.is3d #ca2Timer{display:none!important}
-#ca2Timer small{width:100%;text-align:center;font:700 13px/1.25 var(--ui)}
-#s-catch:not(.is3d) #ca2Timer{transform:translateX(-50%)}
-@media (max-height:500px){#ca2Timer{padding:3px 8px;gap:0 6px}#ca2Timer b{font-size:24px}#ca2Timer small{font-size:12px}}
+#ca3Badge.s1 b,#ca2Timer b{font-size:1.25em;line-height:1;color:#b82860;font-variant-numeric:tabular-nums}
+@media (max-width:380px){
+ #s-catch.is3d #ca3Badge.s1{font-size:11px;padding:3px 5px}
+}
 </style>
 </head>
 <body>
@@ -1419,7 +1416,7 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
     <div id="ca3Wrap" aria-label="3D ひらがなキャッチャー">
       <div id="ca3Stage">
         <canvas id="ca3Canvas"></canvas>
-        <div id="ca3Badge">じゅんびOK</div>
+        <div id="ca3Badge" aria-live="off">じゅんびOK</div>
         <div id="ca3Cams" role="group" aria-label="カメラの むき">
           <button type="button" data-cam="front" class="on">しょうめん</button>
           <button type="button" data-cam="side">よこ</button>
@@ -1429,7 +1426,6 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
       </div>
       <div id="ca3Deck">
         <div id="ca3Head">
-          <div id="ca3Timer" role="timer" aria-live="off"><span><b>30</b> びょう</span><div class="ca-timebar"><i></i></div></div>
           <div id="ca3StepMsg">スタートを おして はじめよう！</div>
         </div>
         <div id="ca3Ctrl">
@@ -1450,7 +1446,7 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
       <button type="button" id="caDown" aria-label="した、てまえへ"><i>▼</i><b>した</b><small>てまえ</small></button>
       <button type="button" id="caRight" aria-label="みぎ"><i>▶</i><b>みぎ</b></button>
     </div>
-    <div id="ca2Timer" role="timer" aria-live="off" hidden><span><b>30</b> びょう</span><div class="ca-timebar"><i></i></div><small>スタートを おして はじめよう！</small></div>
+    <div id="ca2Timer" role="timer" aria-live="off" hidden></div>
     <div id="caCue" aria-hidden="true">↓ いまだ！</div>
     <button type="button" id="caTap" aria-label="ここを おして つかまえる"></button>
     <div id="caSt" aria-hidden="true"><b>💮</b>スタンプ +1</div>
@@ -1586,7 +1582,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-53";
+const VERSION="1218-54";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -2185,7 +2181,7 @@ function caLay(){const S=$("s-catch"),q=S.getBoundingClientRect(),W=q.width,H=q.
   if(!land){/* 上の ボタンは かんばんの 上の すきまに。すきまが 広い 時は まん中へ */const b=(F.tb-F.sg)*u,dy=(top-b)*.5;o("caN",F.n,56*u,dy);o("caS",F.s,58*u,dy);o("caHome",F.home,0,dy);o("caZk",F.zk,0,dy);o("caOto",F.oto,0,dy);o("caOd",F.od,82*u);o("caTap",F.tap,68*u);o("caPad",F.pad);{const c=F.tap;P("caCue",ox+(c[2]-250)*u,top+(c[1]-18)*u,210*u,62*u,36*u);}[...$("caPad").children].forEach(b=>b.style.fontSize=Math.max(15,28*u)+"px");}
   else{const g=Math.min(12,ox*.06),w=Math.min(ox-g*2,300),X=ox-g-w,R=ox+vw+g,ch=Math.min(H*.17,w*.27),b=Math.min((w-g*2)/3.1,H*.22);P("caN",X,g,w,ch,Math.min(ch*.58,w*.13));P("caS",X,g*2+ch,w,ch,ch*.6);const oh=Math.min(H-ch*2-g*4,w*.95),oy=g*3+ch*2;P("caOd",X,oy+(H-g-oy-oh)/2,w,oh,Math.min(oh*.38,w*.27));
     P("caHome",R,g,b,b);P("caZk",R+b+g,g,b,b);P("caOto",R+w-b*.86,g+b*.07,b*.86,b*.86);const th=Math.min(H-b-g*4-8,w);const ph=Math.min(H*.32,Math.max(118,w*.78));P("caPad",R,H-ph-g,w,ph);[...$("caPad").children].forEach(bt=>bt.style.fontSize=Math.max(12,Math.min(17,w*.085))+"px");const th2=Math.max(56,H-b-g*4-ph-8);P("caTap",R+4,b+g*2,w-8,th2,Math.min(th2*.16,w*.13));P("caCue",R+w*0.18,b+g*2-6,w*0.64,Math.min(40,H*.09),Math.min(18,w*.1));}
-  {const e=$("ca2Timer"),tw=Math.min(420,(F.glass[2]-F.glass[0])*u,W-8);e.style.left=(ox+(540-x0)*u)+"px";e.style.top=(top+(715-y0)*u)+"px";e.style.bottom="auto";e.style.width=tw+"px";}
+  {const e=$("ca2Timer");e.style.left=(ox+(F.glass[0]+12-x0)*u)+"px";e.style.top=(top+(F.glass[1]+12-y0)*u)+"px";}
   caDraw(ca);}
 const CA_SLIP=["おしい"];
 const CA_STAR=f=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l5.800 11.900 13 1.800-9.500 9.100 2.300 12.900L24 34.500l-11.600 6.200 2.300-12.900-9.500-9.100 13-1.800z" fill="${f?"#ffc928":"#fff"}" stroke="${f?"#a65b22":"#c9b79f"}" stroke-width="3.500" stroke-linejoin="round"/></svg>`;
@@ -2199,31 +2195,42 @@ function caPlaceMsg(){const e=$("caMsg"),S=$("s-catch"),st=$("ca3Stage");if(!e||
 function caMsg(t,ms){const e=$("caMsg");caPlaceMsg();e.innerHTML=t;e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(caMsg.t);caMsg.t=setTimeout(()=>e.classList.remove("on"),ms||1500);}
 let ca3=null,ca3Mod=null,ca3Bound=0;
 function caCan3D(){if(window.__CA_FORCE_2D__)return false;try{const c=document.createElement("canvas");const gl=c.getContext("webgl2")||c.getContext("webgl");if(!gl)return false;const ext=gl.getExtension("WEBGL_lose_context");if(ext)ext.loseContext();return true;}catch(_){return false;}}
-function caTimerShow(e,left,on){
+function caTimerShow(e,left){
  if(!e)return;
  const n=Math.max(0,Math.ceil((left==null?30:left)-.00001));
- const key=(on?"on":"idle")+n;
- if(e.dataset.key!==key){
-  e.dataset.key=key;
-  e.querySelector("span").innerHTML=on?"のこり <b>"+n+"</b>":"<b>"+n+"</b> びょう";
- }
- e.querySelector(".ca-timebar i").style.transform="scaleX("+Math.max(0,Math.min(1,(left==null?30:left)/30))+")";
+ const h="のこり <b>"+n+"</b> びょう";
+ if(e.innerHTML!==h)e.innerHTML=h;
 }
 function ca2TimerUI(g){
  const e=$("ca2Timer");if(!e)return;
- const show=!!(g&&!g.is3d&&(g.st==="move")&&$("caCard").hidden);
+ const show=!!(g&&!g.is3d&&g.st==="move"&&g.paid&&$("caCard").hidden);
  e.hidden=!show;
- if(!show)return;
- caTimerShow(e,g.paid?g.remaining:30,!!g.paid);
- const t=g.paid?"やじるしで うごかして、つかむ を おしてね":"スタートを おして はじめよう！";
- if(e.querySelector("small").textContent!==t)e.querySelector("small").textContent=t;
+ if(show)caTimerShow(e,g.remaining);
+}
+let caFreeVoice=0;
+function caFreeCancelVoice(){clearTimeout(caFreeVoice);caFreeVoice=0;}
+function caFreeSay(g){
+ caFreeCancelVoice();
+ if(!save.sound)return;
+ const active=()=>ca===g&&$("caCard").hidden&&(g.is3d?!!ca3&&ca3.state.st==="move":g.st==="move"&&!!g.paid);
+ const run=()=>{
+  caFreeVoice=0;
+  if(!active()||!save.sound)return;
+  let busy=false;
+  try{busy="speechSynthesis" in window&&(speechSynthesis.speaking||speechSynthesis.pending);}catch(e){}
+  if(busy){caFreeVoice=setTimeout(run,120);return;}
+  say("じゆうに うごかせるよ");
+ };
+ caFreeVoice=setTimeout(run,120);
 }
 function ca3UI(){
   const g=ca;if(!g||!g.is3d)return;
   const st=ca3?ca3.state.st:"ready",card=!$("caCard").hidden;
   const b=$("ca3Badge"),m=$("ca3StepMsg"),sb=$("ca3Start"),g1=$("ca3G1"),g2=$("ca3G2");
-  caTimerShow($("ca3Timer"),ca3&&st==="move"?ca3.state.remaining:30,st==="move"&&!card);
   b.className="";
+  const free=!card&&st==="move";
+  m.style.visibility=free?"hidden":"";
+  $("ca3Hint").style.visibility=free?"hidden":"";
   if(card){
     b.textContent="ゲット！";b.classList.add("busy");
     m.textContent="やったね！ つぎへ を おしてね";
@@ -2239,11 +2246,11 @@ function ca3UI(){
     sb.innerHTML="<b>スタート</b><small>あそぶ（1まい）</small>";
     sb.setAttribute("aria-label","スタート");
   }else if(st==="move"){
-    b.textContent="じゆうに いどう";b.classList.add("s1");
-    m.textContent="やじるしで うごかして、つかむ を おしてね";
+    b.classList.add("s1");caTimerShow(b,ca3.state.remaining);
+    m.textContent="";
     g1.className="ca3-grp g1 act";g2.className="ca3-grp g2 act";
     sb.className="pulse";
-    sb.innerHTML="<b>つかむ</b><small>いつでも おせるよ</small>";
+    sb.innerHTML="<b>つかむ</b>";
     sb.setAttribute("aria-label","つかむ");
   }else{
     b.textContent="キャッチ中";b.classList.add("busy");
@@ -2296,9 +2303,9 @@ function caBind3D(){
     }
     if(!ca3||ca3.state.st!=="ready")return;
     if(coN()<CA.COST){caDry(g,0);return;}
-    sfx.tap();stopSpeech();
+    sfx.tap();
     const r=coRec();r.c-=CA.COST;store();caNum();
-    ca3.pressStart();ca3UI();
+    ca3.pressStart();ca3UI();caFreeSay(g);
   });
   const bindHold=(id,dir)=>{
     const el=$(id);
@@ -2340,7 +2347,7 @@ function caOpen3D(g){
           getTarget:()=>ca?ca.od:"",
           onCamChange:(m,auto)=>$("ca3Cams").querySelectorAll("button").forEach(b=>{const orbit=b.dataset.cam==="orbit";b.classList.toggle("on",orbit?!!auto:b.dataset.cam===m);b.classList.toggle("spin",orbit&&!!auto);b.setAttribute("aria-pressed",orbit&&auto?"true":"false");}),
           onStateChange:st=>{if(ca){ca.st=st==="ready"?"move":st;ca3UI();}},
-          onTimer:left=>{if(ca&&ca.is3d)caTimerShow($("ca3Timer"),left,true);},
+          onTimer:left=>{if(ca&&ca.is3d&&ca3&&ca3.state.st==="move"&&$("caCard").hidden)caTimerShow($("ca3Badge"),left);},
           onLock:()=>sfx.tap(),
           onShut:()=>sfx.pop(),
           onTake:item=>{if(!ca)return;ca.cur=item;caTake(ca);},
@@ -2381,12 +2388,12 @@ function caOpen2D(){caStop();const S=$("s-catch"),T=$("caTap");S.classList.remov
   shuffle([...Array(CA.N).keys()]).forEach(i=>$("caIn").appendChild(caEl(caNew(g,i))));caOdai(g);caFront(g);T.dataset.m="";caOdShow();caNum();caStep(g,0);caLay();caBtn();if(coN()<CA.COST)caDry(g,300);
   let a=performance.now();const lp=n=>{if(ca!==g)return;g.raf=requestAnimationFrame(lp);if(document.hidden){a=n;return;}const elapsed=Math.max(0,(n-a)/1000),dt=Math.min(.05,elapsed);if(dt<1/70)return;a=n;caTick(g,dt,elapsed);};g.raf=requestAnimationFrame(lp);}
 function caSnd(){coOto();$("caOto").innerHTML=$("coOto").innerHTML;$("caOto").setAttribute("aria-label",$("coOto").getAttribute("aria-label"));}
-function caStop(){const timer2d=document.getElementById("ca2Timer");if(timer2d)timer2d.hidden=true;const pr=document.getElementById("caPraise");if(pr)pr.hidden=true;document.querySelectorAll("#caConfetti").forEach(x=>x.remove());if(ca3)ca3.stop();if(!ca)return;const g=ca;ca=null;cancelAnimationFrame(g.raf);clearTimeout(g.dt);clearTimeout(g.nt);clearTimeout(caMsg.t);clearTimeout(g.sq);g.it.forEach(o=>o&&o.e&&o.e.remove());if(caRec().s>=CA.STAMP){save.cat.s=0;addStamp(1);}}
+function caStop(){caFreeCancelVoice();const timer2d=document.getElementById("ca2Timer");if(timer2d)timer2d.hidden=true;const pr=document.getElementById("caPraise");if(pr)pr.hidden=true;document.querySelectorAll("#caConfetti").forEach(x=>x.remove());if(ca3)ca3.stop();if(!ca)return;const g=ca;ca=null;cancelAnimationFrame(g.raf);clearTimeout(g.dt);clearTimeout(g.nt);clearTimeout(caMsg.t);clearTimeout(g.sq);g.it.forEach(o=>o&&o.e&&o.e.remove());if(caRec().s>=CA.STAMP){save.cat.s=0;addStamp(1);}}
 function caTick(g,dt,timerDt=dt){if(!$("caNone").hidden)return;
  if(!g.is3d&&g.st==="move"&&g.paid){g.remaining=Math.max(0,g.remaining-timerDt);if(g.remaining<=0)caDrop2D(g);else ca2TimerUI(g);}
  const was=g.idle;if(g.st==="move")g.idle+=dt;const ev=caStep(g,dt);
   if(ev==="shut")sfx.pop();else if(ev==="take")caTake(g);else if(ev==="pop")sfx.pop();else if(ev==="miss"){caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="slip"){caMissMsg();}else if(ev==="back"){if(coN()<CA.COST)caDry(g,500);}else if(ev==="land")caGot(g);
-  if(g.st==="move"&&g.idle>CA.IDLE&&!g.said){g.said=1;guideSay(caAsk()+" "+(g.paid?"やじるしで うごかして、つかむ を おしてね":"スタートを おしてね"));}
+  if(g.st==="move"&&g.idle>CA.IDLE&&!g.said){g.said=1;if(!g.paid)guideSay(caAsk()+" スタートを おしてね");}
   caDraw(g);if(ev||(was<=4&&g.idle>4)||g.st!==g.ls){g.ls=g.st;caBtn();}}
 /* 「かに ゲット！」の カード（コインおとしと おなじ わく） */
 function caGot(g){const o=g.cur,k=o.k,word=caPrizeWord(k),w=word||k,n=[...w].length,rb=[...w+" ゲット！"],rm=(rb.length-1)/2,rs=Math.min(56,372/(n+4));
@@ -2397,7 +2404,7 @@ function caTalk(add){const g=ca;if(!g||$("caCard").hidden)return;const id=g.talk
 function caDrop2D(g){g.paid=false;g.hold={};document.querySelectorAll("#caPad .dn").forEach(e=>e.classList.remove("dn"));caGrab(g);caBtn();}
 function caPush(){const g=ca;if(!g||!$("caNone").hidden)return;if(!$("caCard").hidden){caNext();return;}if(g.st!=="move")return;
  if(g.paid){sfx.tap();caDrop2D(g);return;}
- if(coN()<CA.COST){caDry(g,0);return;}sfx.tap();stopSpeech();/* 1回 1まい */const r=coRec();r.c-=CA.COST;store();g.paid=true;g.remaining=30;g.hold={};g.idle=0;caNum();caBtn();}
+ if(coN()<CA.COST){caDry(g,0);return;}sfx.tap();/* 1回 1まい */const r=coRec();r.c-=CA.COST;store();g.paid=true;g.remaining=30;g.hold={};g.idle=0;caNum();caBtn();caFreeSay(g);}
 /* カードを とじる → スタンプ（3こ めの 時）→ あたらしい 1こが 上から 来る → つぎの おだい（とって いない 時は おなじ おだい） */
 function caNext(){const g=ca;if(!g||$("caCard").hidden||g.talk||performance.now()-g.at<900)return;caPraiseHide();sfx.tap();stopSpeech();$("caCard").hidden=true;const o=g.cur,i=o.i;
   if(g.is3d&&ca3){const q=caNew(g,i,[o.k]);ca3.replacePrize(i,q);g.cur=null;g.took=0;g.idle=0;g.said=0;let ms=0;if(caRec().s>=CA.STAMP)ms=caStamp(g);caOdai(g);caFront(g);caOdShow();caNum();ca3.resetRound(true);ca3UI();g.nt=setTimeout(()=>{if(ca!==g)return;if(coN()<CA.COST){caDry(g,300);return;}say(caAsk());},Math.max(420,ms));return;}
@@ -4703,7 +4710,7 @@ function fitWhack(){try{const f=$("wField");if(!f||!f.offsetParent)return;f.clas
 }catch(e){}}
 window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==="whack")fitWhack();});
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-53">しさくばん 1218-53</div>
+<div id="previewBadge" aria-label="しさくばん 1218-54">しさくばん 1218-54</div>
 <style>
 #previewBadge{position:fixed;z-index:2147483647;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
 </style>

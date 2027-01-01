@@ -789,14 +789,16 @@ class Catcher3D {
   }
 
   _bindDrag() {
-    let down = false, px = 0, py = 0, moved = 0;
+    let down = false, px = 0, py = 0, moved = 0, pointerId = null;
     const onDown = (e) => {
       if (e.button && e.button !== 0) return;
+      if (down && e.pointerId !== pointerId) return;
+      pointerId = e.pointerId;
       down = true; px = e.clientX; py = e.clientY; moved = 0;
       try { this.canvas.setPointerCapture(e.pointerId); } catch (_) {}
     };
     const onMove = (e) => {
-      if (!down) return;
+      if (!down || e.pointerId !== pointerId) return;
       const dx = e.clientX - px, dy = e.clientY - py;
       px = e.clientX; py = e.clientY;
       moved += Math.hypot(dx, dy);
@@ -810,7 +812,7 @@ class Catcher3D {
         }
       }
     };
-    const onUp = () => { down = false; };
+    const onUp = (e) => { if (e.pointerId === pointerId) { down = false; pointerId = null; } };
     this.canvas.addEventListener("pointerdown", onDown);
     this.canvas.addEventListener("pointermove", onMove);
     this.canvas.addEventListener("pointerup", onUp);
@@ -1020,7 +1022,7 @@ class Catcher3D {
       ty + dist * cp,
       dist * Math.sin(phi) * c
     );
-    this.camera.lookAt(0, ty, fixed ? 0 : 0.05);
+    this.camera.lookAt(0, ty, 0);
     this.camera.updateMatrixWorld(true);
   }
 
@@ -1074,6 +1076,43 @@ class Catcher3D {
     const zoomY = Math.max(1.10, Math.min(1.38, (top - bottom) / Math.max(.0001, contentTop - contentBottom)));
     sx *= zoomX; tx = ax + (tx - ax) * zoomX;
     sy *= zoomY; tyy = top - zoomY * contentTop;
+    /* 1218-54: 回している間も、各角度で正面・よこ表示と同じ大きさに合わせる。
+       隣り合う面の表示をなめらかに混ぜ、45度ごとに切り替わる飛びをなくす */
+    if (this.camMode === "orbit") {
+      const bx = (right - left) / Math.max(.0001, q.r - q.l);
+      const by = (top - bottom) / Math.max(.0001, q.t - q.b);
+      const btx = (left + right) / 2 - bx * (q.l + q.r) / 2;
+      const bty = (top + bottom) / 2 - by * (q.t + q.b) / 2;
+      const W = FLOOR_W / 2, D = FLOOR_D / 2;
+      const sn = Math.sin(theta), cs = Math.cos(theta);
+      const faces = [
+        {facing:cs,  point:(u,y)=>new THREE.Vector3(u*(W+.02),y,D+.145), top:(u)=>new THREE.Vector3(u*W,signTopY,D+.145)},
+        {facing:sn,  point:(u,y)=>new THREE.Vector3(W+.145,y,u*(D+.02)), top:(u)=>new THREE.Vector3(W+.145,signTopY,u*D)},
+        {facing:-cs, point:(u,y)=>new THREE.Vector3(u*(W+.02),y,-D-.145),top:(u)=>new THREE.Vector3(u*W,signTopY,-D-.145)},
+        {facing:-sn, point:(u,y)=>new THREE.Vector3(-W-.145,y,u*(D+.02)),top:(u)=>new THREE.Vector3(-W-.145,signTopY,u*D)}
+      ];
+      let total=0, mx=0, my=0, mtx=0, mty=0;
+      for (const f of faces) {
+        if (f.facing <= 0) continue;
+        const w = Math.pow(f.facing, 2);
+        const fy = [-1,1].map(u=>by*f.top(u).project(cam).y+bty);
+        const fx = [-1,1].map(u=>bx*f.point(u,CAB_H+.26).project(cam).x+btx);
+        const ft = Math.max(...fy);
+        const fm = Math.max(...fx.map(x=>Math.abs(x-ax)));
+        const zx = Math.max(1.04,Math.min(1.12,(right-left)/2/Math.max(.0001,fm)));
+        const zy = Math.max(1.10,Math.min(1.38,(top-bottom)/Math.max(.0001,ft-contentBottom)));
+        total += w;
+        mx += w*bx*zx;
+        my += w*by*zy;
+        mtx += w*(ax+(btx-ax)*zx);
+        mty += w*(top-zy*ft);
+      }
+      sx=mx/total; sy=my/total; tx=mtx/total; tyy=mty/total;
+      /* ななめ方向では手前の下が切れないよう、上下の中央に寄せる */
+      const diagonal=Math.pow(Math.sin(2*theta),2);
+      const centered=(top+bottom)/2-sy*(q.t+q.b)/2;
+      tyy+=(centered-tyy)*diagonal;
+    }
     const e = cam.projectionMatrix.elements;
     for (let i = 0; i < 4; i++) {
       const k = i * 4;
@@ -1089,46 +1128,6 @@ class Catcher3D {
         t: (1 - n.t) / 2 * safe.h, b: (1 - n.b) / 2 * safe.h
       }
     };
-  }
-
-  _fitCabinet(theta, phi, ty0) {
-    const safe = this.safe, pts = this.cabCorners;
-    if (!safe || !pts) return { dist: 8, ty: ty0, shift: 0 };
-    const cam = this.camera;
-    const v = new THREE.Vector3();
-    const measure = (dist, ty) => {
-      this._placeCamera(theta, phi, dist, ty);
-      let l = 1e9, r = -1e9, tp = 1e9, b = -1e9;
-      for (const p of pts) {
-        v.copy(p).project(cam);
-        const x = (v.x + 1) / 2 * safe.w, y = (1 - v.y) / 2 * safe.h;
-        l = Math.min(l, x); r = Math.max(r, x); tp = Math.min(tp, y); b = Math.max(b, y);
-      }
-      return { l, r, t: tp, b };
-    };
-    const availW = safe.w - safe.side * 2, availH = safe.h - safe.top - safe.bottom;
-    let lo = 2.5, hi = 30;
-    for (let i = 0; i < 22; i++) {
-      const mid = (lo + hi) / 2;
-      const q = measure(mid, ty0);
-      if (q.r - q.l <= availW && q.b - q.t <= availH) hi = mid; else lo = mid;
-    }
-    const dist = hi;
-    let ty = ty0;
-    for (let i = 0; i < 4; i++) {
-      const q = measure(dist, ty);
-      const want = (safe.top + (safe.h - safe.bottom)) / 2;
-      const have = (q.t + q.b) / 2;
-      const dy = want - have;
-      if (Math.abs(dy) < 0.6) break;
-      /* 画面の 1px が なんぼうの たかさか */
-      const q2 = measure(dist, ty + 0.1);
-      const per = ((q2.t + q2.b) / 2 - have) / 0.1;
-      if (Math.abs(per) < 1e-3) break;
-      ty += dy / per;
-    }
-    const q = measure(dist, ty);
-    return { dist, ty, box: q };
   }
 
   start() {
@@ -1347,12 +1346,7 @@ class Catcher3D {
     const fitKey = [this.camMode, theta.toFixed(3), phi.toFixed(3), ty.toFixed(3), dist.toFixed(3), this.safe.w, this.safe.h, this.safe.top, this.safe.bottom].join("|");
     if (this._fitDirty || fitKey !== this._fitKey || !this._fit) {
       this.camera.updateProjectionMatrix();
-      if (this.camMode === "front" || this.camMode === "side") {
-        this._fit = this._fitFixed(theta, phi);
-      } else {
-        const base = this._fitCabinet(theta, phi, ty);
-        this._fit = { dist: base.dist, ty: base.ty };
-      }
+      this._fit = this._fitFixed(theta, phi);
       this._fitKey = fitKey;
       this._fitDirty = false;
     }
