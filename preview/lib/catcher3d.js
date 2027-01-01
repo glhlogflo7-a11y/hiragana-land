@@ -27,7 +27,7 @@ const SLOTS = [
 const TARGET_SLOT = 7;
 /* 字の ない かざりの カプセル（2こ）。アームには つかまらない */
 const DECO_SLOTS = [[-1.26, -0.42], [1.30, -0.46]];
-const PRIZE_SCALE = 0.84;
+const PRIZE_SCALE = 0.99;
 /* 1218-51: アームの はやさ（まえは よこ 1.45・おく 1.32 /びょう） */
 const MOVE_X = 0.80, MOVE_Z = 0.68;
 const DUR = { down: 1.40, grab: 0.40, up: 1.36, carry: 1.15, ret: 0.75 };
@@ -181,11 +181,12 @@ function paintWordPrize(cv, img, o) {
   bx.textAlign = "center"; bx.textBaseline = "middle";
   bx.fillStyle = "#38220F";
   bx.fillText(o.k, cx, cy + fs * 0.04);
+  cv.badgeInfo = { u: cx * U / cv.width, v: cy * U / cv.height, r: (d / 2) * U / cv.width, cx, cy, d, fs, k:o.k, circle:true };
   return { w: W + pad * 2, h: H + pad * 2, bottomPad: pad };
 }
 
 function paintPrize(cv, img, o) {
-  if (o && o.nui && o.k && typeof caWordHas === "function" && caWordHas(o.k)) return paintWordPrize(cv, img, o);
+  if (o && !cv.skipBaseLetter && o.nui && o.k && typeof caWordHas === "function" && caWordHas(o.k)) return paintWordPrize(cv, img, o);
   const U = 2, R = 82, W = R * 2;
   const nui = !!(o && o.nui);
   const H = nui ? W * 1.12 : W;
@@ -207,7 +208,7 @@ function paintPrize(cv, img, o) {
     const dw = img.naturalWidth * sc, dh = img.naturalHeight * sc;
     x.drawImage(img, ox + (W - dw) / 2, oy + (H - dh), dw, dh);
   }
-  if (o && o.k) {
+  if (o && o.k && !cv.skipBaseLetter) {
     x.font = '700 ' + fs + 'px "Klee One","Zen Maru Gothic","Hiragino Mincho ProN",serif';
     x.textAlign = "center";
     x.textBaseline = "middle";
@@ -228,6 +229,13 @@ function paintPrize(cv, img, o) {
       x.fillText(o.k, cx, cy);
     }
   }
+  if (o && o.k) {
+    cv.badgeInfo = { u: .5, v: (nui ? (pad + H + extra - fs * 1.34 / 2) : (pad + H / 2)) * U / cv.height,
+      r: (nui ? fs * 1.34 / 2 : fs * .48) * U / cv.width, fs, k:o.k, circle:nui, c:o.c || 0 };
+    cv.badgeInfo.cx=96;
+    cv.badgeInfo.cy=nui ? (pad+H+extra-fs*1.34/2) : (pad+H/2);
+    cv.badgeInfo.d=fs*1.34;
+  }
   return { w: W + pad * 2, h: H + extra + pad * 2, bottomPad: pad };
 }
 
@@ -242,8 +250,10 @@ function buildPrizeSprite(o, shadowTex, decoCap) {
   tex.colorSpace = THREE.SRGBColorSpace;
   const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide });
   const sp = new THREE.Group();
+  if (decoCap == null) { sp.isGroup = false; root.isGroup = false; }
     const plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
   const adjust = new THREE.Group();
+  if (decoCap == null) adjust.isGroup = false;
   adjust.add(plane);
   sp.add(adjust);
   sp.userData.adjust = adjust;
@@ -269,6 +279,18 @@ function buildPrizeSprite(o, shadowTex, decoCap) {
     sp.userData.badgePlane = badgePlane;
     adjust.add(badgePlane);
   }
+  if (decoCap == null && !wordArt && o && o.k) {
+    const lc = document.createElement("canvas");
+    cv.badgeCanvas = lc;
+    badgeTex = new THREE.CanvasTexture(lc);
+    badgeTex.colorSpace = THREE.SRGBColorSpace;
+    badgePlane = new THREE.Mesh(plane.geometry, new THREE.MeshBasicMaterial({ map: badgeTex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, side: THREE.DoubleSide }));
+    badgePlane.renderOrder = 90;
+    badgePlane.visible = false;
+    sp.userData.badgePlane = badgePlane;
+    sp.userData.letterOverlay = true;
+    adjust.add(badgePlane);
+  }
   apply();
   root.add(sp);
   const nui = !!(o && o.nui && decoCap == null);
@@ -285,10 +307,46 @@ function buildPrizeSprite(o, shadowTex, decoCap) {
       const fallback = await loadImg(ART.cap[(o.c || 0) % ART.cap.length]).catch(() => null);
       lay = paintPrize(cv, fallback, { ...spec, nui: false });
     } else lay = paintPrize(cv, img, spec);
+    if (sp.userData.letterOverlay && img) {
+      // カプセル本体の大きな文字を残さず、重ねた文字だけを見せる
+      cv.skipBaseLetter = true;
+      lay = paintPrize(cv, img, spec);
+      cv.skipBaseLetter = false;
+      sp.userData.separateCapsuleLetter = true;
+    }
+    cv.badgeStyle = 'target';
     apply();
     tex.needsUpdate = true;
     if (badgePlane) {
-      badgePlane.visible = !!img;
+      if (sp.userData.letterOverlay) {
+        const lc = cv.badgeCanvas;
+        lc.width = cv.width; lc.height = cv.height;
+        const bx = lc.getContext("2d");
+        const U = 2;
+        bx.setTransform(U, 0, 0, U, 0, 0);
+        const fallbackWord = !img && wordArt;
+        const nuiLetter = !!o.nui && !fallbackWord;
+        const fs = nuiLetter ? 68 : 94;
+        const W = 164, pad = 14;
+        const H = nuiLetter ? W * 1.12 : W;
+        bx.textAlign = "center"; bx.textBaseline = "middle";
+        bx.font = '700 ' + fs + 'px "Klee One","Zen Maru Gothic","Hiragana Mincho ProN",serif';
+        bx.font = '700 ' + fs + 'px "Klee One","Zen Maru Gothic","Hiragino Mincho ProN",serif';
+        if (nuiLetter) {
+          const d = fs * 1.34, cx = pad + W / 2, cy = pad + H + fs * .15 - d / 2;
+          bx.beginPath(); bx.arc(cx, cy, d / 2 - fs * .04, 0, Math.PI * 2);
+          bx.fillStyle = "#fffaf0"; bx.fill();
+          bx.lineWidth = fs * .08; bx.strokeStyle = "#7a4a30"; bx.stroke();
+          bx.fillStyle = "#38220F"; bx.fillText(o.k, cx, cy + fs * .04);
+        } else {
+          const cx = pad + W / 2, cy = pad + H / 2;
+          bx.lineJoin = "round"; bx.lineWidth = fs * .23;
+          bx.strokeStyle = "#ffffff"; bx.strokeText(o.k, cx, cy + (fallbackWord ? 0 : 0));
+          bx.fillStyle = ART.col[(o.c || 0) % ART.col.length];
+          bx.fillText(o.k, cx, cy);
+        }
+        badgePlane.visible = true;
+      } else badgePlane.visible = !!img;
       badgeTex.needsUpdate = true;
     }
   });
@@ -628,6 +686,22 @@ function buildClaw() {
    あたりはんてい: よこの はば = 見える えの はば、たての はんい = 見える えの たかさ ＋ おくゆきによる ずれ */
 const PILE = { g: 6.4, xmin: -1.46, xmax: 1.46, zmin: -1.05, zmax: 1.00, step: 1 / 60, iters: 14, ky: 0.440, kz: -0.257, pad: 0.030 };
 const PILE_K = PILE.kz / PILE.ky;
+let denseShadowTex = null;
+function getDenseShadowTex() {
+  if (!denseShadowTex) {
+    denseShadowTex = makeCanvasTex(128, 128, (x, w, h) => {
+      const g = x.createRadialGradient(w / 2, h / 2, 3, w / 2, h / 2, w / 2);
+      g.addColorStop(0, "rgba(55,29,24,.78)");
+      g.addColorStop(.38, "rgba(55,29,24,.57)");
+      g.addColorStop(.72, "rgba(55,29,24,.23)");
+      g.addColorStop(1, "rgba(55,29,24,0)");
+      x.fillStyle = g;
+      x.fillRect(0, 0, w, h);
+    });
+  }
+  return denseShadowTex;
+}
+
 function prizeMeasure(p) {
   const sp = p.body;
   const cv = sp && sp.material && sp.material.map && sp.material.map.image;
@@ -861,62 +935,116 @@ function pileStep(bodies, dt) {
 function pileRectOverlap(a, c) {
   return pileViewOverlap(a, c) > 0.002;
 }
-function pileAssign(bodies) {
-  // ゆかに おける ものは ゆかへ、おけない ものは ほかの けいひんの 上へ
-  const placed = [];
-  const order = bodies.filter(b => !b.gone).slice().sort((a, c) => (a.h - c.h) || (a.z - c.z) || (a.x - c.x));
-  const result = new Map();
-  const fits = (t) => {
-    const lo = PILE.xmin - (t.left != null ? t.left : -t.hw);
-    const hi = PILE.xmax - (t.right != null ? t.right : t.hw);
-    if (t.x < lo - 1e-6 || t.x > hi + 1e-6) return false;
-    if (t.z < PILE.zmin - 1e-6 || t.z > PILE.zmax + 1e-6) return false;
-    const cx = CHUTE.x1 + 0.06 - (t.left != null ? t.left : -t.hw);
-    if (t.x < cx && t.z > CHUTE.z0 - 0.10) return false;
-    for (const c of placed) if (pileRectOverlap(t, c)) return false;
-    return true;
-  };
-  for (const b of order) {
-    let best = null, bestD = 1e9;
-    for (let z = PILE.zmin; z <= PILE.zmax + 1e-6; z += 0.06) {
-      for (let x = -1.45; x <= 1.45 + 1e-6; x += 0.045) {
-        const t = { x, z, h: 0, hw: b.hw, off: b.off, left: b.left, right: b.right, bot: b.bot, top: b.top };
-        if (!fits(t)) continue;
-        const d = Math.abs(x - b.x) + Math.abs(z - b.z) * 0.7;
-        if (d < bestD) { bestD = d; best = t; }
-      }
-    }
-    if (!best) {
-      // のせる: すでに おいた けいひんの 上。おくゆきは 下の けいひんに そろえて、ういて 見えない ように する
-      for (const c of placed) {
-        for (const dz of [0.03, 0, -0.06, 0.09]) {
-        for (const dx of [0, -0.08, 0.08, -0.16, 0.16, -0.24, 0.24]) {
-          const x = c.x + dx;
-          const z = Math.max(PILE.zmin, Math.min(PILE.zmax, c.z + dz));
-          const t = { x, z, h: 0, hw: b.hw, off: b.off, left: b.left, right: b.right, bot: b.bot, top: b.top };
-          t.h = pileStackH(t, c);
-          if (t.h < 0) t.h = 0;
-          const lo = PILE.xmin - (t.left != null ? t.left : -t.hw);
-          const hi = PILE.xmax - (t.right != null ? t.right : t.hw);
-          if (t.x < lo || t.x > hi) continue;
-          const chx = CHUTE.x1 + 0.06 - (t.left != null ? t.left : -t.hw);
-          if (t.x < chx && t.z > CHUTE.z0 - 0.10) continue;
-          let hit = false;
-          for (const o of placed) if (o !== c && pileRectOverlap(t, o)) { hit = true; break; }
-          if (hit) continue;
-          // 下の けいひんと よこに しっかり かさなる 位置を このむ（はしに のって ころげ落ちそうに 見えない）
-          const side = Math.abs((x + (b.off||0)) - (c.x + (c.off||0)));
-          const d = Math.abs(x - b.x) * 0.35 + Math.abs(z - b.z) * 0.25 + t.h * 1.4 + side * 0.8 + Math.abs(dz) * 0.4;
-          if (d < bestD) { bestD = d; best = t; }
-        }
-        }
-      }
-    }
-    if (!best) { best = { x: b.x, z: b.z, h: b.h, hw: b.hw, off: b.off, left: b.left, right: b.right, bot: b.bot, top: b.top }; }
-    const rec = { x: best.x, z: best.z, h: best.h, hw: b.hw, off: b.off, left: b.left, right: b.right, bot: b.bot, top: b.top };
-    placed.push(rec);
-    result.set(b, rec);
+function setPrizeBadgeStyle(p, isT) {
+  const sp=p.body, bp=sp.userData.badgePlane;
+  if(!bp || !sp.material || !sp.material.map)return;
+  const cv=sp.material.map.image, info=cv && cv.badgeInfo;
+  if(!info)return;
+  const scale=isT?1:.68;
+  const plane=sp.userData.adjust.children[0];
+  bp.scale.set(scale,scale,1);
+  if(!isT){
+    const cx=info.u-.5, cy=.5-info.v;
+    bp.position.x += (1-scale)*cx;
+    bp.position.y += (1-scale)*cy;
   }
+  // 元の文字が本体に残る読み込み失敗時は、そのままの文字を使う
+  if(sp.userData.letterOverlay && !sp.userData.separateCapsuleLetter){
+    bp.scale.set(1,1,1);
+    bp.position.x=plane.position.x; bp.position.y=plane.position.y;
+    return;
+  }
+  const style=isT?'target':'other';
+  const bc=cv.badgeCanvas;
+  if(cv.badgeStyle===style || !bc)return;
+  const x=bc.getContext('2d');
+  x.setTransform(1,0,0,1,0,0);
+  x.clearRect(0,0,bc.width,bc.height);
+  x.setTransform(2,0,0,2,0,0);
+  const fs=info.fs, cx=info.cx, cy=info.cy;
+  x.font='700 '+fs+'px "Klee One","Zen Maru Gothic","Hiragino Mincho ProN",serif';
+  x.textAlign='center';x.textBaseline='middle';
+  if(info.circle){
+    x.beginPath();x.arc(cx,cy,info.d/2-fs*.04,0,Math.PI*2);
+    x.fillStyle=isT?'#fffaf0':'rgba(255,250,240,.80)';x.fill();
+    x.lineWidth=fs*(isT?.08:.035);
+    x.strokeStyle=isT?'#7a4a30':'rgba(122,94,76,.48)';x.stroke();
+    x.fillStyle=isT?'#38220F':'#2b190c';
+    if(!isT){
+      x.lineJoin='round';x.lineCap='round';
+      x.lineWidth=fs*.075;x.strokeStyle='#2b190c';
+      x.strokeText(info.k,cx,cy+fs*.04);
+    }
+    x.fillText(info.k,cx,cy+fs*.04);
+  }else{
+    x.lineJoin='round';x.lineWidth=fs*(isT?.23:.17);
+    x.strokeStyle=isT?'#ffffff':'rgba(255,255,255,.88)';
+    x.strokeText(info.k,cx,cy);
+    x.fillStyle=ART.col[(info.c||0)%ART.col.length];
+    x.fillText(info.k,cx,cy);
+  }
+  cv.badgeStyle=style;
+  bp.material.map.needsUpdate=true;
+}
+
+function pileAssign(bodies) {
+  // 手前から奥へ だんになる 山。手前の列が 奥の列の 下に かさなる。
+  const list = bodies.filter(b => !b.gone).slice().sort((a, c) => ((a.prize && a.prize.idx) || 0) - ((c.prize && c.prize.idx) || 0));
+  const result = new Map();
+  const n = list.length;
+  if (!n) return result;
+  const specs = [
+    { count: 4, z: -0.98, h: 0.20 },
+    { count: 4, z: -0.50, h: 0.13 },
+    { count: 4, z:  0.06, h: 0.06 },
+    { count: 3, z:  0.76, h: 0.00 }
+  ];
+  if (n !== 15) {
+    const counts = [0, 0, 0, 0];
+    const order = [0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 0, 1, 2];
+    for (let i = 0; i < n; i++) counts[order[i % order.length]]++;
+    specs.forEach((r, i) => r.count = counts[i]);
+  }
+  const isNui = b => !!(b.prize && b.prize.item && b.prize.item.nui);
+  const ordered = list.filter(isNui).concat(list.filter(b => !isNui(b)));
+  let cursor = 0;
+  specs.forEach((row, ri) => {
+    const items = ordered.slice(cursor, cursor + row.count);
+    cursor += row.count;
+    const front = ri === 3;
+    const m = items.length;
+    const leftLimit = front ? CHUTE.x1 + 0.07 : -1.46;
+    const rightLimit = 1.46;
+    if (!m) return;
+    // それぞれの 絵の はばに 合わせて、列の はしからはしまで ならべる
+    const widths = items.map(b => Math.max(.1, (b.right ?? b.hw) - (b.left ?? -b.hw)));
+    const totalWidth = widths.reduce((a, w) => a + w, 0);
+    const gap = m > 1 ? ((rightLimit - leftLimit) - totalWidth) / (m - 1) : 0;
+    const placements = [];
+    let edge = leftLimit;
+    items.forEach((b, i) => {
+      const left = b.left != null ? b.left : -b.hw;
+      placements.push(m === 1 ? (leftLimit + rightLimit) / 2 - (b.off || 0) : edge - left);
+      edge += widths[i] + gap;
+    });
+    items.forEach((b, i) => {
+      const p = b.prize;
+      if (p && p.restLean == null) {
+        const dir = (p.idx + ri) % 2 === 0 ? -1 : 1;
+        p.restLean = dir * (.07 + Math.random() * .09);
+      }
+      const center = placements[i] + (b.off || 0);
+      const z = row.z + (front ? 0 : (i % 2 ? .012 : -.012));
+      const h = Math.max(0, row.h + (front ? 0 : (i % 2 ? .035 : 0)));
+      const left = b.left != null ? b.left : -b.hw;
+      const right = b.right != null ? b.right : b.hw;
+      let x = center - (b.off || 0);
+      x = Math.max(PILE.xmin - left, Math.min(PILE.xmax - right, x));
+      const chx = CHUTE.x1 + .06 - left;
+      if (x < chx && z > CHUTE.z0 - .10) x = chx;
+      result.set(b, { x, z, h, row: ri, col: i, lean: p ? p.restLean : 0 });
+    });
+  });
   return result;
 }
 
@@ -1159,6 +1287,35 @@ class Catcher3D {
     }
     box(.055, .025, cd + rimT, cream, CHUTE.x1, rimH, CHUTE.cz);
     box(cw + rimT, .025, .055, cream, CHUTE.cx, rimH, CHUTE.z0);
+
+    // 取り出し口を 景品の山から へだてる、透明な かべ
+    const dividerMat = new THREE.MeshBasicMaterial({
+      color: 0xdff6ff, transparent: true, opacity: .30, depthWrite: false, side: THREE.DoubleSide, toneMapped: false
+    });
+    const dividerH = .48;
+    const divider = new THREE.Mesh(new THREE.PlaneGeometry(cd + .08, dividerH), dividerMat);
+    divider.rotation.y = Math.PI / 2;
+    divider.position.set(CHUTE.x1 + .025, dividerH / 2, CHUTE.cz - .02);
+    divider.renderOrder = 80;
+    cab.add(divider);
+    const backDivider = new THREE.Mesh(new THREE.PlaneGeometry(cw + .08, dividerH), dividerMat);
+    backDivider.position.set(CHUTE.cx, dividerH / 2, CHUTE.z0 - .035);
+    backDivider.renderOrder = 80;
+    cab.add(backDivider);
+    const railMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .85, depthWrite: false, toneMapped: false });
+    for (const [w, h, d, x, y, z] of [
+      [.025, .025, cd + .08, CHUTE.x1 + .025, dividerH, CHUTE.cz - .02],
+      [cw + .08, .025, .025, CHUTE.cx, dividerH, CHUTE.z0 - .035],
+      [.025, dividerH, .025, CHUTE.x1 + .025, dividerH / 2, CHUTE.z0 - .035],
+      [.025, dividerH, .025, CHUTE.x1 + .025, dividerH / 2, CHUTE.z1 + .02],
+      [.025, dividerH, .025, CHUTE.x0 - .04, dividerH / 2, CHUTE.z0 - .035]
+    ]) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), railMat);
+      rail.position.set(x, y, z); rail.renderOrder = 81; cab.add(rail);
+    }
+    // 取り出し口の まわりの 低い 台
+    box(.10, .10, cd + .10, "#f4b6ca", CHUTE.x1 + .015, .05, CHUTE.cz);
+    box(cw + .10, .10, .09, "#f4b6ca", CHUTE.cx, .05, CHUTE.z0 - .025);
 
     /* 四方向の基台パネル。星とハートも厚みのある飾り */
     const faces = [
@@ -1765,24 +1922,185 @@ class Catcher3D {
   }
 
   pileWrite(bodies) {
+    this.pileFillers();
     const tgt = this.api.getTarget && this.api.getTarget();
     for (const p of this.prizes) {
-      if (!p || !p.phys || p.phys.gone) continue;
+      if (!p || !p.phys || p.phys.gone) {
+        continue;
+      }
       const b = p.phys;
       const isT = p.item && p.item.k === tgt;
       if (!b.kin) {
         p.root.position.set(b.x, Math.max(0, b.h), b.z);
         p.hx = b.x; p.hz = b.z;
-        if (p.shadow) p.shadow.position.y = 0.018 - Math.max(0, b.h);
         const held = this.state.cur === p && ["up", "carry", "slipout", "slipdrop", "grab"].includes(this.state.st);
         if (!held) p.body.rotation.z = b.tilt;
       }
-      const bottom = Math.max(0, p.root.position.y);
-      let ord = 8 + p.root.position.z * 6 - bottom * 2;
-      if (isT) ord = 70; // おだいの けいひんは いつも 手前に えがく
+      // 手前の列は いつも 奥の列の 前に えがく
+      let ord = 12 + p.root.position.z * 12 - Math.max(0, p.root.position.y) * 2;
+      if (isT) {
+        // お題は うしろの列でも、手前の列を つきぬけて かくさない
+        ord += 0.35;
+      }
       p.body.renderOrder = ord;
       p.body.traverse(ch => { if (ch !== p.body && ch.renderOrder < 80) ch.renderOrder = ord; });
-      if (p.body.material) p.body.material.depthTest = !isT;
+      if (p.body.material) p.body.material.depthTest = true;
+
+      const bp = p.body.userData.badgePlane;
+      const plane = p.body.userData.adjust && p.body.userData.adjust.children[0];
+      if (bp) {
+        bp.renderOrder = isT ? 99 : 98; // チャンスの光や星より前に出して、文字を読みやすくする
+        if (plane) {
+          bp.position.copy(plane.position);
+          // 奥の列の ふだは、手前の けいひんに かくれない 上のほうへ
+          if (!p.body.userData.letterOverlay && !b.kin && b.row != null) {
+            const cv = p.body.material.map.image;
+            const h = Math.max(.25, b.top - b.bot);
+            const badgeCenter = b.bot + Math.min(.09, h * .20);
+            const fraction = b.row === 3 ? 0 : ((b.col || 0) % 2 === 0 ? .34 : .43);
+            let lift = 0;
+            if (fraction > 0) {
+              const desired = b.bot + h * fraction;
+              lift = Math.max(0, desired - badgeCenter);
+            }
+            const adj = p.body.userData.adjust.scale;
+            bp.position.y += lift / Math.max(.001, p.body.scale.y * adj.y);
+            // となりの ふだと かさなりにくい ように、すこし よこに ずらす
+            const side = 0;
+            bp.position.x += side / Math.max(.001, p.body.scale.x * adj.x);
+          }
+          setPrizeBadgeStyle(p, isT);
+        }
+      }
+
+      if (p.shadow) {
+        const sh = p.shadow;
+        if (!sh.userData.base) {
+          sh.geometry.computeBoundingBox();
+          const bb = sh.geometry.boundingBox;
+          sh.userData.base = { w: bb.max.x - bb.min.x, h: bb.max.y - bb.min.y };
+          sh.material.map = getDenseShadowTex();
+          sh.material.toneMapped = false;
+          sh.material.needsUpdate = true;
+        }
+        const base = sh.userData.base;
+        const width = Math.max(.35, (b.right ?? b.hw) - (b.left ?? -b.hw));
+        if (!b.kin && (b.h > .025 || (b.row != null && b.row < 3))) {
+          // 手前・上の けいひんの ふちに、こい やわらかい 接触かげ
+          sh.rotation.order = "YXZ";
+          sh.rotation.set(0, p.body.rotation.y, b.tilt * .5);
+          sh.position.set(b.off || 0, b.bot + .015, .025);
+          sh.scale.set(width * 1.08 / base.w, .22 / base.h, 1);
+          sh.material.opacity = .78;
+          sh.material.depthTest = false;
+          sh.renderOrder = ord - .15;
+        } else {
+          sh.rotation.order = "XYZ";
+          sh.rotation.set(-Math.PI / 2, 0, 0);
+          // 絵の 下端に かげの 中心を あわせる
+          const shadowZ = !b.kin && b.row != null ? -Math.max(0, (b.bot || 0) - .022) * .440 / .257 + .025 : .10;
+          sh.position.set(b.off || 0, .022 - Math.max(0, b.kin ? 0 : b.h), shadowZ);
+          sh.scale.set(width * 1.02 / base.w, .34 / base.h, 1);
+          sh.material.opacity = .85;
+          sh.material.depthTest = true;
+          sh.renderOrder = -1;
+        }
+      }
+    }
+    this.separateBadges();
+  }
+
+  separateBadges() {
+    // 手前の ふだを さきに おき、ほかの ふだと かさならない 場所へ ずらす
+    const canvas = this.renderer.domElement;
+    const W = canvas.clientWidth || 461, H = canvas.clientHeight || 700;
+    this.camera.updateMatrixWorld();
+    const entries = [];
+    for (const p of this.prizes) {
+      if (!p || !p.phys || p.phys.gone || p.chuteHidden || !p.root.visible || !p.body.visible) continue;
+      const bp = p.body.userData.badgePlane;
+      const info = p.body.material && p.body.material.map && p.body.material.map.image.badgeInfo;
+      if (!bp || !bp.visible || !info) continue;
+      bp.updateWorldMatrix(true, false);
+      const center = new THREE.Vector3(info.u - .5, .5 - info.v, 0);
+      const world = bp.localToWorld(center.clone());
+      const proj = world.clone().project(this.camera);
+      const lx = new THREE.Vector3(0, 0, 0), ly = new THREE.Vector3(0, 0, 0);
+      const origin = bp.localToWorld(new THREE.Vector3(center.x, center.y, 0));
+      lx.set(center.x + 1, center.y, 0); bp.localToWorld(lx);
+      ly.set(center.x, center.y + 1, 0); bp.localToWorld(ly);
+      const px = lx.project(this.camera), py = ly.project(this.camera);
+      const ux = [(px.x - proj.x) * W / 2, -(px.y - proj.y) * H / 2];
+      const uy = [(py.x - proj.x) * W / 2, -(py.y - proj.y) * H / 2];
+      entries.push({ p, bp, x: (proj.x * .5 + .5) * W, y: (-proj.y * .5 + .5) * H,
+        r: info.r * Math.hypot(ux[0], ux[1]), ux, uy, target: bp.renderOrder === 99,
+        fixed: !!p.body.userData.letterOverlay || !!p.phys.kin });
+    }
+    entries.sort((a,b) => (b.target-a.target) || (b.fixed-a.fixed) || ((b.p.phys.row ?? 0)-(a.p.phys.row ?? 0)));
+    const placed=[];
+    for (const e of entries) {
+      let best = [0,0];
+      if (!e.fixed && !e.target) {
+        let bestScore=Infinity;
+        const candidates=[[0,0]];
+        for (const radius of [.45,.8,1.15]) {
+          for (let j=0;j<12;j++) {
+            const a=j*Math.PI/6;
+            candidates.push([Math.cos(a)*e.r*radius,Math.sin(a)*e.r*radius]);
+          }
+        }
+        for (const [dx,dy] of candidates) {
+          let score=(dx*dx+dy*dy)/(Math.max(1,e.r)**2);
+          for (const o of placed) {
+            const need=(e.r+o.r)*.98;
+            const dist=Math.hypot(e.x+dx-o.x,e.y+dy-o.y);
+            if(dist<need) score += 20 + 100*(need-dist)/Math.max(1,need);
+          }
+          if(e.x+dx-e.r<8 || e.x+dx+e.r>W-8) score+=50;
+          if(score<bestScore){bestScore=score;best=[dx,dy];}
+          if(score===0)break;
+        }
+      }
+      const det=e.ux[0]*e.uy[1]-e.uy[0]*e.ux[1];
+      if((best[0]||best[1])&&Math.abs(det)>.0001){
+        e.bp.position.x += (best[0]*e.uy[1]-e.uy[0]*best[1])/det;
+        e.bp.position.y += (e.ux[0]*best[1]-best[0]*e.ux[1])/det;
+      }
+      placed.push({x:e.x+best[0],y:e.y+best[1],r:e.r});
+    }
+  }
+
+  pileFillers() {
+    if (!this._fillers) {
+      const defs = [
+        ["ね", -.72, -1.04, .34], ["く", .02, -1.04, .36], ["う", .74, -1.04, .33],
+        ["わ", -.74, -.70, .12], ["か", .02, -.70, .10], ["き", .76, -.70, .12],
+        ["さ", -1.20, -.20, .03], ["し", .02, -.20, .02], ["ぬ", 1.22, -.20, .03],
+        ["い", -1.10, -.02, .00], ["む", .02, .32, .00], ["へ", .95, .32, .00],
+        ["ね", -.34, .36, .00]
+      ];
+      // 手前の とりだし口には かざりを おかない
+      this._fillers = defs.map(([k, x, z, h], i) => {
+        const d = buildPrizeSprite({ k, nui: true, c: i % 6 }, this.shadowTex, null);
+        d.root.position.set(x, h, z);
+        d.body.rotation.z = (i % 2 ? 1 : -1) * (.06 + (i % 3) * .025);
+        d.root.scale.setScalar(.86);
+        d.shadow.visible = false;
+        d.fillerIndex = i;
+        this.scene.add(d.root);
+        return d;
+      });
+    }
+    for (const d of this._fillers) {
+      d.body.rotation.y = Math.atan2(this.camera.position.x - d.root.position.x, this.camera.position.z - d.root.position.z);
+      const ord = 12 + d.root.position.z * 12 - Math.max(0, d.root.position.y) * 2 - .25;
+      d.body.traverse(ch => { ch.renderOrder = ord; });
+      const bp = d.body.userData.badgePlane;
+      if (bp) {
+        bp.visible = false;
+        bp.material.opacity = 0;
+        bp.material.colorWrite = false;
+      }
     }
   }
 
@@ -1813,6 +2131,7 @@ class Catcher3D {
   }
 
   unburyTarget() {
+    if (this._denseStarted) { this._assignDirty = true; return; }
     const tgt = this.api.getTarget && this.api.getTarget();
     const t = this.prizes.find(p => p && p.item.k === tgt);
     if (!t || t.chuteHidden) return;
@@ -1950,9 +2269,13 @@ class Catcher3D {
         this._assignT = 0.35;
         this._assignDirty = false;
         const res = pileAssign(bodies);
-        for (const b of bodies) { const t = res.get(b); if (t) { b.tx = t.x; b.tz = t.z; b.th = t.h; } }
+        for (const b of bodies) { const t = res.get(b); if (t) { b.tx = t.x; b.tz = t.z; b.th = t.h; b.row = t.row; b.col = t.col; b.lean = t.lean;
+          if (!this._denseStarted) {
+            b.x = t.x; b.z = t.z; b.h = t.h; b.tilt = t.lean;
+          } } }
+        this._denseStarted = true;
       }
-      const sp = 1.6 * Math.min(0.05, dt);
+      const sp = 2.6 * Math.min(0.05, dt);
       for (const b of bodies) {
         if (b.tx == null) continue;
         const dx = b.tx - b.x, dz = b.tz - b.z, dh = b.th - b.h;
@@ -1960,7 +2283,7 @@ class Catcher3D {
         b.z += Math.max(-sp, Math.min(sp, dz));
         b.h += Math.max(-sp * 1.3, Math.min(sp * 1.3, dh));
         if (b.h < 0) b.h = 0;
-        const wantLean = 0;
+        const wantLean = b.lean || 0;
         b.tilt += (wantLean - b.tilt) * Math.min(1, dt * 5);
       }
       this.pileWrite(bodies);

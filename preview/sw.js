@@ -6,8 +6,8 @@
    ・1218-41 ひ49: 絵と 字の形は、前の版の しまい場所に おなじ 名前が あれば それを うつす（ダウンロードは かわった 物だけ）。
      ページは この sw.js と おなじ版で ある ことを 見てから しまう（ちがえば しまわずに やめて、つぎの ときに やりなおす）
    ・新しい版を 出す ときは、下の VERSION を index.html の VERSION と おなじに かえる（かえないと 新しい しまい場所に ならない） */
-const VERSION="1218-67";
-const CACHE="preview-hiraland-1218-67";
+const VERSION="1218-68";
+const CACHE="preview-hiraland-1218-68";
 const SCOPE=new URL("./",self.location.href).href;
 const PAGE=SCOPE+"index.html";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png",
@@ -25,7 +25,7 @@ async function fill(){
   /* さきに ページ。まだ 前の版が 返って きたら、ここで やめる（前の版の まま あそべる） */
   const t=await get(PAGE,"no-cache").then(res=>res.text());
   if(t.indexOf('content="'+VERSION+'"')<0)throw new Error("page is not "+VERSION);
-  if(t.indexOf("previewZeroBtn")<0||t.indexOf('しさくばん 1218-67')<0)throw new Error("page is not 1218-67");
+  if(t.indexOf("previewZeroBtn")<0||t.indexOf('しさくばん 1218-68')<0)throw new Error("page is not 1218-68");
   const c=await caches.open(CACHE);
   /* 1218-34 より 前は おなじ 名前で 中身が ちがう 絵が ある ので つかわない */
   const old=(await caches.keys()).filter(k=>k.indexOf("preview-hiraland-")===0&&k!==CACHE&&num(k.slice(17))>=num("1218-34")).sort((a,b)=>num(b.slice(17))-num(a.slice(17)));
