@@ -27,7 +27,7 @@ const DECO_SLOTS = [[-1.26, -0.42], [1.30, -0.46]];
 const PRIZE_SCALE = 0.84;
 /* 1218-51: アームの はやさ（まえは よこ 1.45・おく 1.32 /びょう） */
 const MOVE_X = 0.80, MOVE_Z = 0.68;
-const DUR = { down: 0.98, grab: 0.40, up: 0.95, carry: 1.15, ret: 0.75 };
+const DUR = { down: 1.40, grab: 0.40, up: 1.36, carry: 1.15, ret: 0.75 };
 
 const CAM_PRESETS = {
   orbit: { theta: 0.28, phi: 1.06, dist: 6.75, ty: 0.86 },

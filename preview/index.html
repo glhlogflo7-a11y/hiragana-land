@@ -13,8 +13,8 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-56">
-<title>ひらがなランド しさくばん 1218-56</title>
+<meta name="app-version" content="1218-57">
+<title>ひらがなランド しさくばん 1218-57</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1595,7 +1595,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-56";
+const VERSION="1218-57";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -2058,7 +2058,7 @@ window.addEventListener("resize",()=>{if(co)requestAnimationFrame(coSize);});
    ・とれるのは 毎回 くじで 2回に 1回（CA.P。cap＝カプセル、nui＝キャラ。わりあいを かえる 所は ここだけ）。「つぎは かならず とれる」は なし
    ・とれない 時は つかんだ あと とちゅうで すべって もとの 場所へ（はなす 高さは 毎回 ちがう）。「はずれ」とは いわない
    ・字は かならず ngPick を とおす。とった 字は コインおとしと おなじ ずかん（save.coin.got）に 入る */
-const CA={N:6,N3:9,SP:67.5,DW:1,TR:.6,P:{cap:1/2,nui:1/2},HIT:6,GET:3,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:4/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:.75,grab:.3,up:.7,carry:.85,open:.18}};
+const CA={N:6,N3:9,SP:67.5,DW:1,TR:.6,P:{cap:1/2,nui:1/2},HIT:6,GET:3,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:4/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:1.07,grab:.3,up:1.00,carry:.85,open:.18}};
 /* え: ジェミニーの えが きたら、ここの 名前と 下の CA_FIT だけ かえる */
 const CA_PIC={bg:"img/g-catch-bg.webp",hako:"img/g-catch-hako.webp",armA:"img/g-catch-arm-a.webp",armB:"img/g-catch-arm-b.webp",cap:["img/g-catch-cap-1.webp","img/g-catch-cap-2.webp","img/g-catch-cap-3.webp","img/g-catch-cap-4.webp","img/g-catch-cap-5.webp","img/g-catch-cap-6.webp"],nui:{"ひ":"img/g-catch-himari.webp","ね":"img/g-catch-neko.webp","く":"img/g-catch-kuma.webp","う":"img/g-catch-usagi.webp","わ":"img/g-catch-wani.webp","い":"img/g-catch-inu.webp","か":"img/g-catch-kani.webp","き":"img/g-catch-kirin.webp","さ":"img/g-catch-sakana.webp","し":"img/g-catch-sika.webp","ち":"img/g-catch-cho.webp","ぬ":"img/g-catch-nui.webp","へ":"img/g-catch-hebi.webp","む":"img/g-catch-musi.webp","ゆ":"img/g-catch-yuki.webp"}};
 const CA_COL=["#c2255c","#1c62a0","#835300","#1c7046","#6a3fa6","#b8430c"];
@@ -4996,7 +4996,7 @@ function fitWhack(){try{const f=$("wField");if(!f||!f.offsetParent)return;f.clas
 }catch(e){}}
 window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==="whack")fitWhack();});
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-56">しさくばん 1218-56</div>
+<div id="previewBadge" aria-label="しさくばん 1218-57">しさくばん 1218-57</div>
 <style>
 #previewBadge{position:fixed;z-index:2147483647;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
 </style>
