@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-51">
+<meta name="app-version" content="1218-52">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1572,7 +1572,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-51";
+const VERSION="1218-52";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -2096,6 +2096,16 @@ function caGrab(g){const R=Math.random,hit=caUnder(g);g.ax=g.x;g.ad=g.d;g.d0=g.d
 /* 1218-50: どの けいひんを つかんでも せいこう。ほめる ことばだけ を つかう */
 const CA_PRAISE=[k=>"すごい！「"+k+"」を つかんだね！",k=>"やったね！「"+k+"」だよ！",k=>"じょうず じょうず！「"+k+"」だよ！",k=>"かっこいい！「"+k+"」を つかんだね！"];
 const CA_PRAISE_HIT=[k=>"ぴったり！「"+k+"」を みつけたね！ てんさい！",k=>"ぴったり！「"+k+"」だよ！ すごいね！",k=>"やったね！「"+k+"」を みつけたね！ てんさい！"];
+/* 1218-52: つかんだ けいひんを、ずかんの ことばと 字で おしえる（3D・2D とも） */
+function caPrizeWord(k){const e=WORDS[k];return e&&typeof e[0]==="string"?e[0].trim():"";}
+function caSetPraise(g,k){
+ const base=caPickText(g.win?CA_PRAISE_HIT:CA_PRAISE)(k),word=caPrizeWord(k);
+ g.praise=base;g.praiseSay=base;
+ if(!word)return;
+ const q="「"+k+"」";
+ g.praise=base.replace(q,()=>" "+word+"の"+q);
+ g.praiseSay=base.replace(q,()=>(SAYWORD[k]||word)+"の、「"+kk(k)+"」");
+}
 const CA_MISS="おしい！ もういっかい やってみよう！";
 let caLastPraise=-1;
 function caPickText(list){let i=Math.floor(Math.random()*list.length);if(list.length>1&&i===caLastPraise)i=(i+1+Math.floor(Math.random()*(list.length-1)))%list.length;caLastPraise=i;return list[i];}
@@ -2347,11 +2357,11 @@ function caTick(g,dt){if(!$("caNone").hidden)return;const was=g.idle;if(g.st==="
   if(g.st==="move"&&g.idle>CA.IDLE&&!g.said){g.said=1;guideSay(caAsk()+" したの ボタンを おしてね");}
   caDraw(g);if(ev||(was<=4&&g.idle>4)||g.st!==g.ls){g.ls=g.st;caBtn();}}
 /* 「かに ゲット！」の カード（コインおとしと おなじ わく） */
-function caGot(g){const o=g.cur,k=o.k,w=WORDS[k][0],n=[...w].length,rb=[...w+" ゲット！"],rm=(rb.length-1)/2,rs=Math.min(56,372/(n+4));
+function caGot(g){const o=g.cur,k=o.k,word=caPrizeWord(k),w=word||k,n=[...w].length,rb=[...w+" ゲット！"],rm=(rb.length-1)/2,rs=Math.min(56,372/(n+4));
   $("caRb").innerHTML=rb.map((c,i)=>{const d=(i-rm)*rs;return `<span style="transform:translateY(calc(var(--u)*${(d*d/2160).toFixed(1)})) rotate(${(d/19).toFixed(1)}deg)">${c===" "?"&nbsp;":c}</span>`;}).join("");$("caRb").style.setProperty("--rs",rs);
-  if(o.nui){$("caPic").innerHTML="<img class='pic-img' alt='' src='"+CA_PIC.nui[k]+"'>";}else setPic($("caPic"),k);$("caBig").textContent="「"+k+"」";$("caWd").innerHTML=wordHTML(k);$("caWd").style.setProperty("--ws",Math.min(104,500/n));
-  $("caMsg").classList.remove("on");$("caCard").hidden=false;g.at=performance.now();g.pend=0;g.pendCoins=0;caNum(g.win?CA.HIT:1);g.praise=caPickText(g.win?CA_PRAISE_HIT:CA_PRAISE)(k);reward(g.win?"super":"big",g.win?"fanfare":"sparkle",true);caCelebrate(g);caTalk("");}
-function caTalk(add){const g=ca;if(!g||$("caCard").hidden)return;const id=g.talk=++g.tn,end=()=>{if(ca===g&&g.talk===id){g.talk=0;caBtn();ca3UI();}};caBtn();ca3UI();say(g.praise||quizTalk(g.cur.k),end);setTimeout(end,save.sound?7000:900);}
+  if(o.nui){$("caPic").innerHTML="<img class='pic-img' alt='' src='"+CA_PIC.nui[k]+"'>";}else if(word)setPic($("caPic"),k);else $("caPic").textContent=k;$("caBig").textContent="「"+k+"」";if(word)$("caWd").innerHTML=wordHTML(k);else $("caWd").textContent=k;$("caWd").style.setProperty("--ws",Math.min(104,500/n));
+  $("caMsg").classList.remove("on");$("caCard").hidden=false;g.at=performance.now();g.pend=0;g.pendCoins=0;caNum(g.win?CA.HIT:1);caSetPraise(g,k);reward(g.win?"super":"big",g.win?"fanfare":"sparkle",true);caCelebrate(g);caTalk("");}
+function caTalk(add){const g=ca;if(!g||$("caCard").hidden)return;const id=g.talk=++g.tn,end=()=>{if(ca===g&&g.talk===id){g.talk=0;caBtn();ca3UI();}};caBtn();ca3UI();say(g.praiseSay||g.praise||quizTalk(g.cur.k),end);setTimeout(end,save.sound?7000:900);}
 function caPush(){const g=ca;if(!g||!$("caNone").hidden)return;if(!$("caCard").hidden){caNext();return;}if(g.st!=="move")return;if(coN()<CA.COST){caDry(g,0);return;}sfx.tap();stopSpeech();/* 1回 1まい */const r=coRec();r.c-=CA.COST;store();caGrab(g);caNum();caBtn();}
 /* カードを とじる → スタンプ（3こ めの 時）→ あたらしい 1こが 上から 来る → つぎの おだい（とって いない 時は おなじ おだい） */
 function caNext(){const g=ca;if(!g||$("caCard").hidden||g.talk||performance.now()-g.at<900)return;caPraiseHide();sfx.tap();stopSpeech();$("caCard").hidden=true;const o=g.cur,i=o.i;
