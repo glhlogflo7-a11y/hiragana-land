@@ -13,8 +13,8 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-57">
-<title>ひらがなランド しさくばん 1218-57</title>
+<meta name="app-version" content="1218-58">
+<title>ひらがなランド しさくばん 1218-58</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1595,7 +1595,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-57";
+const VERSION="1218-58";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -2106,7 +2106,7 @@ function caAnnounce(g,initial=false,replay=false){
   if(!speechIdle()){pending.timer=setTimeout(finish,120);return;}
   caBonusClear();
   if(initial&&!voiceGuideOn())return;
-  const bonus=initial||replay?"おだいの じを とったら、コインが 6まい もらえるよ":"おだいの じなら、コイン 6まい！";
+  const bonus=kk(od)+(initial||replay?"を とったら、コインが 6まい もらえるよ":"を とったら、コイン 6まい！");
   say(bonus);
  };
  if(!save.sound){if(initial)guideSay(text);else say(text);return;}
@@ -2191,7 +2191,7 @@ const e=$("caPraise"),c=$("caCard"),S=$("s-catch");if(!e||e.hidden||!c)return;
  e.style.left=(x-ew/2)+"px";e.style.top=y+"px";}
 function caCelebrate(g){let e=$("caPraise");if(!e){e=document.createElement("div");e.id="caPraise";e.setAttribute("role","status");e.setAttribute("aria-live","polite");$("s-catch").appendChild(e);}
  caPraiseHide();const coins=g.win?CA.HIT:CA.GET;
- e.className=g.win?"big":"";e.innerHTML="<b>"+g.praise+"</b><small>"+(g.win?"おだいの じ！ コイン "+coins+"まい ゲット！":"コイン "+coins+"まい ゲット！")+"</small>";e.hidden=false;
+ e.className=g.win?"big":"";e.innerHTML="<b>"+g.praise+"</b><small>"+(g.win?g.cur.k+"！ コイン "+coins+"まい ゲット！":"コイン "+coins+"まい ゲット！")+"</small>";e.hidden=false;
  caPlacePraise();requestAnimationFrame(caPlacePraise);
  const fx=document.createElement("div");fx.id="caConfetti";fx.setAttribute("aria-hidden","true");
  const cols=["#ff7fa8","#ffd447","#7ccdf5","#83dca0","#b99af4","#fff"],n=g.win?36:22;
@@ -4996,7 +4996,7 @@ function fitWhack(){try{const f=$("wField");if(!f||!f.offsetParent)return;f.clas
 }catch(e){}}
 window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==="whack")fitWhack();});
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-57">しさくばん 1218-57</div>
+<div id="previewBadge" aria-label="しさくばん 1218-58">しさくばん 1218-58</div>
 <style>
 #previewBadge{position:fixed;z-index:2147483647;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
 </style>
