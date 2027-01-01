@@ -4,6 +4,7 @@ import * as THREE from "./three.module.min.js";
 const FLOOR_W = 3.0, FLOOR_D = 2.4, CAB_H = 2.55;
 const CHUTE = { x0: -1.42, x1: -0.72, z0: 0.48, z1: 1.12, cx: -1.07, cz: 0.80 };
 const PLAY = { xmin: -1.16, xmax: 1.16, zmin: -0.88, zmax: 0.88 };
+const CA3_SUCCESS_P = 1 / 2;
 const HOME = { x: -1.07, z: 0.80 };
 const CLAW_TOP = 2.12, CLAW_DROP = 0.56, HIT_R = 0.82;
 
@@ -962,6 +963,17 @@ class Catcher3D {
     this.api.onStateChange("down");
   }
 
+  _releaseSlip() {
+    const s = this.state, p = s.cur;
+    if (!p) return;
+    s.st = "slipdrop"; s.t = 0; s.open = 0.28;
+    s.dropY = p.root.position.y; s.dropVy = 0;
+    s.slipX = p.root.position.x; s.slipZ = p.root.position.z;
+    s.slipFall = Math.max(0.35, Math.sqrt(2 * Math.max(0, s.dropY) / 6.2));
+    s.slipBounced = false;
+    s.slipPhase = s.slipCarry ? "carry" : "lift";
+  }
+
   resize() {
     const p = this.canvas.parentElement;
     if (!p) return;
@@ -1217,6 +1229,16 @@ class Catcher3D {
       s.open = 0.52;
       if (t >= 1) { s.st = "grab"; s.t = 0; this.api.onShut(); }
     } else if (s.st === "grab") {
+      if (s.t === 0 && s.cur) {
+        const p = CA3_SUCCESS_P;
+        const R = Math.random;
+        s.slip = R() >= p;
+        s.slipCarry = false;
+        if (s.slip) {
+          s.slipCarry = R() >= 0.5;
+          s.slipAt = s.slipCarry ? 0.20 + R() * 0.45 : 0.35 + R() * 0.50;
+        }
+      }
       s.t += dt;
       const t = Math.min(1, s.t / DUR.grab);
       s.open = 0.52 - 0.44 * es(t);
@@ -1229,15 +1251,13 @@ class Catcher3D {
       const t = Math.min(1, s.t / DUR.up);
       s.y = CLAW_DROP + (CLAW_TOP - CLAW_DROP) * es(t);
       if (s.cur) {
-        if (s.slip && t >= 0.45) {
-          /* ちがう文字は やさしく ころんと 床へ戻す */
-          s.st = "slipdrop"; s.t = 0; s.open = 0.48;
-          s.dropY = s.cur.root.position.y; s.dropVy = 0;
-          this.api.onWrong(s.cur.item);
-        } else {
-          const px = s.cur.hx + (s.x - s.cur.hx) * es(t);
-          const pz = s.cur.hz + (s.z - s.cur.hz) * es(t);
-          s.cur.root.position.set(px, Math.max(0, s.y - 0.46), pz);
+        const px = s.cur.hx + (s.x - s.cur.hx) * es(t);
+        const pz = s.cur.hz + (s.z - s.cur.hz) * es(t);
+        s.cur.root.position.set(px, Math.max(0, s.y - 0.46), pz);
+        if (s.slip) {
+          const near = Math.max(0, Math.min(1, (t - (s.slipCarry ? 0.75 : s.slipAt - 0.25)) / 0.25));
+          s.cur.body.rotation.z = Math.sin(near * Math.PI * 0.5) * 0.20;
+          if (!s.slipCarry && t >= s.slipAt) this._releaseSlip();
         }
       }
       if (s.st === "up" && t >= 1) {
@@ -1246,26 +1266,36 @@ class Catcher3D {
           this.api.onMiss();
         } else {
           s.st = "carry"; s.t = 0; s.x0 = s.x; s.z0 = s.z;
-          this.api.onTake(s.cur.item);
+          if (!s.slip) this.api.onTake(s.cur.item);
         }
       }
     } else if (s.st === "slipdrop") {
       s.t += dt;
+      s.open = Math.min(0.48, s.open + dt * 1.6);
       s.dropVy += 6.2 * dt;
       s.dropY -= s.dropVy * dt;
       const p = s.cur;
       if (p) {
-        p.root.position.x += (p.hx - p.root.position.x) * Math.min(1, dt * 8);
-        p.root.position.z += (p.hz - p.root.position.z) * Math.min(1, dt * 8);
+        const f = es(Math.min(1, s.t / s.slipFall));
+        p.root.position.x = s.slipX + (p.hx - s.slipX) * f;
+        p.root.position.z = s.slipZ + (p.hz - s.slipZ) * f;
+        p.body.rotation.z = 0.20 * (1 - f) + Math.sin(s.t * 12) * 0.08 * (1 - f);
         if (s.dropY <= 0) {
           s.dropY = 0;
-          p.root.position.set(p.hx, 0, p.hz);
           p.shadow.visible = true;
-          s.cur = null; s.miss++;
-          s.st = "return"; s.t = 0; s.x0 = s.x; s.z0 = s.z;
-        } else {
-          p.root.position.y = s.dropY;
+          if (!s.slipBounced && s.dropVy > 0) {
+            s.slipBounced = true;
+            s.dropVy = -Math.min(1.35, s.dropVy * 0.28);
+          } else {
+            p.root.position.set(p.hx, 0, p.hz);
+            p.body.rotation.z = 0;
+            const item = p.item;
+            s.cur = null; s.miss++;
+            s.st = "return"; s.t = 0; s.x0 = s.x; s.z0 = s.z;
+            this.api.onWrong(item);
+          }
         }
+        p.root.position.y = s.dropY;
       } else {
         s.st = "return"; s.t = 0; s.x0 = s.x; s.z0 = s.z;
       }
@@ -1277,9 +1307,11 @@ class Catcher3D {
       s.y = CLAW_TOP;
       if (s.cur) {
         s.cur.root.position.set(s.x, s.y - 0.46, s.z);
-        s.cur.body.rotation.z = Math.sin(t * Math.PI * 2) * 0.08;
+        s.cur.body.rotation.z = s.slip ? 0.12 + Math.sin(t * Math.PI * 3) * 0.12 : Math.sin(t * Math.PI * 2) * 0.08;
       }
-      if (t >= 1) {
+      if (s.cur && s.slip && t >= s.slipAt) {
+        this._releaseSlip();
+      } else if (t >= 1) {
         s.st = "open"; s.t = 0; s.dropVy = 0;
         if (s.cur) { s.dropY = s.cur.root.position.y; s.cur.body.rotation.z = 0; }
       }
