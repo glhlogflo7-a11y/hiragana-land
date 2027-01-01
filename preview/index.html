@@ -13,8 +13,8 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-64">
-<title>ひらがなランド しさくばん 1218-64</title>
+<meta name="app-version" content="1218-65">
+<title>ひらがなランド しさくばん 1218-65</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1539,7 +1539,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-64";
+const VERSION="1218-65";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -2060,6 +2060,264 @@ function caSlipPath(a, b) {
   }
   return lo >= hi;
 }
+
+/* 1218-65: 成功・失敗を決めたあとで、結果に合う演出を選ぶ */
+const CA_VAR={"bounds": [260, 845, 0, 1], "scale": 300, "unit": 300, "corners": [[515, 0.26], [535, 0.15], [480, 0.18], [550, -0.0]], "chute": [260, 505, 0.29, 1], "center": [365, 0.76], "hop": 65, "sink": 125, "edges": [{"approach": [365, 0.18], "edge": [365, 0.38], "retreat": [365, 0.12], "lean": -1}, {"approach": [550, 0.76], "edge": [480, 0.76], "retreat": [565, 0.76], "lean": -1}]};
+function cavDist(a,b){return Math.hypot(a[0]-b[0],(a[1]-b[1])*CA_VAR.scale);}
+function cavAlong(route,f){
+ if(route.length===1)return route[0].slice();
+ let total=0;const lens=[];
+ for(let i=1;i<route.length;i++){const d=cavDist(route[i-1],route[i]);lens.push(d);total+=d;}
+ if(total<1e-9)return route[route.length-1].slice();
+ let rem=Math.max(0,Math.min(1,f))*total;
+ for(let i=0;i<lens.length;i++){
+   if(rem<=lens[i]||i===lens.length-1){
+     const t=lens[i]>0?Math.min(1,rem/lens[i]):1;
+     return [route[i][0]+(route[i+1][0]-route[i][0])*t,route[i][1]+(route[i+1][1]-route[i][1])*t];
+   }
+   rem-=lens[i];
+ }
+ return route[route.length-1].slice();
+}
+function cavRoute(a,b){
+ if(!caSlipPath(a,a)||!caSlipPath(b,b))return null;
+ if(caSlipPath(a,b))return [a.slice(),b.slice()];
+ let best=null,len=Infinity;
+ for(const w of CA_VAR.corners){
+   if(caSlipPath(a,w)&&caSlipPath(w,b)){
+     const d=cavDist(a,w)+cavDist(w,b);
+     if(d<len){len=d;best=[a.slice(),w.slice(),b.slice()];}
+   }
+ }
+ return best;
+}
+function cavLength(r){let n=0;for(let i=1;i<r.length;i++)n+=cavDist(r[i-1],r[i]);return n;}
+function cavChuteDist(p){
+ const c=CA_VAR.chute;
+ return Math.hypot(Math.max(c[0]-p[0],0,p[0]-c[1]),Math.max(c[2]-p[1],0,p[1]-c[3])*CA_VAR.scale);
+}
+function cavEdge(a,random=false){
+ const choices=[];
+ CA_VAR.edges.forEach((e,i)=>{
+   const r=cavRoute(a,e.approach);
+   if(r)choices.push({i,r,len:cavLength(r),e});
+ });
+ choices.sort((x,y)=>x.len-y.len);
+ if(!choices.length)return null;
+ if(random&&choices.length>1&&Math.random()<.25)return choices[1];
+ return choices[0];
+}
+function cavPlan(plan,lucky=false){
+ const R=Math.random,v=R(),a=plan.start;
+ plan.lucky=lucky;
+ plan.kind=lucky?(v<.5?"top":"carry"):(v<.15?"fumble":v<.50?"top":v<.80?"carry":"near");
+ plan.carry=true;
+ plan.at=.35+R()*.25;
+ plan.jolt=.28+R()*.08;
+ plan.near=!lucky&&plan.kind==="near";
+ // 失敗の40%で、景品が取り出し口に近づく
+ plan.shift=!lucky&&R()<.40;
+ const choice=cavEdge(a,plan.near||lucky);
+ plan.edge=choice?choice.i:0;
+ if(plan.kind==="fumble"){
+   let end=a.slice();
+   if(plan.shift&&choice){
+     const amount=Math.min(cavLength(choice.r),CA_VAR.unit*(.20+R()*.12));
+     if(cavLength(choice.r)>0)end=cavAlong(choice.r,amount/cavLength(choice.r));
+   }else if(R()<.7){
+     const ang=R()*Math.PI*2,dist=CA_VAR.unit*(.04+R()*.06);
+     const b=[a[0]+Math.cos(ang)*dist,a[1]+Math.sin(ang)*dist/CA_VAR.scale];
+     if(caSlipPath(a,b))end=b;
+   }
+   if(plan.shift&&cavChuteDist(end)>=cavChuteDist(a)-.001){end=a.slice();}
+   if(!cavMatches(plan,end)){
+     const found=cavFindEnd(plan,a,true);
+     if(found&&found.route.length<=2)end=found.end.slice();
+   }
+   plan.target=a.slice();plan.fumbleEnd=end;
+ }else if(plan.kind==="top"){
+   plan.target=a.slice();
+ }else if((plan.near||lucky)&&choice){
+   plan.target=choice.e.approach.slice();
+   plan.route=choice.r.map(p=>p.slice());
+ }else if(plan.shift&&choice){
+   const len=cavLength(choice.r);
+   if(len>0){
+     const dest=cavAlong(choice.r,.35+R()*.20);
+     plan.target=dest;
+     plan.route=cavRoute(a,dest)||[a.slice(),dest.slice()];
+   }
+ }
+ if(plan.route&&cavLength(plan.route)>CA_VAR.unit*.65)plan.at=.78+R()*.12;
+ return plan;
+}
+function cavGroundBase(plan,a,m){
+ const R=Math.random;
+ if(!(plan.near||plan.lucky||plan.shift))return;
+ const choice=(plan.near||plan.lucky)?null:cavEdge(a);
+ let indices=[];
+ if(plan.near||plan.lucky){
+   indices=[plan.edge,...CA_VAR.edges.map((e,i)=>i).filter(i=>i!==plan.edge)];
+ }else if(choice)indices=[choice.i,...CA_VAR.edges.map((e,i)=>i).filter(i=>i!==plan.edge)];
+ else indices=CA_VAR.edges.map((e,i)=>i);
+
+ const land=a.slice();
+ for(const i of indices){
+   const e=CA_VAR.edges[i];
+   const r=cavRoute(land,e.approach);
+   if(!r)continue;
+   if(plan.shift&&!plan.near&&!plan.lucky){
+     const start=cavChuteDist(plan.start);
+     let end=null;
+     for(const f of [.45+R()*.15,.70,.85,1]){
+       const c=cavAlong(r,f);
+       if(cavChuteDist(c)<Math.min(start,cavChuteDist(land))-.001){end=c;if(f>=.45&&cavDist(land,c)>CA_VAR.unit*.12)break;}
+     }
+     if(!end)continue;
+     const finalRoute=cavRoute(land,end);
+     if(!finalRoute)continue;
+     m.land=land;m.end=end;m.route=finalRoute;m.special="shift";
+     m.roll=Math.max(.85,Math.min(1.35,.70+cavLength(finalRoute)/CA_VAR.unit*.28));
+   }else{
+     m.land=land;
+     m.route=r.concat([e.edge.slice()]);
+     m.edge=e.edge.slice();
+     m.backRoute=[e.edge.slice(),e.approach.slice(),e.retreat.slice()];
+     m.inside=[e.edge.slice(),CA_VAR.center.slice()];
+     m.end=plan.lucky?CA_VAR.center.slice():e.retreat.slice();
+     m.special=plan.lucky?"lucky":"near";
+     m.lean=e.lean;
+     const travel=Math.max(0,cavLength(m.route)/CA_VAR.unit-.65);
+     m.roll=(plan.lucky?1.45:1.65)+Math.min(.65,travel*.25);
+   }
+   const next=m.route[1]||m.end;
+   if(Math.abs(next[0]-land[0])>.001)m.dir=Math.sign(next[0]-land[0]);
+   else m.dir=e.lean||1;
+   return;
+ }
+}
+function cavMatches(plan,p){
+ const d=cavChuteDist(p),start=cavChuteDist(plan.start);
+ return plan.shift?d<start-CA_VAR.unit*.012:d>=start-CA_VAR.unit*.000001;
+}
+function cavFindEnd(plan,from,fumble=false){
+ const R=Math.random,u=CA_VAR.unit,start=cavChuteDist(plan.start);
+ let best=null,bestScore=Infinity,relaxed=false;
+ const consider=c=>{
+   if(!caSlipPath(c,c))return;
+   if(relaxed?!(cavChuteDist(c)<start-u*.002):!cavMatches(plan,c))return;
+   const r=cavRoute(from,c);
+   if(!r)return;
+   if(fumble&&r.length>2)return;
+   const len=cavLength(r)/u;
+   let score=len+R()*.12;
+   if(plan.shift){
+     const gain=(start-cavChuteDist(c))/u;
+     score+=Math.max(0,.12-gain)*2;
+   }
+   if(fumble)score+=cavDist(plan.start,c)/u*3;
+   if(score<bestScore){bestScore=score;best={end:c.slice(),route:r};}
+ };
+ const origin=R()*Math.PI*2;
+ for(const radius of (fumble?[.04,.08,.14,.22,.30]:[.10,.20,.32,.48])){
+   for(let i=0;i<16;i++){
+     const ang=origin+i*Math.PI/8;
+     consider([from[0]+Math.cos(ang)*radius*u,from[1]+Math.sin(ang)*radius*u/CA_VAR.scale]);
+   }
+ }
+ if(!plan.shift)consider(plan.start);
+ const boundary=()=>{
+   for(let i=0;i<=12;i++){consider([260+(505-260)*i/12,.29]);consider([505,.29+(1-.29)*i/12]);}
+   {const x=Math.max(260,Math.min(505,plan.start[0])),d=Math.max(.29,Math.min(1,plan.start[1]));consider([x,.29]);consider([505,d]);}
+ };
+ if(!best||(plan.shift&&bestScore>.9)){
+   if(plan.shift)boundary();
+   const b=CA_VAR.bounds;
+   for(let i=0;i<=12;i++)for(let j=0;j<=10;j++){
+     consider([b[0]+(b[1]-b[0])*i/12,b[2]+(b[3]-b[2])*j/10]);
+   }
+ }
+ if(!best&&plan.shift){relaxed=true;boundary();}
+ return best;
+}
+function cavGround(plan,a,m){
+ cavGroundBase(plan,a,m);
+ if(plan.lucky)return;
+ if(plan.near&&m.special==="near"){
+   if(cavMatches(plan,m.end))return;
+   const from=m.backRoute[1];
+   let found=cavFindEnd(plan,from);
+   if(!found&&plan.shift)found=cavFindEnd({...plan,shift:false},from);
+   if(found){
+     m.backRoute=[m.edge.slice(),...found.route];
+     m.end=found.end.slice();
+   }
+   return;
+ }
+ if(cavMatches(plan,m.end))return;
+ let found=cavFindEnd(plan,m.land);
+ if(!found&&plan.shift)found=cavFindEnd({...plan,shift:false},m.land);
+ if(!found)return;
+ m.end=found.end.slice();
+ if(found.route.length>2||m.special||plan.shift){
+   m.route=found.route.map(p=>p.slice());
+   m.special="shift";
+   m.roll=Math.max(m.roll,Math.min(1.35,.70+cavLength(m.route)/CA_VAR.unit*.28));
+ }
+ const next=found.route[1]||m.end;
+ m.dir=Math.abs(next[0]-m.land[0])>.001?Math.sign(next[0]-m.land[0]):m.dir;
+}
+function cavSpecial(m,after,initial){
+ const es=t=>t*t*(3-2*t);
+ const u=Math.min(1,after/m.roll);
+ let pos,angle,depth=0,lift=0;
+ const landAngle=initial;
+ const b1=2*m.v/m.gravity, b2=2*m.v*.38/m.gravity;
+ let bounce=0;
+ if(after<b1)bounce=m.v*after-.5*m.gravity*after*after;
+ else if(m.bounces===2&&after<b1+b2){const q=after-b1;bounce=m.v*.38*q-.5*m.gravity*q*q;}
+ bounce=Math.max(0,bounce);
+ if(m.special==="shift"){
+   const f=1-(1-u)*(1-u);
+   pos=cavAlong(m.route,f);
+   angle=u<.3?landAngle+(m.dir*m.spin-landAngle)*es(u/.3):
+     m.dir*m.spin*Math.cos((u-.3)/.7*Math.PI*1.5)*Math.pow(1-(u-.3)/.7,1.25);
+   lift=bounce;
+ }else if(m.special==="near"){
+   if(u<.40){
+     const f=es(u/.40);
+     pos=cavAlong(m.route,f);
+     angle=landAngle+(m.lean*.65-landAngle)*f;
+     lift=bounce;
+   }else if(u<.72){
+     const q=(u-.40)/.32;
+     pos=m.edge.slice();
+     angle=m.lean*(.65*Math.cos(q*Math.PI*2)*.65+.30);
+   }else{
+     const q=(u-.72)/.28;
+     pos=cavAlong(m.backRoute,es(q));
+     angle=-m.lean*.55*Math.sin(q*Math.PI);
+   }
+ }else{
+   if(u<.62){
+     const q=u/.62;
+     pos=cavAlong(m.route,es(q));
+     angle=landAngle+(m.dir*.9-landAngle)*Math.sin(q*Math.PI*.5)+m.dir*q*.5;
+     lift=bounce;
+   }else{
+     const q=(u-.62)/.38;
+     pos=cavAlong(m.inside,es(Math.min(1,q*1.35)));
+     // ふちを小さく越えてから、取り出し口の中へ落ちる
+     lift=q<.28?Math.sin(q/.28*Math.PI)*CA_VAR.hop:0;
+     const down=Math.max(0,(q-.22)/.78);
+     depth=down*down*CA_VAR.sink;
+     angle=m.dir*(1.0+q*.8)*(1-es(q)*.65);
+     bounce=0;
+   }
+ }
+ return {pos,angle,lift,depth,u};
+}
+
 function caPlanSlip(g,o){
  const R=Math.random,a=[o.x,o.d],direct=[],near=[];
  const aims=[[CA_FIT.box[0],1],[505,.65],[515,.3],[400,.22]];
@@ -2116,6 +2374,7 @@ function caBeginSlipOut(g,o){
      }
    }
  }
+ if(sp.kind==="top"||sp.near||sp.lucky||sp.shift)drift=[0,0];
  sp.out={drift,cx,cd,cy:g.y,a,end,dir,y:o.y,drop:Math.min(55+R()*23,Math.max(0,caDepY(o.d)-o.y-35)),
    angle:o.a,endAngle:dir*(.62+R()*.16),weight:{...sp.weight}};
  g.st="slipout";g.t=0;
@@ -2143,21 +2402,42 @@ function caStartSlipFall(g,o){
  sp.fall={a,land,end,h,time:0,gravity,tf,v0,bounces:R()<.35?1:2,v:Math.min(420,(v0+gravity*tf)*(.20+R()*.05)),
    roll:.82+R()*.22,dir:Math.abs(end[0]-land[0])>5?Math.sign(end[0]-land[0]):(R()<.5?-1:1),
    spin:.85+R()*.5,initial:o.a,armY:g.y,offset:0};
+ cavGround(sp,a,sp.fall);
  g.st="slipdrop";g.t=0;
 }
 function caSlipStep(g,o,dt){
  const sp=g.sp,T=CA.T,es=t=>t*t*(3-2*t);let ev="";
  const move=(f)=>{
-   const x=sp.start[0]+(sp.target[0]-sp.start[0])*f;
-   const d=sp.start[1]+(sp.target[1]-sp.start[1])*f;
+   const point=sp.route?cavAlong(sp.route,f):[sp.start[0]+(sp.target[0]-sp.start[0])*f,sp.start[1]+(sp.target[1]-sp.start[1])*f];
+   const x=point[0],d=point[1];
    o.x=x;o.d=d;o.s=caDepS(d);
    g.x=x;g.d=d;
  };
+ if(g.st==="up"&&sp.kind==="fumble"){
+   if(sp.fumbleY===undefined)sp.fumbleY=g.y;
+   const u=Math.min(1,g.t/1.05);
+   const rise=u<.55?.16*es(u/.55):.16+.84*es((u-.55)/.45);
+   const top=caArmY(g.d);
+   g.y=sp.fumbleY+(top-sp.fumbleY)*rise;
+   g.x=sp.armX+sp.weak*14*Math.sin(Math.PI*Math.min(1,u/.55));
+   sp.weight={x:0,angle:0,loose:.12+.30*es(Math.min(1,u/.35))};
+   if(u>=.35)g.shut=false;
+   const f=es(Math.min(1,u/.75));
+   o.x=sp.start[0]+(sp.fumbleEnd[0]-sp.start[0])*f;
+   o.d=sp.start[1]+(sp.fumbleEnd[1]-sp.start[1])*f;
+   o.s=caDepS(o.d);o.y=caDepY(o.d);
+   o.a=sp.weak*.32*Math.sin(u*Math.PI*3)*(1-u);
+   if(u>=1){
+     o.x=o.hx=sp.fumbleEnd[0];o.d=sp.fumbleEnd[1];o.y=o.hy=caDepY(o.d);o.s=caDepS(o.d);o.a=0;o.squash=0;
+     g.fell=2;g.sp=null;g.st="back";g.t=0;g.x0=g.x;g.d0=g.d;
+   }
+   return ev;
+ }
  if(g.st==="up"){
    const t=Math.min(1,g.t/T.up),begin=.18,finish=sp.carry?1:sp.at;
    const f=es(Math.max(0,Math.min(1,(t-begin)/(finish-begin))))*(sp.carry?.28:1);
    move(f);
-   g.x=sp.armX+(sp.start[0]-sp.armX)*es(t)+(sp.target[0]-sp.start[0])*f;
+   g.x=sp.armX+(sp.start[0]-sp.armX)*es(t)+(o.x-sp.start[0]);
    o.y=caDepY(o.d)-(caDepY(o.d)-caArmY(o.d)-CA_FIT.arm[2])*es(t);
    g.y=o.y-CA_FIT.arm[2];
    caWeightSlip(g,o,dt);
@@ -2169,7 +2449,13 @@ function caSlipStep(g,o,dt){
    g.y=caArmY(o.d);
    o.y=g.y+CA_FIT.arm[2];
    caWeightSlip(g,o,dt);
-   if(t>=sp.at){caBeginSlipOut(g,o);}
+   if(sp.kind==="top"){
+     const j=Math.min(1,g.t/sp.jolt),pulse=Math.sin(j*Math.PI);
+     g.y+=42*pulse;o.y=Math.min(caDepY(o.d),o.y+50*pulse);
+     sp.weight.angle+=sp.weak*.16*Math.sin(j*Math.PI*2)*pulse;
+     o.a+=sp.weak*.22*pulse;
+     if(j>=1)caBeginSlipOut(g,o);
+   }else if(t>=sp.at){caBeginSlipOut(g,o);}
  }else if(g.st==="slipout"){
    const q0=sp.out,u=Math.min(1,g.t/sp.slide),q=.25*u+.75*u*u;
    g.x=q0.cx+sp.weight.x+q0.drift[0]*q;
@@ -2206,6 +2492,16 @@ function caSlipStep(g,o,dt){
      else{const q=(u-.3)/.7;o.a=m.dir*m.spin*Math.cos(q*Math.PI*1.5)*Math.pow(1-q,1.25);}
      const hit=t=>t>=0&&t<.15?Math.sin(Math.PI*t/.15):0;
      o.squash=.14*hit(after)+.055*hit(after-b1)+(m.bounces===2?.025*hit(after-b1-b2):0);
+     if(m.special){
+       const q=cavSpecial(m,after,sp.out.dir*.95);
+       x=q.pos[0];d=q.pos[1];h=q.lift-q.depth;o.a=q.angle;
+     }
+     if(u>=1&&sp.lucky){
+       o.squash=0;o.a=0;o.x=CA_VAR.center[0];o.d=CA_VAR.center[1];o.s=caDepS(o.d);
+       o.y=caDepY(o.d)+CA_VAR.sink;
+       g.sp=null;g.slip=false;g.took=1;g.st="card";g.t=0;
+       return "luckyland";
+     }
      if(u>=1){
        o.squash=0;
        o.x=o.hx=m.end[0];o.d=m.end[1];o.y=o.hy=caDepY(o.d);o.s=caDepS(o.d);o.a=0;
@@ -2222,7 +2518,7 @@ function caStep(g,dt){const F=CA_FIT,T=CA.T,o=g.cur,iy=o?o.hy:caDepY(g.d),y0=caA
   for(const q of g.it)if(q&&q.in>0)q.in=Math.max(0,q.in-dt);
   if(g.st==="move"){const h=g.paid?(g.hold||{}):{};g.x+=((h.r?1:0)-(h.l?1:0))*280*dt;g.d+=((h.dn?1:0)-(h.u?1:0))*.72*dt;g.x=Math.max(F.xmin,Math.min(F.xmax,g.x));g.d=Math.max(0,Math.min(1,g.d));g.y=caArmY(g.d);}
   else if(g.st==="down"){const t=Math.min(1,g.t/T.down),tx=o?o.x+g.off:g.x;g.y=g.y0+(y1-g.y0)*es(t);g.x=g.x0+(tx-g.x0)*es(Math.min(1,t*1.6));if(o)g.d=g.ad+(o.d-g.ad)*es(Math.min(1,t*1.6));if(t>=1){g.st="grab";g.t=0;g.shut=true;ev="shut";}}
-  else if(g.st==="grab"){if(g.t>=T.grab){g.st="up";g.t=0;if(o){g.dx=o.x-g.x;const R=Math.random;g.slip=!(R()<CA.P[o.nui?"nui":"cap"]);if(g.slip)g.sp=caPlanSlip(g,o);}else{g.slip=true;g.fell=2;}}}
+  else if(g.st==="grab"){if(g.t>=T.grab){g.st="up";g.t=0;if(o){g.dx=o.x-g.x;const R=Math.random;g.slip=!(R()<CA.P[o.nui?"nui":"cap"]);const lucky=!g.slip&&R()<.30;if(lucky)g.slip=true;if(g.slip)g.sp=cavPlan(caPlanSlip(g,o),lucky);}else{g.slip=true;g.fell=2;}}}
   else if(o&&g.sp&&(g.st==="up"||g.st==="carry"||g.st==="slipout"||g.st==="slipdrop")){ev=caSlipStep(g,o,dt);}
   else if(g.st==="up"){const t=Math.min(1,g.t/T.up);g.y=y1+(g.y0-y1)*es(t);
     if(!o){if(t>=1){g.st="move";g.shut=false;g.t=0;ev="miss";}}
@@ -2590,7 +2886,7 @@ function caStop(){caFreeCancelVoice();if(typeof caBonus!=="undefined"&&caBonus)c
 function caTick(g,dt,timerDt=dt){if(!$("caNone").hidden)return;
  if(!g.is3d&&g.st==="move"&&g.paid){g.remaining=Math.max(0,g.remaining-timerDt);if(g.remaining<=0)caDrop2D(g);else ca2TimerUI(g);}
  const was=g.idle;if(g.st==="move")g.idle+=dt;const ev=caStep(g,dt);
-  if(ev==="shut")sfx.pop();else if(ev==="take")caTake(g);else if(ev==="pop")sfx.pop();else if(ev==="miss"){caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="slip"){sfx.pop();}else if(ev==="back"){caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="land")caGot(g);
+  if(ev==="shut")sfx.pop();else if(ev==="take")caTake(g);else if(ev==="pop")sfx.pop();else if(ev==="miss"){caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="slip"){sfx.pop();}else if(ev==="back"){caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="luckyland"){caTake(g);sfx.pop();caGot(g);}else if(ev==="land")caGot(g);
   if(g.st==="move"&&g.idle>CA.IDLE&&!g.said){g.said=1;if(!g.paid)guideSay(caAsk()+" スタートを おしてね");}
   caDraw(g);if(ev||(was<=4&&g.idle>4)||g.st!==g.ls){g.ls=g.st;caBtn();}}
 /* 「かに ゲット！」の カード（コインおとしと おなじ わく） */
@@ -5148,7 +5444,7 @@ window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();
 })();
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-64">しさくばん 1218-64</div>
+<div id="previewBadge" aria-label="しさくばん 1218-65">しさくばん 1218-65</div>
 <style>
 #previewBadge{position:fixed;z-index:2147483647;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
 </style>

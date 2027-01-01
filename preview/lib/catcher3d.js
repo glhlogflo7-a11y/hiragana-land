@@ -316,6 +316,264 @@ function slipPathSafe(a, b) {
   }
   return lo >= hi;
 }
+
+/* 1218-65: 成功・失敗を決めたあとで、結果に合う演出を選ぶ */
+const CA3_VAR={"bounds": [-1.18, 1.18, -1.05, 1.0], "scale": 1, "unit": 1, "corners": [[-0.38, 0.2], [-0.3, 0.05], [-0.6, 0.12], [-0.35, -0.25]], "chute": [-1.42, -0.72, 0.48, 1.12], "center": [-1.07, 0.8], "hop": 0.2, "sink": 0.43, "edges": [{"approach": [-0.96, 0.1], "edge": [-0.96, 0.4], "retreat": [-0.96, 0.03], "lean": -1}, {"approach": [-0.27, 0.76], "edge": [-0.64, 0.76], "retreat": [-0.19, 0.76], "lean": -1}]};
+function ca3vDist(a,b){return Math.hypot(a[0]-b[0],(a[1]-b[1])*CA3_VAR.scale);}
+function ca3vAlong(route,f){
+ if(route.length===1)return route[0].slice();
+ let total=0;const lens=[];
+ for(let i=1;i<route.length;i++){const d=ca3vDist(route[i-1],route[i]);lens.push(d);total+=d;}
+ if(total<1e-9)return route[route.length-1].slice();
+ let rem=Math.max(0,Math.min(1,f))*total;
+ for(let i=0;i<lens.length;i++){
+   if(rem<=lens[i]||i===lens.length-1){
+     const t=lens[i]>0?Math.min(1,rem/lens[i]):1;
+     return [route[i][0]+(route[i+1][0]-route[i][0])*t,route[i][1]+(route[i+1][1]-route[i][1])*t];
+   }
+   rem-=lens[i];
+ }
+ return route[route.length-1].slice();
+}
+function ca3vRoute(a,b){
+ if(!slipPathSafe(a,a)||!slipPathSafe(b,b))return null;
+ if(slipPathSafe(a,b))return [a.slice(),b.slice()];
+ let best=null,len=Infinity;
+ for(const w of CA3_VAR.corners){
+   if(slipPathSafe(a,w)&&slipPathSafe(w,b)){
+     const d=ca3vDist(a,w)+ca3vDist(w,b);
+     if(d<len){len=d;best=[a.slice(),w.slice(),b.slice()];}
+   }
+ }
+ return best;
+}
+function ca3vLength(r){let n=0;for(let i=1;i<r.length;i++)n+=ca3vDist(r[i-1],r[i]);return n;}
+function ca3vChuteDist(p){
+ const c=CA3_VAR.chute;
+ return Math.hypot(Math.max(c[0]-p[0],0,p[0]-c[1]),Math.max(c[2]-p[1],0,p[1]-c[3])*CA3_VAR.scale);
+}
+function ca3vEdge(a,random=false){
+ const choices=[];
+ CA3_VAR.edges.forEach((e,i)=>{
+   const r=ca3vRoute(a,e.approach);
+   if(r)choices.push({i,r,len:ca3vLength(r),e});
+ });
+ choices.sort((x,y)=>x.len-y.len);
+ if(!choices.length)return null;
+ if(random&&choices.length>1&&Math.random()<.25)return choices[1];
+ return choices[0];
+}
+function ca3vPlan(plan,lucky=false){
+ const R=Math.random,v=R(),a=plan.start;
+ plan.lucky=lucky;
+ plan.kind=lucky?(v<.5?"top":"carry"):(v<.15?"fumble":v<.50?"top":v<.80?"carry":"near");
+ plan.carry=true;
+ plan.at=.35+R()*.25;
+ plan.jolt=.28+R()*.08;
+ plan.near=!lucky&&plan.kind==="near";
+ // 失敗の40%で、景品が取り出し口に近づく
+ plan.shift=!lucky&&R()<.40;
+ const choice=ca3vEdge(a,plan.near||lucky);
+ plan.edge=choice?choice.i:0;
+ if(plan.kind==="fumble"){
+   let end=a.slice();
+   if(plan.shift&&choice){
+     const amount=Math.min(ca3vLength(choice.r),CA3_VAR.unit*(.20+R()*.12));
+     if(ca3vLength(choice.r)>0)end=ca3vAlong(choice.r,amount/ca3vLength(choice.r));
+   }else if(R()<.7){
+     const ang=R()*Math.PI*2,dist=CA3_VAR.unit*(.04+R()*.06);
+     const b=[a[0]+Math.cos(ang)*dist,a[1]+Math.sin(ang)*dist/CA3_VAR.scale];
+     if(slipPathSafe(a,b))end=b;
+   }
+   if(plan.shift&&ca3vChuteDist(end)>=ca3vChuteDist(a)-.001){end=a.slice();}
+   if(!ca3vMatches(plan,end)){
+     const found=ca3vFindEnd(plan,a,true);
+     if(found&&found.route.length<=2)end=found.end.slice();
+   }
+   plan.target=a.slice();plan.fumbleEnd=end;
+ }else if(plan.kind==="top"){
+   plan.target=a.slice();
+ }else if((plan.near||lucky)&&choice){
+   plan.target=choice.e.approach.slice();
+   plan.route=choice.r.map(p=>p.slice());
+ }else if(plan.shift&&choice){
+   const len=ca3vLength(choice.r);
+   if(len>0){
+     const dest=ca3vAlong(choice.r,.35+R()*.20);
+     plan.target=dest;
+     plan.route=ca3vRoute(a,dest)||[a.slice(),dest.slice()];
+   }
+ }
+ if(plan.route&&ca3vLength(plan.route)>CA3_VAR.unit*.65)plan.at=.78+R()*.12;
+ return plan;
+}
+function ca3vGroundBase(plan,a,m){
+ const R=Math.random;
+ if(!(plan.near||plan.lucky||plan.shift))return;
+ const choice=(plan.near||plan.lucky)?null:ca3vEdge(a);
+ let indices=[];
+ if(plan.near||plan.lucky){
+   indices=[plan.edge,...CA3_VAR.edges.map((e,i)=>i).filter(i=>i!==plan.edge)];
+ }else if(choice)indices=[choice.i,...CA3_VAR.edges.map((e,i)=>i).filter(i=>i!==plan.edge)];
+ else indices=CA3_VAR.edges.map((e,i)=>i);
+
+ const land=a.slice();
+ for(const i of indices){
+   const e=CA3_VAR.edges[i];
+   const r=ca3vRoute(land,e.approach);
+   if(!r)continue;
+   if(plan.shift&&!plan.near&&!plan.lucky){
+     const start=ca3vChuteDist(plan.start);
+     let end=null;
+     for(const f of [.45+R()*.15,.70,.85,1]){
+       const c=ca3vAlong(r,f);
+       if(ca3vChuteDist(c)<Math.min(start,ca3vChuteDist(land))-.001){end=c;if(f>=.45&&ca3vDist(land,c)>CA3_VAR.unit*.12)break;}
+     }
+     if(!end)continue;
+     const finalRoute=ca3vRoute(land,end);
+     if(!finalRoute)continue;
+     m.land=land;m.end=end;m.route=finalRoute;m.special="shift";
+     m.roll=Math.max(.85,Math.min(1.35,.70+ca3vLength(finalRoute)/CA3_VAR.unit*.28));
+   }else{
+     m.land=land;
+     m.route=r.concat([e.edge.slice()]);
+     m.edge=e.edge.slice();
+     m.backRoute=[e.edge.slice(),e.approach.slice(),e.retreat.slice()];
+     m.inside=[e.edge.slice(),CA3_VAR.center.slice()];
+     m.end=plan.lucky?CA3_VAR.center.slice():e.retreat.slice();
+     m.special=plan.lucky?"lucky":"near";
+     m.lean=e.lean;
+     const travel=Math.max(0,ca3vLength(m.route)/CA3_VAR.unit-.65);
+     m.roll=(plan.lucky?1.45:1.65)+Math.min(.65,travel*.25);
+   }
+   const next=m.route[1]||m.end;
+   if(Math.abs(next[0]-land[0])>.001)m.dir=Math.sign(next[0]-land[0]);
+   else m.dir=e.lean||1;
+   return;
+ }
+}
+function ca3vMatches(plan,p){
+ const d=ca3vChuteDist(p),start=ca3vChuteDist(plan.start);
+ return plan.shift?d<start-CA3_VAR.unit*.012:d>=start-CA3_VAR.unit*.000001;
+}
+function ca3vFindEnd(plan,from,fumble=false){
+ const R=Math.random,u=CA3_VAR.unit,start=ca3vChuteDist(plan.start);
+ let best=null,bestScore=Infinity,relaxed=false;
+ const consider=c=>{
+   if(!slipPathSafe(c,c))return;
+   if(relaxed?!(ca3vChuteDist(c)<start-u*.002):!ca3vMatches(plan,c))return;
+   const r=ca3vRoute(from,c);
+   if(!r)return;
+   if(fumble&&r.length>2)return;
+   const len=ca3vLength(r)/u;
+   let score=len+R()*.12;
+   if(plan.shift){
+     const gain=(start-ca3vChuteDist(c))/u;
+     score+=Math.max(0,.12-gain)*2;
+   }
+   if(fumble)score+=ca3vDist(plan.start,c)/u*3;
+   if(score<bestScore){bestScore=score;best={end:c.slice(),route:r};}
+ };
+ const origin=R()*Math.PI*2;
+ for(const radius of (fumble?[.04,.08,.14,.22,.30]:[.10,.20,.32,.48])){
+   for(let i=0;i<16;i++){
+     const ang=origin+i*Math.PI/8;
+     consider([from[0]+Math.cos(ang)*radius*u,from[1]+Math.sin(ang)*radius*u/CA3_VAR.scale]);
+   }
+ }
+ if(!plan.shift)consider(plan.start);
+ const boundary=()=>{
+   for(let i=0;i<=12;i++){consider([-1.18+(-.43+1.18)*i/12,.25]);consider([-.43,.25+(1-.25)*i/12]);}
+   {const x=Math.max(-1.18,Math.min(-.43,plan.start[0])),z=Math.max(.25,Math.min(1,plan.start[1]));consider([x,.25]);consider([-.43,z]);}
+ };
+ if(!best||(plan.shift&&bestScore>.9)){
+   if(plan.shift)boundary();
+   const b=CA3_VAR.bounds;
+   for(let i=0;i<=12;i++)for(let j=0;j<=10;j++){
+     consider([b[0]+(b[1]-b[0])*i/12,b[2]+(b[3]-b[2])*j/10]);
+   }
+ }
+ if(!best&&plan.shift){relaxed=true;boundary();}
+ return best;
+}
+function ca3vGround(plan,a,m){
+ ca3vGroundBase(plan,a,m);
+ if(plan.lucky)return;
+ if(plan.near&&m.special==="near"){
+   if(ca3vMatches(plan,m.end))return;
+   const from=m.backRoute[1];
+   let found=ca3vFindEnd(plan,from);
+   if(!found&&plan.shift)found=ca3vFindEnd({...plan,shift:false},from);
+   if(found){
+     m.backRoute=[m.edge.slice(),...found.route];
+     m.end=found.end.slice();
+   }
+   return;
+ }
+ if(ca3vMatches(plan,m.end))return;
+ let found=ca3vFindEnd(plan,m.land);
+ if(!found&&plan.shift)found=ca3vFindEnd({...plan,shift:false},m.land);
+ if(!found)return;
+ m.end=found.end.slice();
+ if(found.route.length>2||m.special||plan.shift){
+   m.route=found.route.map(p=>p.slice());
+   m.special="shift";
+   m.roll=Math.max(m.roll,Math.min(1.35,.70+ca3vLength(m.route)/CA3_VAR.unit*.28));
+ }
+ const next=found.route[1]||m.end;
+ m.dir=Math.abs(next[0]-m.land[0])>.001?Math.sign(next[0]-m.land[0]):m.dir;
+}
+function ca3vSpecial(m,after,initial){
+ const es=t=>t*t*(3-2*t);
+ const u=Math.min(1,after/m.roll);
+ let pos,angle,depth=0,lift=0;
+ const landAngle=initial;
+ const b1=2*m.bounce/m.g, b2=2*m.bounce*.38/m.g;
+ let bounce=0;
+ if(after<b1)bounce=m.bounce*after-.5*m.g*after*after;
+ else if(m.bounces===2&&after<b1+b2){const q=after-b1;bounce=m.bounce*.38*q-.5*m.g*q*q;}
+ bounce=Math.max(0,bounce);
+ if(m.special==="shift"){
+   const f=1-(1-u)*(1-u);
+   pos=ca3vAlong(m.route,f);
+   angle=u<.3?landAngle+(m.dir*m.spin-landAngle)*es(u/.3):
+     m.dir*m.spin*Math.cos((u-.3)/.7*Math.PI*1.5)*Math.pow(1-(u-.3)/.7,1.25);
+   lift=bounce;
+ }else if(m.special==="near"){
+   if(u<.40){
+     const f=es(u/.40);
+     pos=ca3vAlong(m.route,f);
+     angle=landAngle+(m.lean*.65-landAngle)*f;
+     lift=bounce;
+   }else if(u<.72){
+     const q=(u-.40)/.32;
+     pos=m.edge.slice();
+     angle=m.lean*(.65*Math.cos(q*Math.PI*2)*.65+.30);
+   }else{
+     const q=(u-.72)/.28;
+     pos=ca3vAlong(m.backRoute,es(q));
+     angle=-m.lean*.55*Math.sin(q*Math.PI);
+   }
+ }else{
+   if(u<.62){
+     const q=u/.62;
+     pos=ca3vAlong(m.route,es(q));
+     angle=landAngle+(m.dir*.9-landAngle)*Math.sin(q*Math.PI*.5)+m.dir*q*.5;
+     lift=bounce;
+   }else{
+     const q=(u-.62)/.38;
+     pos=ca3vAlong(m.inside,es(Math.min(1,q*1.35)));
+     // ふちを小さく越えてから、取り出し口の中へ落ちる
+     lift=q<.28?Math.sin(q/.28*Math.PI)*CA3_VAR.hop:0;
+     const down=Math.max(0,(q-.22)/.78);
+     depth=down*down*CA3_VAR.sink;
+     angle=m.dir*(1.0+q*.8)*(1-es(q)*.65);
+     bounce=0;
+   }
+ }
+ return {pos,angle,lift,depth,u};
+}
+
 function slipPose(p, angle, ground = 0) {
   const b = p.body, cy = b.scale.y * 0.43;
   const lift = ground * Math.abs(Math.sin(angle)) * b.scale.x * 0.22;
@@ -1151,6 +1409,8 @@ class Catcher3D {
   }
 
   _moveSlot(p, slot) {
+    p.body.visible = true;
+    if (p.badge) p.badge.visible = true;
     const sl = SLOTS[slot % SLOTS.length];
     p.slot = slot; p.hx = sl[0]; p.hz = sl[1];
     p.root.position.set(p.hx, 0, p.hz);
@@ -1175,9 +1435,18 @@ class Catcher3D {
 
   resetRound(missReset) {
     const s = this.state;
+    for (const p of this.prizes) {
+      if (p && p.chuteHidden) {
+        p.chuteHidden = false;
+        p.body.visible = true;
+        if (p.badge) p.badge.visible = true;
+      }
+    }
     if (s.cur && s.slip && ["up", "carry", "slipout", "slipdrop"].includes(s.st)) {
       const p = s.cur;
-      if (s.st === "slipdrop" && s.slipMotion) {
+      if (s.slipPlan && s.slipPlan.lucky) {
+        p.hx = s.slipPlan.start[0]; p.hz = s.slipPlan.start[1];
+      } else if (s.st === "slipdrop" && s.slipMotion) {
         p.hx = s.slipMotion.end[0]; p.hz = s.slipMotion.end[1];
       }
       p.root.position.set(p.hx, 0, p.hz);
@@ -1338,6 +1607,7 @@ class Catcher3D {
         }
       }
     }
+    if (plan.kind === "top" || plan.near || plan.lucky || plan.shift) drift = [0, 0];
     s.slipOut = {
       drift, clawX: s.x, clawZ: s.z,
       a, end, dir,
@@ -1406,6 +1676,7 @@ class Catcher3D {
       initial: p.body.rotation.z,
       clawY: s.y
     };
+    ca3vGround(plan, a, s.slipMotion);
   }
 
   resize() {
@@ -1688,7 +1959,10 @@ class Catcher3D {
     } else if (s.st === "grab") {
       if (s.t === 0 && s.cur) {
         s.slip = !(Math.random() < CA3_SUCCESS_P);
-        s.slipPlan = s.slip ? this._planSlip(s.cur) : null;
+        const lucky = !s.slip && Math.random() < 0.30;
+        if (lucky) s.slip = true;
+        s.slipPlan = s.slip ? ca3vPlan(this._planSlip(s.cur), lucky) : null;
+        s.weight = null;
       }
       s.t += dt;
       const t = Math.min(1, s.t / DUR.grab);
@@ -1696,6 +1970,29 @@ class Catcher3D {
       if (t >= 1) {
         s.st = "up"; s.t = 0;
         if (s.cur) s.cur.shadow.visible = false;
+      }
+    } else if (s.st === "up" && s.cur && s.slip && s.slipPlan && s.slipPlan.kind === "fumble") {
+      s.t += dt;
+      const p = s.cur, plan = s.slipPlan;
+      const u = Math.min(1, s.t / 1.05);
+      const y0 = clawDrop(p);
+      s.y = y0 + (CLAW_TOP - y0) * (u < .55 ? .16 * es(u / .55) : .16 + .84 * es((u - .55) / .45));
+      s.open = .08 + .42 * es(Math.min(1, u / .35));
+      s.x = plan.start[0] + plan.weak * .045 * Math.sin(Math.PI * Math.min(1, u / .55));
+      s.z = plan.start[1];
+      const f = es(Math.min(1, u / .75));
+      p.root.position.set(plan.start[0] + (plan.fumbleEnd[0] - plan.start[0]) * f, 0,
+        plan.start[1] + (plan.fumbleEnd[1] - plan.start[1]) * f);
+      p.shadow.visible = true;
+      slipPose(p, plan.weak * .32 * Math.sin(u * Math.PI * 3) * (1 - u), 1);
+      if (u >= 1) {
+        p.hx = plan.fumbleEnd[0]; p.hz = plan.fumbleEnd[1];
+        p.root.position.set(p.hx, 0, p.hz);
+        slipClearPose(p);
+        const item = p.item;
+        s.cur = null; s.miss++;
+        s.st = "return"; s.t = 0; s.x0 = s.x; s.z0 = s.z;
+        this.api.onWrong(item);
       }
     } else if (s.st === "up") {
       s.t += dt;
@@ -1711,6 +2008,7 @@ class Catcher3D {
           const part = plan.carry ? 0.28 : 1;
           s.x = plan.start[0] + (plan.target[0] - plan.start[0]) * f * part;
           s.z = plan.start[1] + (plan.target[1] - plan.start[1]) * f * part;
+          if (plan.route) { const q = ca3vAlong(plan.route, f * part); s.x = q[0]; s.z = q[1]; }
           this._weightSlip(dt);
           if (!plan.carry && t >= plan.at) this._beginSlipOut();
         } else {
@@ -1793,12 +2091,36 @@ class Catcher3D {
             const q = (u - 0.30) / 0.70;
             angle = m.dir * m.spin * Math.cos(q * Math.PI * 1.5) * Math.pow(1 - q, 1.25);
           }
-          slipPose(p, angle, 1 - Math.min(1, y / 0.12));
+          if (m.special) {
+            const q = ca3vSpecial(m, after, landAngle);
+            y = q.lift - q.depth;
+            angle = q.angle;
+            p.root.position.set(q.pos[0], y, q.pos[1]);
+          }
+          slipPose(p, angle, 1 - Math.min(1, Math.abs(y) / 0.12));
           const hit = t => t >= 0 && t < 0.15 ? Math.sin(Math.PI * t / 0.15) : 0;
           const squash = 0.14 * hit(after) + 0.055 * hit(after - b1) +
             (m.bounces === 2 ? 0.025 * hit(after - b1 - b2) : 0);
           p.root.scale.set(1 + squash * 0.8, 1 - squash, 1);
-          if (u >= 1) {
+          if (m.special === "lucky" && y < -.12) {
+            p.chuteHidden = true;
+            if (p.badge) p.badge.visible = false;
+            if (y < -.30) p.body.visible = false;
+          }
+          if (u >= 1 && s.slipPlan.lucky) {
+            slipClearPose(p);
+            p.chuteHidden = true;
+            p.body.visible = false;
+            if (p.badge) p.badge.visible = false;
+            p.root.position.set(HOME.x, -.43, HOME.z);
+            p.shadow.visible = false;
+            s.dropY = 0; s.dropVy = 0;
+            s.slip = false;
+            s.st = "card"; s.t = 0;
+            this.api.onStateChange("card");
+            this.api.onTake(p.item);
+            this.api.onLand(p.item);
+          } else if (u >= 1) {
             p.hx = m.end[0]; p.hz = m.end[1];
             p.root.position.set(p.hx, 0, p.hz);
             slipClearPose(p);
@@ -1820,9 +2142,18 @@ class Catcher3D {
         const f = es(Math.min(1, t / plan.at));
         s.x = s.x0 + (plan.target[0] - s.x0) * f;
         s.z = s.z0 + (plan.target[1] - s.z0) * f;
+        if (plan.route) { const q = ca3vAlong(plan.route, .28 + .72 * f); s.x = q[0]; s.z = q[1]; }
         s.y = CLAW_TOP;
         this._weightSlip(dt);
-        if (t >= plan.at) this._beginSlipOut();
+        if (plan.kind === "top") {
+          const u = Math.min(1, s.t / plan.jolt);
+          const j = Math.sin(u * Math.PI * 2) * Math.sin(u * Math.PI);
+          s.weight.y -= .13 * Math.sin(u * Math.PI);
+          s.weight.angle += plan.weak * .16 * j;
+          s.cur.root.position.y = Math.max(0, s.cur.root.position.y - .15 * Math.sin(u * Math.PI));
+          slipPose(s.cur, s.cur.body.rotation.z + plan.weak * .22 * Math.sin(u * Math.PI));
+          if (u >= 1) this._beginSlipOut();
+        } else if (t >= plan.at) this._beginSlipOut();
       } else {
         s.x = s.x0 + (HOME.x - s.x0) * es(t);
         s.z = s.z0 + (HOME.z - s.z0) * es(t);
