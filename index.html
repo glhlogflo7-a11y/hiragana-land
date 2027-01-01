@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-50">
+<meta name="app-version" content="1218-51">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1046,12 +1046,32 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
 #caMsg,#caCard{position:absolute}#s-catch.is3d #caMsg{z-index:45;left:50%!important;top:44%!important;width:auto!important;height:auto!important;transform:translate(-50%,-50%);padding:12px 24px;font-size:20px;border-width:4px;border-radius:26px}
 #s-catch.is3d #caCard{z-index:42;left:50%!important;top:46%!important;transform:translate(-50%,-50%);width:min(290px,74vw,54vh)!important;height:calc(min(290px,74vw,54vh)*1.11)!important;--u:calc(min(290px,74vw,54vh)/592)}
 /* よこむき 3D */
-#s-catch.is3d.land #ca3Stage{order:2;margin-left:204px;min-height:0}
+#s-catch.is3d.land #ca3Stage{order:2;margin-left:var(--ca3Left,204px);min-height:0}
 #s-catch.is3d.land #ca3Deck{order:3;width:258px;margin-top:58px;justify-content:center;gap:12px;padding:10px 8px}
 #s-catch.is3d.land #ca3Ctrl{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
 #s-catch.is3d.land #ca3Start{grid-column:1 / -1;grid-row:1;min-height:62px;flex-direction:row;gap:8px}
 #s-catch.is3d.land .ca3-btns button{min-height:48px;font-size:19px}
 #s-catch.is3d.land #ca3Cams button{min-width:54px;min-height:34px;font-size:11px}
+
+/* ===== 1218-51: カメラの ボタンは 上に よこ一れつ。きょうたいの かんばんに かぶせない ===== */
+#ca3Cams,#s-catch.is3d.land #ca3Cams{top:6px;right:6px;left:auto;flex-direction:row;gap:clamp(3px,.8vmin,6px);align-items:stretch}
+#ca3Cams button,#s-catch.is3d.land #ca3Cams button{flex-direction:row;gap:2px;min-width:0;min-height:clamp(30px,4.6vmin,42px);padding:3px clamp(6px,1.4vmin,12px);border-radius:999px;font-size:clamp(11px,1.7vmin,15px);white-space:nowrap}
+#ca3Cams button small{font-size:.82em}
+#ca3Badge{top:6px;left:6px;font-size:clamp(11px,1.6vmin,14px);padding:3px 9px}
+#ca3Hint{font-size:clamp(10px,1.5vmin,13px)}
+@media (max-width:380px){
+  #ca3Badge{font-size:10px;padding:3px 6px}
+  #ca3Cams button,#s-catch.is3d.land #ca3Cams button{padding:3px 5px;font-size:10.5px}
+  #ca3Cams{gap:3px}
+}
+/* 大きい がめんでは ボタンを 大きく しすぎない */
+#s-catch.is3d #ca3Deck{width:min(100%,760px);margin-left:auto;margin-right:auto;box-sizing:border-box}
+#s-catch.is3d .ca3-btns button{min-height:clamp(46px,7.2vmin,68px);font-size:clamp(20px,3vmin,28px)}
+#s-catch.is3d #ca3Start{min-height:clamp(72px,11vmin,104px)}
+#s-catch.is3d #ca3Start b{font-size:clamp(19px,2.8vmin,28px)}
+#s-catch.is3d.land #ca3Deck{width:clamp(220px,27vw,320px);margin-top:clamp(52px,8vh,76px)}
+#s-catch.is3d.land .ca3-btns button{min-height:clamp(44px,7vh,64px)}
+#s-catch.is3d.land #ca3Start{min-height:clamp(56px,9vh,80px)}
 
 
 #caPad{position:absolute;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:6}
@@ -1552,7 +1572,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-50";
+const VERSION="1218-51";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -2015,7 +2035,7 @@ window.addEventListener("resize",()=>{if(co)requestAnimationFrame(coSize);});
    ・とれるのは 毎回 くじで 3回に 1回（CA.P。cap＝カプセル、nui＝キャラ。わりあいを かえる 所は ここだけ）。「つぎは かならず とれる」は なし
    ・とれない 時は つかんだ あと とちゅうで すべって もとの 場所へ（はなす 高さは 毎回 ちがう）。「はずれ」とは いわない
    ・字は かならず ngPick を とおす。とった 字は コインおとしと おなじ ずかん（save.coin.got）に 入る */
-const CA={N:6,SP:67.5,DW:1,TR:.6,P:{cap:1/3,nui:1/3},HIT:2,COST:1,STAMP:3,NUI:3/* 6この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:.75,grab:.3,up:.7,carry:.85,open:.18}};
+const CA={N:6,N3:9,SP:67.5,DW:1,TR:.6,P:{cap:1/3,nui:1/3},HIT:2,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:4/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:.75,grab:.3,up:.7,carry:.85,open:.18}};
 /* え: ジェミニーの えが きたら、ここの 名前と 下の CA_FIT だけ かえる */
 const CA_PIC={bg:"img/g-catch-bg.webp",hako:"img/g-catch-hako.webp",armA:"img/g-catch-arm-a.webp",armB:"img/g-catch-arm-b.webp",cap:["img/g-catch-cap-1.webp","img/g-catch-cap-2.webp","img/g-catch-cap-3.webp","img/g-catch-cap-4.webp","img/g-catch-cap-5.webp","img/g-catch-cap-6.webp"],nui:{"ひ":"img/g-catch-himari.webp","ね":"img/g-catch-neko.webp","く":"img/g-catch-kuma.webp","う":"img/g-catch-usagi.webp","わ":"img/g-catch-wani.webp","い":"img/g-catch-inu.webp","か":"img/g-catch-kani.webp","き":"img/g-catch-kirin.webp","さ":"img/g-catch-sakana.webp","し":"img/g-catch-sika.webp","ち":"img/g-catch-cho.webp","ぬ":"img/g-catch-nui.webp","へ":"img/g-catch-hebi.webp","む":"img/g-catch-musi.webp","ゆ":"img/g-catch-yuki.webp"}};
 const CA_COL=["#c2255c","#1c62a0","#835300","#1c7046","#6a3fa6","#b8430c"];
@@ -2041,8 +2061,8 @@ function caRec(){let r=save.cat;if(!r||typeof r!=="object"||Array.isArray(r))r=s
 function caPick(vis,nui){const no=k=>!vis.includes(k)&&!(k==="を"&&vis.includes("お"))&&!(k==="お"&&vis.includes("を")),h=[...new Set(vis.concat(ngTg))];
   if(nui){const N=Object.keys(CA_PIC.nui).filter(no);return (Math.random()<CA.HIMA&&N.includes("ひ")&&ngPick(["ひ"],h))||ngPick(N,h);}const got=coRec().got,F=KANA.filter(no),w=Math.random()<.3?weakList().filter(no):[],n=Math.random()<.6?F.filter(k=>!got[k]):[];
   return (w.length&&ngPick(w,h,ngLast))||(n.length&&ngPick(n,h,ngLast))||ngPick(F,h,ngLast)||ngPick(F,vis);}
-function caNew(g,i,last){const vis=g.it.filter((o,j)=>o&&j!==i).map(o=>o.k).concat(last||[]);let k=null,nui=false;if(g.it.filter((o,j)=>o&&j!==i&&o.nui).length<CA.NUI){k=caPick(vis,true);nui=!!k;}if(!k)k=caPick(vis);
-  const u=g.it.filter((o,j)=>o&&j!==i&&!o.nui).map(o=>o.c),c=shuffle([0,1,2,3,4,5].filter(x=>!u.includes(x)))[0];const sl=CA_SLOT[i],d=sl[1],yy=caDepY(d,nui);return g.it[i]={k,nui,c,i,x:sl[0],y:yy,hx:sl[0],hy:yy,d,s:caDepS(d),a:0,in:0,e:null};}
+function caNew(g,i,last){const vis=g.it.filter((o,j)=>o&&j!==i).map(o=>o.k).concat(last||[]);let k=null,nui=false;if(g.it.filter((o,j)=>o&&j!==i&&o.nui).length<(g.is3d?CA.NUI3:CA.NUI)){k=caPick(vis,true);nui=!!k;}if(!k)k=caPick(vis);
+  const u=g.it.filter((o,j)=>o&&j!==i&&!o.nui).map(o=>o.c),c=shuffle(([0,1,2,3,4,5].filter(x=>!u.includes(x)).length?[0,1,2,3,4,5].filter(x=>!u.includes(x)):[0,1,2,3,4,5]))[0];const sl=CA_SLOT[i]||CA_SLOT[i%CA_SLOT.length],d=sl[1],yy=caDepY(d,nui);return g.it[i]={k,nui,c,i,x:sl[0],y:yy,hx:sl[0],hy:yy,d,s:caDepS(d),a:0,in:0,e:null};}
 /* おだい: いま 見えている 中から。すぐ前の こえと よくない 組に ならない 字（見えている 字は もう しらべて ある）。まだ とって いない 字・にがてな 字を さきに */
 function caOdai(g){const A=g.it.map(o=>o.k),B=A.filter(k=>k!==g.od),L=B.length?B:A,ok=L.filter(k=>!ngBad(k,ngTg.filter(x=>x!==k))),P=ok.length?ok:L,got=coRec().got,q=P.filter(k=>!got[k]||isWeak(k)),t=(q.length&&Math.random()<.7?shuffle(q.slice()):shuffle(P.slice()))[0];g.od=t;g.miss=0;ngSeen(ngTarget(t));return t;}
 function caAsk(){return ca&&ca.od?wordTalk(ca.od)+"どこかな？":"";}
@@ -2204,23 +2224,24 @@ function caLay3D(){
   const P=(e,x,y,w,h,f)=>{e=typeof e==="string"?$(e):e;const st=e.style;st.left=x+"px";st.top=y+"px";st.width=w+"px";st.height=h+"px";if(f)st.fontSize=f+"px";};
   const land=W>H*1.12;S.classList.toggle("land",land);
   if(!land){
-    const pad=8,y=8,bh=46,bw=46;
-    const coinW=Math.min(138,Math.max(106,W*.31)),starW=Math.min(104,Math.max(82,W*.23));
+    const pad=8,y=8,bh=Math.round(Math.max(42,Math.min(60,W*.115))),bw=bh;
+    const coinW=Math.min(190,Math.max(106,W*.31)),starW=Math.min(140,Math.max(82,W*.23));
     P("caHome",pad,y,bw,bh);
     P("caN",pad+bw+6,y+2,coinW,bh-4,18);
     P("caS",pad+bw+6+coinW+6,y+2,starW,bh-4,19);
     P("caOto",W-pad-bh,y+2,bh-2,bh-2);
     P("caZk",W-pad-bh*2-6,y,bw,bh);
-    const odY=y+bh+6,odH=52;
+    const odY=y+bh+6,odH=Math.round(Math.max(46,Math.min(68,W*.13)));
     P("caOd",12,odY,W-24,odH,25);
     $("ca3Wrap").style.paddingTop=(odY+odH+6)+"px";
   }else{
-    const g=8,lw=192,ch=Math.min(54,H*.14);
+    const g=8,lw=Math.round(Math.max(168,Math.min(250,W*.19))),ch=Math.min(64,Math.max(42,H*.13));
     P("caN",g,g,lw,ch,18);
     P("caS",g,g*2+ch,lw,ch,20);
     const oy=g*3+ch*2,oh=H-oy-g;
     P("caOd",g,oy,lw,oh,Math.min(oh*.32,50));
-    const rw=258,rx=W-rw-g,bh=46;
+    S.style.setProperty("--ca3Left",(lw+g+4)+"px");
+    const rw=Math.round(Math.max(220,Math.min(320,W*.27))),rx=W-rw-g,bh=Math.round(Math.max(42,Math.min(58,H*.11)));
     P("caHome",rx,g,bh,bh);
     P("caZk",rx+bh+8,g,bh,bh);
     P("caOto",W-g-bh,g,bh,bh);
@@ -2269,7 +2290,7 @@ function caOpen3D(g){
   const S=$("s-catch");S.classList.add("is3d");g.is3d=true;
   caBind3D();caSnd();
   if(caRec().s>=CA.STAMP)caStamp(g);
-  shuffle([...Array(CA.N).keys()]).forEach(i=>caNew(g,i));
+  shuffle([...Array(CA.N3).keys()]).forEach(i=>caNew(g,i));
   caOdai(g);caOdShow();caNum();caLay3D();ca3UI();
   if(coN()<CA.COST)caDry(g,300);
   const startMod=(mod)=>{
@@ -2309,7 +2330,7 @@ function caOpen(){
   caStop();caPraiseHide();const S=$("s-catch");$("caCard").hidden=$("caNone").hidden=true;$("caSt").classList.remove("on");$("caMsg").classList.remove("on");
   caInitShared();
   if(caCan3D()){
-    const g=ca={it:Array(CA.N).fill(null),st:"ready",is3d:true,i:0,p:0,n:0,x:700,y:0,d:.55,t:0,idle:0,said:0,miss:0,cur:null,raf:0,u:0,top:0,talk:0,tn:0,hold:{}};
+    const g=ca={it:Array(CA.N3).fill(null),st:"ready",is3d:true,i:0,p:0,n:0,x:700,y:0,d:.55,t:0,idle:0,said:0,miss:0,cur:null,raf:0,u:0,top:0,talk:0,tn:0,hold:{}};
     caOpen3D(g);return;
   }
   S.classList.remove("is3d");caOpen2D();
