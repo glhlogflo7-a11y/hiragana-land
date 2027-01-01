@@ -622,6 +622,304 @@ function buildClaw() {
   return { group: g, prongs };
 }
 
+
+/* 1218-67: けいひんどうしが つきぬけない ように、ほんものの クレーンゲームのように のったり よりかかったり する
+   しょうめんから 見た ときの 見た目で はんていする（ビルボードなので おくの けいひんは 上に ずれて 見える）
+   あたりはんてい: よこの はば = 見える えの はば、たての はんい = 見える えの たかさ ＋ おくゆきによる ずれ */
+const PILE = { g: 6.4, xmin: -1.46, xmax: 1.46, zmin: -1.05, zmax: 1.00, step: 1 / 60, iters: 14, ky: 0.440, kz: -0.257, pad: 0.030 };
+const PILE_K = PILE.kz / PILE.ky;
+function prizeMeasure(p) {
+  const sp = p.body;
+  const cv = sp && sp.material && sp.material.map && sp.material.map.image;
+  let left = -0.30, right = 0.30, bot = 0.10, top = 0.70, key = "";
+  if (cv && cv.width && cv.height && cv.getContext) {
+    try {
+      const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data;
+      let x0 = cv.width, y0 = cv.height, x1 = -1, y1 = -1, count = 0;
+      for (let j = 0; j < cv.height; j += 1) for (let i = 0; i < cv.width; i += 1) {
+        if (d[(j * cv.width + i) * 4 + 3] > 40) { count++; if (i < x0) x0 = i; if (i > x1) x1 = i; if (j < y0) y0 = j; if (j > y1) y1 = j; }
+      }
+      if (x1 >= x0 && count > 50) {
+        let wW = sp.scale.x, hW = sp.scale.y, cx = sp.center.x, cy = sp.center.y;
+        // 実際の めんの 大きさ（中の グループの 拡大も ふくむ）で はかる
+        let plane = null;
+        sp.traverse(o => { if (!plane && o.isMesh && o.geometry && o.geometry.type === "PlaneGeometry") plane = o; });
+        if (plane) {
+          sp.updateWorldMatrix(true, true);
+          const inv = new THREE.Matrix4().copy(sp.matrixWorld).invert();
+          const bb = plane.geometry.boundingBox || (plane.geometry.computeBoundingBox(), plane.geometry.boundingBox);
+          const m = new THREE.Matrix4().multiplyMatrices(inv, plane.matrixWorld);
+          const c0 = new THREE.Vector3(bb.min.x, bb.min.y, 0).applyMatrix4(m);
+          const c1 = new THREE.Vector3(bb.max.x, bb.max.y, 0).applyMatrix4(m);
+          const c2 = new THREE.Vector3(bb.min.x, bb.max.y, 0).applyMatrix4(m);
+          const c3 = new THREE.Vector3(bb.max.x, bb.min.y, 0).applyMatrix4(m);
+          const xs = [c0.x, c1.x, c2.x, c3.x], ys = [c0.y, c1.y, c2.y, c3.y];
+          const pw = Math.max(...xs) - Math.min(...xs), ph = Math.max(...ys) - Math.min(...ys);
+          if (pw > 0.05 && ph > 0.05) {
+            // めんの ローカル座標 → せかい単位（body の 拡大を かける）
+            wW = pw * sp.scale.x; hW = ph * sp.scale.y;
+            cx = -Math.min(...xs) / pw;
+            cy = -Math.min(...ys) / ph;
+          }
+        }
+        left = -cx * wW + x0 / cv.width * wW;
+        right = -cx * wW + (x1 + 1) / cv.width * wW;
+        const topEdge = (1 - cy) * hW;
+        top = topEdge - y0 / cv.height * hW;
+        bot = topEdge - (y1 + 1) / cv.height * hW;
+        key = cv.width + "x" + cv.height + ":" + count;
+      }
+    } catch (e) { /* まだ よみこみちゅう */ }
+  }
+  return { key, left, right, hw: Math.max(0.12, (right - left) / 2 + 0.022), off: (left + right) / 2, bot: Math.max(0, bot), top: Math.max(bot + 0.25, top) };
+}
+function pileEnsure(p) {
+  if (!p.phys) p.phys = { hw: 0.3, r: 0.3, off: 0, bot: 0.1, top: 0.7, key: "", x: p.root.position.x, h: Math.max(0, p.root.position.y), z: p.root.position.z, vx: 0, vh: 0, vz: 0, tilt: 0, lean: 0, sleep: false, still: 0, kin: false, wasKin: false, gone: false, age: 0, prize: p, sup: null };
+  const b = p.phys;
+  b.prize = p;
+  b.age = (b.age || 0) + 1;
+  if (!b.key || b.age % 45 === 0) {
+    const m = prizeMeasure(p);
+    if (m.key && m.key !== b.key) {
+      const changed = !!b.key || Math.abs(m.hw - b.hw) > 0.005;
+      b.key = m.key; b.hw = m.hw; b.r = m.hw; b.off = m.off; b.left = m.left; b.right = m.right; b.bot = m.bot; b.top = m.top;
+      if (changed) { b.sleep = false; b.remeasured = true; }
+    }
+  }
+  return b;
+}
+// 見える はこの よこの まん中
+function pileCX(b) { return b.x + (b.off || 0); }
+function pileInChuteZone(x, z) { return x < CHUTE.x1 + 0.29 && z > CHUTE.z0 - 0.23; }
+function pileClampWalls(b) {
+  const lo = PILE.xmin - (b.left != null ? b.left : -b.hw);
+  const hi = PILE.xmax - (b.right != null ? b.right : b.hw);
+  if (b.x < lo) { b.x = lo; if (b.vx < 0) b.vx = 0; }
+  if (b.x > hi) { b.x = hi; if (b.vx > 0) b.vx = 0; }
+  if (b.z < PILE.zmin) { b.z = PILE.zmin; if (b.vz < 0) b.vz = 0; }
+  if (b.z > PILE.zmax) { b.z = PILE.zmax; if (b.vz > 0) b.vz = 0; }
+  // とりだし口: けいひんの はこの ひだりはし・てまえが 口に かからない ように
+  const hw = b.hw;
+  const cx = CHUTE.x1 + 0.06 - (b.left != null ? b.left : -hw);
+  const cz = CHUTE.z0 - 0.10;
+  if (b.x < cx && b.z > cz) {
+    const toRight = cx - b.x, toBack = b.z - cz;
+    if (toRight < toBack * 1.2) { b.x = cx; if (b.vx < 0) b.vx = 0; }
+    else { b.z = cz; if (b.vz > 0) b.vz = 0; }
+  }
+}
+function pileViewBottom(b) { return b.h + b.bot + PILE_K * b.z; }
+function pileViewTop(b) { return b.h + b.top + PILE_K * b.z; }
+function pileStackH(upper, lower) {
+  return lower.h + lower.top - upper.bot + PILE_K * (lower.z - upper.z) + PILE.pad;
+}
+function pileXOverlap(a, c) { return a.hw + c.hw - Math.abs(pileCX(c) - pileCX(a)); }
+function pileViewOverlap(a, c) {
+  if (pileXOverlap(a, c) <= 0) return 0;
+  const oy = Math.min(pileViewTop(a), pileViewTop(c)) - Math.max(pileViewBottom(a), pileViewBottom(c));
+  return oy > 0 ? oy : 0;
+}
+// のっている: 下の けいひんの 上に あり、よこも だいたい かさなっている
+function pileOnTop(upper, lower) {
+  if (pileXOverlap(upper, lower) <= 0) return false;
+  const want = pileStackH(upper, lower);
+  if (Math.abs(upper.h - want) > 0.07) return false;
+  return Math.abs(pileCX(upper) - pileCX(lower)) <= (upper.hw + lower.hw) * 0.72;
+}
+function pileSupported(b, bodies) {
+  b.sup = null;
+  if (b.h <= 0.012) return true;
+  let best = null;
+  for (const c of bodies) {
+    if (c === b || c.gone) continue;
+    if (pileViewBottom(c) >= pileViewBottom(b) - 0.01) continue;
+    if (pileOnTop(b, c)) { best = c; break; }
+  }
+  if (best) { b.sup = best; return true; }
+  return false;
+}
+function pileStep(bodies, dt) {
+  const n = bodies.length;
+  for (const b of bodies) {
+    if (b.kin || b.gone) continue;
+    if (b.remeasured) { b.remeasured = false; b.sleep = false; }
+    if (b.sleep && !pileSupported(b, bodies)) b.sleep = false;
+    if (b.sleep) continue;
+    b.vh -= PILE.g * dt;
+    b.vx *= 0.96; b.vz *= 0.96;
+    // のっている けいひんが はしに かたよっていたら、すこし すべって かたむく
+    if (b.sup && !b.sup.gone) {
+      const d = pileCX(b) - pileCX(b.sup);
+      if (Math.abs(d) > (b.hw + b.sup.hw) * 0.25) b.vx += Math.sign(d) * 0.35 * dt;
+    }
+    b.x += b.vx * dt; b.h += b.vh * dt; b.z += b.vz * dt;
+  }
+  // relocation disabled
+  for (let it = 0; it < PILE.iters; it++) {
+    for (let i = 0; i < n; i++) {
+      const a = bodies[i];
+      if (a.gone) continue;
+      for (let j = i + 1; j < n; j++) {
+        const c = bodies[j];
+        if (c.gone || (a.kin && c.kin)) continue;
+        if (a.reloc || c.reloc) continue;
+        const ox = pileXOverlap(a, c);
+        if (ox <= 0) continue;
+        if (pileViewOverlap(a, c) <= 0) continue;
+        const wa = a.kin ? 0 : 1, wc = c.kin ? 0 : 1, ws = wa + wc;
+        if (!ws) continue;
+        const upper = pileViewBottom(a) >= pileViewBottom(c) ? a : c;
+        const lower = upper === a ? c : a;
+        const dxc = pileCX(c) - pileCX(a);
+        const sum = a.hw + c.hw;
+        const stacked = upper.h > lower.h + 0.12 && Math.abs(pileCX(upper) - pileCX(lower)) < sum * 0.62;
+        if (stacked) {
+          const want = pileStackH(upper, lower);
+          if (upper.h < want) {
+            if (upper.kin) { if (!lower.kin) lower.h = Math.max(0, lower.h - (want - upper.h)); }
+            else upper.h = want;
+            if (upper.vh < 0) upper.vh = 0;
+          }
+          upper.lean = Math.max(-0.22, Math.min(0.22, (pileCX(upper) - pileCX(lower)) * 0.5));
+        } else {
+          const sx = dxc < 0 ? -1 : (dxc > 0 ? 1 : (i % 2 ? 1 : -1));
+          const push = Math.min(ox, 0.08) * 0.55 + Math.min(ox, 0.004);
+          a.x -= sx * push * (wa / ws);
+          c.x += sx * push * (wc / ws);
+          if (!a.kin) a.vx *= 0.85;
+          if (!c.kin) c.vx *= 0.85;
+          const dir = pileCX(upper) >= pileCX(lower) ? 1 : -1;
+          upper.lean = dir * 0.07;
+          lower.lean = -dir * 0.04;
+        }
+        a.sleep = false; c.sleep = false;
+      }
+    }
+    for (const b of bodies) {
+      if (b.kin || b.gone) continue;
+      if (b.h < 0) { b.h = 0; if (b.vh < 0) b.vh = 0; b.vx *= 0.72; b.vz *= 0.72; }
+      if (b.h > 1.9) { b.h = 1.9; if (b.vh > 0) b.vh = 0; }
+      pileClampWalls(b);
+    }
+  }
+  // よこに はなれきれず まだ かさなって 見える ものは、上に のせる
+  for (let pass = 0; pass < 8; pass++) {
+    let moved = false;
+    const pairs = [];
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+      const a = bodies[i], c = bodies[j];
+      if (a.gone || c.gone) continue;
+      const ov = pileViewOverlap(a, c);
+      if (ov > 0.004) pairs.push([a, c, ov]);
+    }
+    if (!pairs.length) break;
+    for (const [a, c] of pairs) {
+      if (a.reloc || c.reloc) continue;
+      if (pileViewOverlap(a, c) <= 0.004) continue;
+      const upper = pileViewBottom(a) >= pileViewBottom(c) ? a : c;
+      const lower = upper === a ? c : a;
+      if (upper.kin) continue;
+      // よこに すこし ずらせば はなれる なら、まず ずらす
+      const ox = pileXOverlap(a, c);
+      if (ox < 0.05 && upper.h <= lower.h + 0.12) {
+        const sx = pileCX(c) >= pileCX(a) ? 1 : -1;
+        if (!a.kin) a.x -= sx * ox * (c.kin ? 1 : 0.5);
+        if (!c.kin) c.x += sx * ox * (a.kin ? 1 : 0.5);
+        pileClampWalls(a); pileClampWalls(c);
+        if (pileViewOverlap(a, c) <= 0.004) { moved = true; continue; }
+      }
+      const want = pileStackH(upper, lower);
+      if (upper.h < want) { upper.h = want; upper.vh = 0; }
+      // のる あいての 上に くる ように よこを よせる
+      const d = pileCX(lower) - pileCX(upper);
+      if (Math.abs(d) > (upper.hw + lower.hw) * 0.30) upper.x += d * 0.6;
+      upper.lean = Math.max(-0.22, Math.min(0.22, (pileCX(upper) - pileCX(lower)) * 0.5));
+      upper.sleep = false;
+      pileClampWalls(upper);
+      moved = true;
+    }
+    if (!moved) break;
+  }
+  for (const b of bodies) {
+    if (b.kin || b.gone) continue;
+    const sup = pileSupported(b, bodies);
+    if (!sup) { b.sleep = false; b.still = 0; }
+    const sp = Math.hypot(b.vx, b.vh, b.vz);
+    if (sp < 0.08 && sup) {
+      b.still += dt;
+      if (b.still > 0.25) { b.sleep = true; b.vx = b.vh = b.vz = 0; }
+    } else { b.still = 0; b.sleep = false; }
+    let lean = b.lean || 0;
+    if (b.sup && !b.sup.gone) lean = Math.max(-0.24, Math.min(0.24, (pileCX(b) - pileCX(b.sup)) * 0.55));
+    b.tilt += (lean - b.tilt) * Math.min(1, dt * 6);
+    b.lean *= 0.9;
+  }
+}
+
+
+
+function pileRectOverlap(a, c) {
+  return pileViewOverlap(a, c) > 0.002;
+}
+function pileAssign(bodies) {
+  // ゆかに おける ものは ゆかへ、おけない ものは ほかの けいひんの 上へ
+  const placed = [];
+  const order = bodies.filter(b => !b.gone).slice().sort((a, c) => (a.h - c.h) || (a.z - c.z) || (a.x - c.x));
+  const result = new Map();
+  const fits = (t) => {
+    const lo = PILE.xmin - (t.left != null ? t.left : -t.hw);
+    const hi = PILE.xmax - (t.right != null ? t.right : t.hw);
+    if (t.x < lo - 1e-6 || t.x > hi + 1e-6) return false;
+    if (t.z < PILE.zmin - 1e-6 || t.z > PILE.zmax + 1e-6) return false;
+    const cx = CHUTE.x1 + 0.06 - (t.left != null ? t.left : -t.hw);
+    if (t.x < cx && t.z > CHUTE.z0 - 0.10) return false;
+    for (const c of placed) if (pileRectOverlap(t, c)) return false;
+    return true;
+  };
+  for (const b of order) {
+    let best = null, bestD = 1e9;
+    for (let z = PILE.zmin; z <= PILE.zmax + 1e-6; z += 0.06) {
+      for (let x = -1.45; x <= 1.45 + 1e-6; x += 0.045) {
+        const t = { x, z, h: 0, hw: b.hw, off: b.off, left: b.left, right: b.right, bot: b.bot, top: b.top };
+        if (!fits(t)) continue;
+        const d = Math.abs(x - b.x) + Math.abs(z - b.z) * 0.7;
+        if (d < bestD) { bestD = d; best = t; }
+      }
+    }
+    if (!best) {
+      // のせる: すでに おいた けいひんの 上。おくゆきは 下の けいひんに そろえて、ういて 見えない ように する
+      for (const c of placed) {
+        for (const dz of [0.03, 0, -0.06, 0.09]) {
+        for (const dx of [0, -0.08, 0.08, -0.16, 0.16, -0.24, 0.24]) {
+          const x = c.x + dx;
+          const z = Math.max(PILE.zmin, Math.min(PILE.zmax, c.z + dz));
+          const t = { x, z, h: 0, hw: b.hw, off: b.off, left: b.left, right: b.right, bot: b.bot, top: b.top };
+          t.h = pileStackH(t, c);
+          if (t.h < 0) t.h = 0;
+          const lo = PILE.xmin - (t.left != null ? t.left : -t.hw);
+          const hi = PILE.xmax - (t.right != null ? t.right : t.hw);
+          if (t.x < lo || t.x > hi) continue;
+          const chx = CHUTE.x1 + 0.06 - (t.left != null ? t.left : -t.hw);
+          if (t.x < chx && t.z > CHUTE.z0 - 0.10) continue;
+          let hit = false;
+          for (const o of placed) if (o !== c && pileRectOverlap(t, o)) { hit = true; break; }
+          if (hit) continue;
+          // 下の けいひんと よこに しっかり かさなる 位置を このむ（はしに のって ころげ落ちそうに 見えない）
+          const side = Math.abs((x + (b.off||0)) - (c.x + (c.off||0)));
+          const d = Math.abs(x - b.x) * 0.35 + Math.abs(z - b.z) * 0.25 + t.h * 1.4 + side * 0.8 + Math.abs(dz) * 0.4;
+          if (d < bestD) { bestD = d; best = t; }
+        }
+        }
+      }
+    }
+    if (!best) { best = { x: b.x, z: b.z, h: b.h, hw: b.hw, off: b.off, left: b.left, right: b.right, bot: b.bot, top: b.top }; }
+    const rec = { x: best.x, z: best.z, h: best.h, hw: b.hw, off: b.off, left: b.left, right: b.right, bot: b.bot, top: b.top };
+    placed.push(rec);
+    result.set(b, rec);
+  }
+  return result;
+}
+
 class Catcher3D {
   constructor(canvas, api) {
     this.canvas = canvas;
@@ -1387,6 +1685,7 @@ class Catcher3D {
   syncPrizes(items) {
     for (const p of this.prizes) if (p) this.scene.remove(p.root);
     this.prizes = items.map((o, idx) => o ? this._createPrize(o, idx) : null);
+    this._pileReady = false;
   }
 
   replacePrize(idx, o) {
@@ -1396,7 +1695,12 @@ class Catcher3D {
     const p = this._createPrize(o, idx);
     this._moveSlot(p, slot);
     p.dropIn = 0.55;
+    p.phys = null;
+    const b = pileEnsure(p);
+    b.h = 1.35;
+    b.vh = 0; b.vx = 0; b.vz = 0; b.wasKin = false;
     this.prizes[idx] = p;
+    this._pileRefill = true;
   }
 
   _createPrize(o, idx) {
@@ -1433,6 +1737,235 @@ class Catcher3D {
     }
   }
 
+  pileBodies() {
+    const out = [];
+    const s = this.state;
+    for (const p of this.prizes) {
+      if (!p) continue;
+      const b = pileEnsure(p);
+      const gone = p.chuteHidden || (s.st === "card" && s.cur === p) || (p.body && p.body.visible === false && s.cur === p);
+      b.gone = !!gone;
+      b.prize = p;
+      if (gone) continue;
+      let kin = false;
+      if (s.cur === p && ["grab", "up", "carry", "slipout", "slipdrop", "open"].includes(s.st)) kin = true;
+      if (kin || b.wasKin) {
+        b.x = p.root.position.x;
+        b.z = p.root.position.z;
+        b.h = Math.max(0, p.root.position.y);
+        b.vx = b.vh = b.vz = 0;
+        b.sleep = false;
+        if (!kin) b.wasKin = false;
+      }
+      b.kin = kin;
+      if (kin) b.wasKin = true;
+      out.push(b);
+    }
+    return out;
+  }
+
+  pileWrite(bodies) {
+    const tgt = this.api.getTarget && this.api.getTarget();
+    for (const p of this.prizes) {
+      if (!p || !p.phys || p.phys.gone) continue;
+      const b = p.phys;
+      const isT = p.item && p.item.k === tgt;
+      if (!b.kin) {
+        p.root.position.set(b.x, Math.max(0, b.h), b.z);
+        p.hx = b.x; p.hz = b.z;
+        if (p.shadow) p.shadow.position.y = 0.018 - Math.max(0, b.h);
+        const held = this.state.cur === p && ["up", "carry", "slipout", "slipdrop", "grab"].includes(this.state.st);
+        if (!held) p.body.rotation.z = b.tilt;
+      }
+      const bottom = Math.max(0, p.root.position.y);
+      let ord = 8 + p.root.position.z * 6 - bottom * 2;
+      if (isT) ord = 70; // おだいの けいひんは いつも 手前に えがく
+      p.body.renderOrder = ord;
+      p.body.traverse(ch => { if (ch !== p.body && ch.renderOrder < 80) ch.renderOrder = ord; });
+      if (p.body.material) p.body.material.depthTest = !isT;
+    }
+  }
+
+  pileSimulate(steps) {
+    const bodies = [];
+    for (const p of this.prizes) {
+      if (!p || p.chuteHidden) continue;
+      const b = pileEnsure(p);
+      b.kin = false; b.gone = false; b.sleep = false;
+      bodies.push(b);
+    }
+    for (let i = 0; i < steps; i++) pileStep(bodies, PILE.step);
+    this.pileWrite(bodies);
+  }
+
+  layoutPile() {
+    const list = this.prizes.filter(Boolean);
+    for (const p of list) {
+      const b = pileEnsure(p);
+      b.x = p.root.position.x; b.z = p.root.position.z;
+      b.h = 0;
+      b.vx = 0; b.vz = 0; b.vh = 0; b.tilt = 0; b.lean = 0;
+      b.sleep = false; b.kin = false; b.wasKin = false;
+      p.dropIn = 0;
+    }
+    this.pileSimulate(30);
+    this._pileReady = true;
+  }
+
+  unburyTarget() {
+    const tgt = this.api.getTarget && this.api.getTarget();
+    const t = this.prizes.find(p => p && p.item.k === tgt);
+    if (!t || t.chuteHidden) return;
+    const b = pileEnsure(t);
+    // おだいの 上に ほかの けいひんが のっていたら、いちばん 上へ
+    let covered = false;
+    for (const q of this.prizes) {
+      if (!q || q === t || q.chuteHidden) continue;
+      const c = pileEnsure(q);
+      const d = Math.hypot(c.x - b.x, c.z - b.z);
+      if (d < (b.r + c.r) * 0.9 && c.h > b.h + 0.12) covered = true;
+    }
+    if (!covered) return;
+    let top = b.h;
+    for (const q of this.prizes) {
+      if (!q || q === t || q.chuteHidden) continue;
+      const c = pileEnsure(q);
+      const d = Math.hypot(c.x - b.x, c.z - b.z);
+      if (d < b.r + c.r) top = Math.max(top, pileStackH(b, c) - b.h);
+    }
+    b.h = top + 0.25; b.vh = 0; b.sleep = false;
+    this.pileSimulate(60);
+  }
+
+  setChance(on) {
+    this._chance = !!on;
+  }
+
+  _chanceTextures() {
+    if (this._chanceTex) return this._chanceTex;
+    const star = document.createElement("canvas");
+    star.width = star.height = 128;
+    const x = star.getContext("2d");
+    x.translate(64, 64);
+    const glow = x.createRadialGradient(0, 0, 4, 0, 0, 62);
+    glow.addColorStop(0, "rgba(255,255,230,0.95)");
+    glow.addColorStop(0.35, "rgba(255,226,90,0.55)");
+    glow.addColorStop(1, "rgba(255,210,60,0)");
+    x.fillStyle = glow; x.fillRect(-64, -64, 128, 128);
+    x.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * Math.PI * 2 - Math.PI / 2;
+      const rr = i % 2 ? 13 : 46;
+      x.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    x.closePath();
+    x.fillStyle = "#fff7b0"; x.fill();
+    x.lineWidth = 5; x.strokeStyle = "#ffb300"; x.stroke();
+    x.beginPath(); x.arc(0, 0, 9, 0, Math.PI * 2); x.fillStyle = "#ffffff"; x.fill();
+    const halo = document.createElement("canvas");
+    halo.width = halo.height = 128;
+    const h = halo.getContext("2d");
+    const g = h.createRadialGradient(64, 64, 20, 64, 64, 64);
+    g.addColorStop(0, "rgba(255,240,150,0.0)");
+    g.addColorStop(0.55, "rgba(255,226,80,0.55)");
+    g.addColorStop(0.8, "rgba(255,214,60,0.28)");
+    g.addColorStop(1, "rgba(255,214,60,0)");
+    h.fillStyle = g; h.fillRect(0, 0, 128, 128);
+    const t1 = new THREE.CanvasTexture(star); t1.colorSpace = THREE.SRGBColorSpace;
+    const t2 = new THREE.CanvasTexture(halo); t2.colorSpace = THREE.SRGBColorSpace;
+    this._chanceTex = { star: t1, halo: t2 };
+    return this._chanceTex;
+  }
+
+  _chanceClear(p) {
+    if (p && p._chanceBits) { p.root.remove(p._chanceBits); p._chanceBits = null; }
+    if (p && p._chanceBaseY != null && p.body) { p.body.position.y = p._chanceBaseY; p._chanceBaseY = null; }
+    if (p && p._chanceSway && p.body) { p.body.rotation.z = p.phys ? p.phys.tilt : 0; p._chanceSway = false; }
+  }
+
+  chanceTick(sec) {
+    if (!this._chance) {
+      for (const p of this.prizes) this._chanceClear(p);
+      return;
+    }
+    const tgt = this.api.getTarget && this.api.getTarget();
+    for (const p of this.prizes) {
+      if (!p) continue;
+      const isT = p.item && p.item.k === tgt && !p.chuteHidden;
+      if (!isT) { this._chanceClear(p); continue; }
+      if (!p._chanceBits) {
+        const tex = this._chanceTextures();
+        const g = new THREE.Group();
+        const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.halo, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+        halo.scale.set(1.9, 1.9, 1);
+        halo.position.set(0, 0.38, 0);
+        halo.renderOrder = 94;
+        g.add(halo);
+        g.userData.halo = halo;
+        g.userData.stars = [];
+        for (let i = 0; i < 9; i++) {
+          const m = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex.star, transparent: true, depthTest: false, depthWrite: false, toneMapped: false }));
+          m.renderOrder = 96;
+          g.add(m);
+          g.userData.stars.push(m);
+        }
+        p.root.add(g);
+        p._chanceBits = g;
+      }
+      const t = sec || 0;
+      const bits = p._chanceBits;
+      bits.visible = p.body ? p.body.visible : true;
+      const top = p.phys ? p.phys.top : 0.7;
+      bits.userData.stars.forEach((m, i) => {
+        const a = t * 1.1 + i / 9 * Math.PI * 2;
+        const rx = 0.58, ry = Math.max(0.42, top * 0.78);
+        m.position.set(Math.cos(a) * rx, 0.10 + top * 0.5 + Math.sin(a) * ry, 0.02);
+        const tw = 0.5 + 0.5 * Math.sin(t * 7 + i * 1.9);
+        const sc = 0.28 + 0.30 * tw;
+        m.scale.set(sc, sc, 1);
+        m.material.opacity = 0.75 + 0.25 * tw;
+        m.material.rotation = t * 0.8 + i;
+      });
+      const pulse = 0.5 + 0.5 * Math.sin(t * 3.2);
+      bits.userData.halo.material.opacity = 0.8 + 0.2 * pulse;
+      const hs = 1.85 + 0.28 * pulse;
+      bits.userData.halo.scale.set(hs, hs, 1);
+      bits.userData.halo.position.y = 0.08 + top * 0.5;
+      if (p.body) {
+        if (p._chanceBaseY == null) p._chanceBaseY = 0;
+        p.body.position.y = p._chanceBaseY + 0.04 + Math.sin(t * 2.4) * 0.07;
+        const held = this.state.cur === p && ["up", "carry", "slipout", "slipdrop", "grab"].includes(this.state.st);
+        if (!held) p.body.rotation.z = (p.phys ? p.phys.tilt : 0) + Math.sin(t * 2.6) * 0.22;
+        p._chanceSway = true;
+      }
+    }
+  }
+
+  pileTick(dt) {
+    if (!this._pileReady) this.layoutPile();
+      const bodies = this.pileBodies().filter(b => !b.kin);
+      this._assignT = (this._assignT || 0) - dt;
+      const measured = bodies.every(b => b.key);
+      if (bodies.length && measured && (this._assignT <= 0 || this._assignDirty)) {
+        this._assignT = 0.35;
+        this._assignDirty = false;
+        const res = pileAssign(bodies);
+        for (const b of bodies) { const t = res.get(b); if (t) { b.tx = t.x; b.tz = t.z; b.th = t.h; } }
+      }
+      const sp = 1.6 * Math.min(0.05, dt);
+      for (const b of bodies) {
+        if (b.tx == null) continue;
+        const dx = b.tx - b.x, dz = b.tz - b.z, dh = b.th - b.h;
+        b.x += Math.max(-sp, Math.min(sp, dx));
+        b.z += Math.max(-sp, Math.min(sp, dz));
+        b.h += Math.max(-sp * 1.3, Math.min(sp * 1.3, dh));
+        if (b.h < 0) b.h = 0;
+        const wantLean = 0;
+        b.tilt += (wantLean - b.tilt) * Math.min(1, dt * 5);
+      }
+      this.pileWrite(bodies);
+  }
+
   resetRound(missReset) {
     const s = this.state;
     for (const p of this.prizes) {
@@ -1457,6 +1990,7 @@ class Catcher3D {
     s.open = 0.50; s.t = 0; s.idle = 0; s.hold = {}; s.remaining = 30;
     s.cur = null; s.win = false; s.slip = false; s.started = false; s.moved = false;
     if (missReset) s.miss = 0;
+    if (this._pileReady) this.unburyTarget();
     this.api.onStateChange(s.st);
   }
 
@@ -1928,10 +2462,7 @@ class Catcher3D {
     /* 新しい景品の落下アニメーション */
     for (const p of this.prizes) {
       if (!p) continue;
-      if (p.dropIn > 0) {
-        p.dropIn = Math.max(0, p.dropIn - dt * 1.4);
-        p.root.position.set(p.hx, p.dropIn * p.dropIn * 4.5, p.hz);
-      }
+      if (p.dropIn > 0) p.dropIn = Math.max(0, p.dropIn - dt * 1.4);
     }
 
     if (s.st === "ready" || s.st === "move") {
@@ -1958,7 +2489,7 @@ class Catcher3D {
       if (t >= 1) { s.st = "grab"; s.t = 0; this.api.onShut(); }
     } else if (s.st === "grab") {
       if (s.t === 0 && s.cur) {
-        s.slip = !(Math.random() < CA3_SUCCESS_P);
+        s.slip = !(Math.random() < (typeof window!=="undefined" && typeof window.caChanceP==="function" ? window.caChanceP() : CA3_SUCCESS_P));
         const lucky = !s.slip && Math.random() < 0.30;
         if (lucky) s.slip = true;
         s.slipPlan = s.slip ? ca3vPlan(this._planSlip(s.cur), lucky) : null;
@@ -2196,6 +2727,9 @@ class Catcher3D {
         this.api.onBack();
       }
     }
+
+    this.pileTick(dt);
+    this.chanceTick(sec);
 
     /* ガントリー・爪・ケーブル更新 */
     this.bridge.position.z = s.z;
