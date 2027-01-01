@@ -4,7 +4,7 @@ import * as THREE from "./three.module.min.js";
 const FLOOR_W = 3.0, FLOOR_D = 2.4, CAB_H = 2.55;
 const CHUTE = { x0: -1.42, x1: -0.72, z0: 0.48, z1: 1.12, cx: -1.07, cz: 0.80 };
 const PLAY = { xmin: -1.16, xmax: 1.16, zmin: -0.88, zmax: 0.88 };
-const CA3_SUCCESS_P = 1 / 3;
+const CA3_SUCCESS_P = 1 / 4;
 const HOME = { x: -1.07, z: 0.80 };
 const CLAW_TOP = 2.12, CLAW_DROP = 0.56, HIT_R = 1.00;
 const WORD_SIZE = 1.4; // 旧カプセルの直径に対する、ことばの絵の長辺
@@ -101,205 +101,7 @@ function paperGrain(x, w, h, n, alpha) {
   }
 }
 
-function makeFloorTex() {
-  return makeCanvasTex(512, 512, (x, w, h) => {
-    const g = x.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#fff4dc");
-    g.addColorStop(1, "#fbe6c8");
-    x.fillStyle = g;
-    x.fillRect(0, 0, w, h);
-    /* やわらかい パステルの チェック */
-    const n = 8, s = w / n;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
-      if ((i + j) % 2) { x.fillStyle = ["rgba(255,190,216,.40)","rgba(170,220,250,.40)","rgba(180,235,207,.40)","rgba(211,193,247,.40)"][(i + j * 2) % 4]; x.fillRect(i * s, j * s, s, s); }
-    }
-    paperGrain(x, w, h, 1800, 0.28);
-    x.strokeStyle = "rgba(244,170,196,.55)";
-    x.lineWidth = 10;
-    x.strokeRect(6, 6, w - 12, h - 12);
-  });
-}
-
-function makeBackWallTex() {
-  return makeCanvasTex(768, 640, (x, w, h) => {
-    const g = x.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#aee4ff");
-    g.addColorStop(0.55, "#dff5ff");
-    g.addColorStop(1, "#fff1f6");
-    x.fillStyle = g;
-    x.fillRect(0, 0, w, h);
-    /* にじ */
-    const cols = ["#ff91b5", "#ffbd78", "#ffe47c", "#91e0b8", "#82cdf5", "#c0a6f3"];
-    const cx = w * 0.52, cy = h * 0.98;
-    cols.forEach((c, i) => {
-      x.beginPath();
-      x.strokeStyle = c; x.globalAlpha = 0.78;
-      x.lineWidth = 26;
-      x.arc(cx, cy, 330 - i * 26, Math.PI, Math.PI * 2);
-      x.stroke();
-    });
-    x.globalAlpha = 1;
-    cloud(x, w * 0.20, h * 0.80, 120);
-    cloud(x, w * 0.84, h * 0.84, 135);
-    cloud(x, w * 0.50, h * 0.90, 90, "rgba(255,255,255,.75)");
-    const stars = [[70, 70, 22, "#ffe28a"], [200, 120, 14, "#ffd1e2"], [330, 50, 18, "#fff3b8"], [470, 100, 15, "#d7f3ff"], [610, 60, 24, "#ffe28a"], [700, 150, 14, "#ffd1e2"], [120, 230, 12, "#fff3b8"], [660, 250, 13, "#ffe28a"]];
-    stars.forEach(([sx, sy, r, c], i) => star(x, sx, sy, r, c, i * 0.3));
-    heart(x, 270, 200, 30, "#ffc1d6");
-    heart(x, 540, 190, 26, "#ffd6a8");
-    heart(x, 40, 330, 22, "#ffc1d6");
-    for (let i = 0; i < 26; i++) {
-      x.fillStyle = ["#ffffff", "#ffe7a8", "#ffd3e3", "#d4efff"][i % 4];
-      x.globalAlpha = 0.8;
-      x.beginPath(); x.arc((i * 131 + 20) % w, (i * 71 + 30) % (h * 0.6), 3 + (i % 3), 0, Math.PI * 2); x.fill();
-    }
-    x.globalAlpha = 1;
-    paperGrain(x, w, h, 1600, 0.16);
-  });
-}
-
-function makeMarqueeTex() {
-  return makeCanvasTex(768, 192, (x, w, h) => {
-    const g = x.createLinearGradient(0, 0, 0, h);
-    g.addColorStop(0, "#fffdf4");
-    g.addColorStop(1, "#fff0d2");
-    x.fillStyle = g;
-    x.fillRect(0, 0, w, h);
-    x.save();
-    x.beginPath(); x.rect(0, 0, w, h); x.clip();
-    x.globalAlpha = 0.35;
-    for (let i = -h; i < w + h; i += 56) {
-      x.fillStyle = (i / 56) % 2 ? "#ffd6e6" : "#d4f0ff";
-      x.beginPath(); x.moveTo(i, 0); x.lineTo(i + 28, 0); x.lineTo(i + 28 - h, h); x.lineTo(i - h, h); x.closePath(); x.fill();
-    }
-    x.restore();
-    x.lineWidth = 12;
-    const border = x.createLinearGradient(0, 0, w, 0);
-    CAB_COLORS.forEach((c, i) => border.addColorStop(i / (CAB_COLORS.length - 1), c));
-    x.strokeStyle = border;
-    x.beginPath(); x.roundRect(8, 8, w - 16, h - 16, 40); x.stroke();
-    x.lineWidth = 4; x.strokeStyle = "#ffffff";
-    x.beginPath(); x.roundRect(18, 18, w - 36, h - 36, 32); x.stroke();
-    for (let i = 0; i < 14; i++) {
-      const px = 40 + i * ((w - 80) / 13);
-      for (const py of [24, h - 24]) {
-        x.beginPath(); x.arc(px, py, 6, 0, Math.PI * 2);
-        x.fillStyle = i % 2 ? "#fff4b0" : "#ffffff"; x.fill();
-      }
-    }
-    star(x, 58, h / 2, 24, "#ffd45e", 0.2);
-    star(x, w - 58, h / 2, 24, "#ffd45e", -0.2);
-    heart(x, 104, h / 2 + 2, 30, "#ff9fc0");
-    heart(x, w - 104, h / 2 + 2, 30, "#ff9fc0");
-    x.font = "700 56px 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif";
-    x.textAlign = "center";
-    x.textBaseline = "middle";
-    x.lineJoin = "round";
-    x.lineWidth = 16;
-    x.strokeStyle = "#ffffff";
-    x.strokeText("ひらがなキャッチャー", w / 2, h / 2 + 4);
-    x.lineWidth = 7;
-    x.strokeStyle = "#b83d6e";
-    x.strokeText("ひらがなキャッチャー", w / 2, h / 2 + 4);
-    const tg = x.createLinearGradient(0, h * 0.25, 0, h * 0.8);
-    tg.addColorStop(0, "#f06a9c");
-    tg.addColorStop(1, "#d63d78");
-    x.fillStyle = tg;
-    x.fillText("ひらがなキャッチャー", w / 2, h / 2 + 4);
-  });
-}
-
 const CAB_COLORS = ["#ff83ae", "#ffb568", "#ffe16e", "#83dcb4", "#76c9f5", "#b79cf2"];
-function makeStripeTex(offset = 0) {
-  const t = makeCanvasTex(256, 512, (x, w, h) => {
-    x.fillStyle = "#fffaf0"; x.fillRect(0, 0, w, h);
-    const cols = CAB_COLORS.slice(offset).concat(CAB_COLORS.slice(0, offset));
-    const n = 12;
-    for (let i = -3; i < n + 3; i++) {
-      x.fillStyle = cols[((i % cols.length) + cols.length) % cols.length];
-      const y = i * h / n;
-      x.beginPath(); x.moveTo(0, y); x.lineTo(w, y - h / n * 1.0);
-      x.lineTo(w, y - h / n * 1.0 + h / n * 0.78);
-      x.lineTo(0, y + h / n * 0.78); x.closePath(); x.fill();
-    }
-    paperGrain(x, w, h, 300, 0.18);
-  });
-  return t;
-}
-
-function makeRoofTex() {
-  return makeCanvasTex(512, 512, (x, w, h) => {
-    for (let i = 0; i < 12; i++) {
-      x.fillStyle = CAB_COLORS[i % 6];
-      x.fillRect(i * w / 12, 0, w / 12 + 1, h);
-    }
-    x.fillStyle = "rgba(255,255,255,.88)";
-    for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) {
-      const px = (i + .5) * w / 12, py = (j + (i % 2 ? .3 : .75)) * h / 6;
-      if ((i + j) % 2 === 0) star(x, px, py, 11, "rgba(255,255,255,.9)");
-      else { x.beginPath(); x.arc(px, py, 6, 0, Math.PI * 2); x.fill(); }
-    }
-    paperGrain(x, w, h, 500, .15);
-  });
-}
-
-function makeBaseTex() {
-  return makeCanvasTex(512, 256, (x, w, h) => {
-    CAB_COLORS.forEach((c, i) => {
-      x.fillStyle = c;
-      x.fillRect(i * w / 6, 0, w / 6 + 1, h);
-    });
-    x.fillStyle = "rgba(255,252,240,.18)"; x.fillRect(0, 0, w, h);
-    for (let j = 0; j < 5; j++) for (let i = 0; i < 12; i++) {
-      x.fillStyle = "rgba(255,255,255,.62)";
-      x.beginPath(); x.arc(i * 46 + (j % 2 ? 34 : 12), 58 + j * 43, 7, 0, Math.PI * 2); x.fill();
-    }
-    const deco = [[45, 112, "s"], [132, 174, "h"], [215, 108, "s"], [300, 172, "s"], [382, 112, "h"], [468, 168, "s"], [88, 215, "h"], [260, 216, "h"], [424, 218, "s"], [172, 72, "s"]];
-    deco.forEach(([px, py, k], i) => {
-      if (k === "s") { star(x, px, py, 25, "#fffdf2", i * .04); star(x, px, py, 17, "#fff3a6", i * .04); }
-      else { heart(x, px, py, 43, "#fffdf2"); heart(x, px, py, 29, i % 2 ? "#ff78aa" : "#ff9b9b"); }
-    });
-    x.fillStyle = "#fff8e9"; x.fillRect(0, 0, w, 30);
-    for (let i = 0; i < 16; i++) {
-      x.fillStyle = CAB_COLORS[(i + 2) % 6];
-      x.beginPath(); x.arc(i * 32 + 16, 29, 16, 0, Math.PI); x.fill();
-    }
-    x.fillStyle = "#a98ce5"; x.fillRect(0, h - 18, w, 18);
-    x.fillStyle = "#fff8e9"; x.fillRect(0, h - 24, w, 6);
-    paperGrain(x, w, h, 900, 0.2);
-  });
-}
-
-function makeChuteSignTex() {
-  return makeCanvasTex(320, 112, (x, w, h) => {
-    x.clearRect(0, 0, w, h);
-    /* ピル型ラベル */
-    const rx = 18, ry = 10, rw = w - 36, rh = 64, rad = 32;
-    x.beginPath();
-    x.roundRect(rx, ry, rw, rh, rad);
-    x.fillStyle = "#ff6b98";
-    x.fill();
-    x.lineWidth = 7;
-    x.strokeStyle = "#ffffff";
-    x.stroke();
-    /* 下向き三角 */
-    x.beginPath();
-    x.moveTo(w / 2 - 18, ry + rh - 2);
-    x.lineTo(w / 2 + 18, ry + rh - 2);
-    x.lineTo(w / 2, h - 6);
-    x.closePath();
-    x.fillStyle = "#ff6b98";
-    x.fill();
-    x.lineWidth = 5;
-    x.strokeStyle = "#ffffff";
-    x.stroke();
-    x.font = "900 34px 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif";
-    x.textAlign = "center";
-    x.textBaseline = "middle";
-    x.fillStyle = "#ffffff";
-    x.fillText("ここにおとす", w / 2, ry + rh / 2 + 1);
-  });
-}
-
 function makeContactShadowTex() {
   return makeCanvasTex(128, 128, (x, w, h) => {
     const g = x.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, w / 2);
@@ -628,188 +430,555 @@ class Catcher3D {
   }
 
   _buildCabinet() {
+    /* 1218-64: 筐体全体を、光を受けていっしょに回る立体にする */
     const cab = new THREE.Group();
     this.cab = cab;
-    const grad = toonGradient();
-    const framePink = new THREE.MeshToonMaterial({ color: 0xff8eb8, emissive: 0x401021, gradientMap: grad });
-    const creamMat = new THREE.MeshToonMaterial({ color: 0x76c9ef, emissive: 0x102b38, gradientMap: grad });
-    const mintMat = new THREE.MeshToonMaterial({ color: 0x83dcb4, emissive: 0x123522, gradientMap: grad });
-    const trimMat = new THREE.MeshToonMaterial({ color: 0xffd85e, emissive: 0x3b2b00, gradientMap: grad });
-    const purpleMat = new THREE.MeshToonMaterial({ color: 0xb79cf2, emissive: 0x291d45, gradientMap: grad });
-    const stripeMat = new THREE.MeshBasicMaterial({ map: makeStripeTex() });
-    const roofMap = makeRoofTex();
-    const roofMat = new THREE.MeshBasicMaterial({ map: roofMap });
-    const baseMat = new THREE.MeshBasicMaterial({ map: makeBaseTex() });
-    const pillarMats = [0, 1, 3, 4].map(i => i === 0 ? stripeMat : new THREE.MeshBasicMaterial({ map: makeStripeTex(i) }));
+    const W = FLOOR_W, D = FLOOR_D;
+    const C = CAB_COLORS;
+    const cream = "#fff6e5", pink = "#ff8eb8", blue = "#76c9ef";
+    const batches = {
+      main: { p: [], n: [], c: [] },
+      back: { p: [], n: [], c: [] }
+    };
+    let currentBatch = "main";
+    let parentMatrix = null;
+    const dummy = new THREE.Object3D();
 
-    /* スタジオ床（キャビネット外） */
+    const add = (geometry, color, x = 0, y = 0, z = 0, rot = [0, 0, 0], scale = [1, 1, 1]) => {
+      dummy.position.set(x, y, z);
+      dummy.rotation.set(rot[0], rot[1], rot[2]);
+      dummy.scale.set(scale[0], scale[1], scale[2]);
+      dummy.updateMatrix();
+      const matrix = parentMatrix ? new THREE.Matrix4().multiplyMatrices(parentMatrix, dummy.matrix) : dummy.matrix;
+      const local = geometry.clone();
+      const g = local.index ? local.toNonIndexed() : local;
+      if (g !== local) local.dispose();
+      const localPos = geometry.attributes.position;
+      g.applyMatrix4(matrix);
+      const b = batches[currentBatch];
+      const pos = g.attributes.position, nor = g.attributes.normal;
+      const index = geometry.index;
+      const fixedColor = typeof color === "function" ? null : new THREE.Color(color);
+      for (let i = 0; i < pos.count; i++) {
+        b.p.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+        b.n.push(nor.getX(i), nor.getY(i), nor.getZ(i));
+        let col = fixedColor;
+        if (!col) {
+          const k = index ? index.getX(i) : i;
+          col = color(localPos.getX(k), localPos.getY(k), localPos.getZ(k));
+        }
+        b.c.push(col.r, col.g, col.b);
+      }
+      g.dispose();
+      geometry.dispose();
+    };
+    const box = (w, h, d, color, x, y, z, rot = [0, 0, 0]) =>
+      add(new THREE.BoxGeometry(w, h, d), color, x, y, z, rot);
+    const cylinder = (rt, rb, h, color, x, y, z, rot = [0, 0, 0], segments = 16) =>
+      add(new THREE.CylinderGeometry(rt, rb, h, segments), color, x, y, z, rot);
+    const ball = (r, color, x, y, z, scale = [1, 1, 1], segments = 12) =>
+      add(new THREE.SphereGeometry(r, Math.min(segments, 10), Math.max(3, Math.round(Math.min(segments, 10) * .5))), color, x, y, z, [0, 0, 0], scale);
+
+    const extrude = (shape, depth) => {
+      const g = new THREE.ExtrudeGeometry(shape, {
+        depth, bevelEnabled: false, curveSegments: 3, steps: 1
+      });
+      g.translate(0, 0, -depth / 2);
+      return g;
+    };
+    const rounded = (w, h, r, depth) => {
+      const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+      r = Math.min(r, w / 2, h / 2);
+      s.moveTo(x + r, y);
+      s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+      s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+      s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+      return extrude(s, depth);
+    };
+    const starGeo = (r, depth = .035) => {
+      const s = new THREE.Shape();
+      for (let i = 0; i < 10; i++) {
+        const a = Math.PI / 2 + i * Math.PI / 5;
+        const rr = i % 2 ? r * .48 : r;
+        if (i === 0) s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr);
+        else s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      s.closePath();
+      return extrude(s, depth);
+    };
+    const heartGeo = (r, depth = .035) => {
+      const s = new THREE.Shape();
+      s.moveTo(0, -.85 * r);
+      s.bezierCurveTo(-.25 * r, -.55 * r, -r, -.05 * r, -r, .38 * r);
+      s.bezierCurveTo(-r, 1.05 * r, -.22 * r, 1.05 * r, 0, .52 * r);
+      s.bezierCurveTo(.22 * r, 1.05 * r, r, 1.05 * r, r, .38 * r);
+      s.bezierCurveTo(r, -.05 * r, .25 * r, -.55 * r, 0, -.85 * r);
+      return extrude(s, depth);
+    };
+    const onFace = (x, z, angle, fn) => {
+      const o = new THREE.Object3D();
+      o.position.set(x, 0, z); o.rotation.y = angle; o.updateMatrix();
+      const old = parentMatrix;
+      parentMatrix = o.matrix.clone();
+      fn();
+      parentMatrix = old;
+    };
+
+    /* キャビネット外の床 */
     const outerFloor = new THREE.Mesh(
       new THREE.CircleGeometry(9, 32),
-      new THREE.MeshToonMaterial({ color: 0xfbeedb, gradientMap: grad })
+      new THREE.MeshToonMaterial({ color: 0xfbeedb, gradientMap: toonGradient() })
     );
     outerFloor.rotation.x = -Math.PI / 2;
     outerFloor.position.y = -0.98;
     outerFloor.receiveShadow = true;
     this.scene.add(outerFloor);
 
-    /* 下台（キャビネット土台） */
-    const base = new THREE.Mesh(new THREE.BoxGeometry(FLOOR_W + 0.24, 0.93, FLOOR_D + 0.24), baseMat);
-    base.position.set(0, -0.495, 0);
-    base.receiveShadow = true; base.castShadow = true;
-    cab.add(base);
-
-    const band = new THREE.Mesh(new THREE.BoxGeometry(FLOOR_W + 0.28, 0.12, FLOOR_D + 0.28), purpleMat);
-    band.position.set(0, -0.075, 0);
-    cab.add(band);
-
-    /* 手前の操作棚とミニレバー */
-    const shelf = new THREE.Mesh(new THREE.BoxGeometry(FLOOR_W + 0.18, 0.12, 0.34), creamMat);
-    shelf.position.set(0, -0.22, FLOOR_D / 2 + 0.18);
-    cab.add(shelf);
-    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.12, 8), new THREE.MeshToonMaterial({ color: 0xd5e2ee, gradientMap: grad }));
-    stick.position.set(-0.32, -0.11, FLOOR_D / 2 + 0.20);
-    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), new THREE.MeshToonMaterial({ color: 0xff7fae, gradientMap: grad }));
-    knob.position.set(-0.32, -0.04, FLOOR_D / 2 + 0.20);
-    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 0.04, 14), trimMat);
-    btn.position.set(0.32, -0.15, FLOOR_D / 2 + 0.20);
-    cab.add(stick, knob, btn);
-
-    /* 取り出し口の前面ドア飾り */
-    const door = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.44, 0.06), mintMat);
-    door.position.set(CHUTE.cx, -0.58, FLOOR_D / 2 + 0.135);
-    cab.add(door);
-
-    /* サンド・クリーム床（y=0） */
-    const floorMat = new THREE.MeshStandardMaterial({ map: makeFloorTex(), roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_W, FLOOR_D), floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = 0.003;
-    floor.receiveShadow = true;
-    cab.add(floor);
-
-    /* 左てまえの 小さめゲット口（落とし穴 + 仕切り枠 + 「ここにおとす」看板） */
+    /* 取り出し口をくり抜いた土台と床 */
+    const hx0 = CHUTE.x0 + .025, hx1 = CHUTE.x1 - .025;
+    const hz0 = CHUTE.z0 + .025, hz1 = CHUTE.z1 - .025;
     const cw = CHUTE.x1 - CHUTE.x0, cd = CHUTE.z1 - CHUTE.z0;
-    const pitMat = new THREE.MeshStandardMaterial({ color: 0x6f8699, roughness: 0.7, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    const pit = new THREE.Mesh(new THREE.PlaneGeometry(cw - 0.04, cd - 0.04), pitMat);
-    pit.rotation.x = -Math.PI / 2;
-    pit.position.set(CHUTE.cx, 0.008, CHUTE.cz);
-    cab.add(pit);
+    const cutRect = (x0, x1, z0, z1, fn) => {
+      const rect = (a, b, c, d) => { if (b - a > .0001 && d - c > .0001) fn(a, b, c, d); };
+      rect(x0, x1, z0, Math.max(z0, Math.min(z1, hz0)));
+      rect(x0, x1, Math.max(z0, Math.min(z1, hz1)), z1);
+      const a = Math.max(z0, hz0), b = Math.min(z1, hz1);
+      if (b > a) {
+        rect(x0, Math.max(x0, Math.min(x1, hx0)), a, b);
+        rect(Math.max(x0, Math.min(x1, hx1)), x1, a, b);
+      }
+    };
+    const ring = (w, d, color, y, h) => {
+      const t = .105;
+      box(w, h, t, color, 0, y, d / 2 - t / 2);
+      box(w, h, t, color, 0, y, -d / 2 + t / 2);
+      box(t, h, d - 2 * t, color, w / 2 - t / 2, y, 0);
+      box(t, h, d - 2 * t, color, -w / 2 + t / 2, y, 0);
+    };
 
-    const pitInner = new THREE.Mesh(new THREE.PlaneGeometry(cw - 0.14, cd - 0.14), new THREE.MeshBasicMaterial({ color: 0x455869, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -3 }));
-    pitInner.rotation.x = -Math.PI / 2;
-    pitInner.position.set(CHUTE.cx, 0.013, CHUTE.cz);
-    cab.add(pitInner);
+    cutRect(-W / 2 - .12, W / 2 + .12, -D / 2 - .12, D / 2 + .12, (a, b, c, d) => {
+      box(b - a, .91, d - c, C[2], (a + b) / 2, -.505, (c + d) / 2);
+    });
+    box(W + .24, .10, D + .24, cream, 0, -.91, 0);
+    ring(W + .28, D + .28, "#b79cf2", -.075, .12);
+    ring(W + .28, D + .28, blue, -.925, .07);
 
-    const rimMat = new THREE.MeshStandardMaterial({ color: 0xffd5e3, roughness: 0.35, transparent: true, opacity: 0.86, depthWrite: false });
-    const rimH = 0.24, rimT = 0.045;
-    const rimR = new THREE.Mesh(new THREE.BoxGeometry(rimT, rimH, cd + rimT), rimMat);
-    rimR.position.set(CHUTE.x1, rimH / 2, CHUTE.cz); rimR.castShadow = true;
-    const rimB = new THREE.Mesh(new THREE.BoxGeometry(cw + rimT, rimH, rimT), rimMat);
-    rimB.position.set(CHUTE.cx, rimH / 2, CHUTE.z0); rimB.castShadow = true;
-    const rimL = new THREE.Mesh(new THREE.BoxGeometry(rimT, rimH * 0.45, cd), rimMat);
-    rimL.position.set(CHUTE.x0, rimH * 0.225, CHUTE.cz);
-    const rimF = new THREE.Mesh(new THREE.BoxGeometry(cw, rimH * 0.45, rimT), rimMat);
-    rimF.position.set(CHUTE.cx, rimH * 0.225, CHUTE.z1);
-    cab.add(rimR, rimB, rimL, rimF);
+    const floorBase = new THREE.Color("#fcebd1");
+    const floorTints = ["#ffbed8", "#aadefa", "#b4ebcf", "#d3c1f7"];
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+      const x0 = -W / 2 + i * W / 8, x1 = x0 + W / 8;
+      const z0 = -D / 2 + j * D / 8, z1 = z0 + D / 8;
+      const col = floorBase.clone();
+      if ((i + j) % 2) col.lerp(new THREE.Color(floorTints[(i + j * 2) % 4]), .46);
+      cutRect(x0, x1, z0, z1, (a, b, c, d) => {
+        box(b - a, .06, d - c, col, (a + b) / 2, -.027, (c + d) / 2);
+      });
+    }
+    ring(W, D, "#f8c6d8", -.006, .022);
 
-    const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: makeChuteSignTex(), transparent: true, depthWrite: false }));
-    sign.scale.set(0.78, 0.276, 1);
-    sign.position.set(CHUTE.cx - 0.02, 0.48, 1.16);
+    /* 深さを持たせた取り出し口 */
+    const pitDepth = .57, pitBottom = -pitDepth;
+    const pw = hx1 - hx0, pd = hz1 - hz0;
+    box(pw, .035, pd, "#455869", CHUTE.cx, pitBottom, CHUTE.cz);
+    box(.035, pitDepth, pd, "#5c7183", hx0 + .0175, -pitDepth / 2, CHUTE.cz);
+    box(.035, pitDepth, pd, "#627789", hx1 - .0175, -pitDepth / 2, CHUTE.cz);
+    box(pw, pitDepth, .035, "#6f8699", CHUTE.cx, -pitDepth / 2, hz0 + .0175);
+    box(pw, pitDepth, .035, "#596e80", CHUTE.cx, -pitDepth / 2, hz1 - .0175);
+    box(pw - .07, .035, pd - .18, "#3f5263", CHUTE.cx, -.49, CHUTE.cz - .015, [.22, 0, 0]);
+
+    const rimMat = new THREE.MeshStandardMaterial({
+      color: 0xffd5e3, roughness: .35, transparent: true, opacity: .86, depthWrite: false
+    });
+    const rimH = .24, rimT = .045;
+    for (const [w, h, d, x, z] of [
+      [rimT, rimH, cd + rimT, CHUTE.x1, CHUTE.cz],
+      [cw + rimT, rimH, rimT, CHUTE.cx, CHUTE.z0],
+      [rimT, rimH * .45, cd, CHUTE.x0, CHUTE.cz],
+      [cw, rimH * .45, rimT, CHUTE.cx, CHUTE.z1]
+    ]) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), rimMat);
+      m.position.set(x, h / 2, z);
+      cab.add(m);
+    }
+    box(.055, .025, cd + rimT, cream, CHUTE.x1, rimH, CHUTE.cz);
+    box(cw + rimT, .025, .055, cream, CHUTE.cx, rimH, CHUTE.z0);
+
+    /* 四方向の基台パネル。星とハートも厚みのある飾り */
+    const faces = [
+      [0, D / 2 + .12, 0, W + .24],
+      [W / 2 + .12, 0, Math.PI / 2, D + .24],
+      [0, -D / 2 - .12, Math.PI, W + .24],
+      [-W / 2 - .12, 0, -Math.PI / 2, D + .24]
+    ];
+    faces.forEach(([fx, fz, angle, width], fi) => onFace(fx, fz, angle, () => {
+      for (let i = 0; i < 6; i++) {
+        const u = -width / 2 + (i + .5) * width / 6;
+        const col = new THREE.Color(C[i]).lerp(new THREE.Color("#fffcf0"), .18);
+        box(width / 6 - .008, .72, .018, col, u, -.50, .008);
+        if (i % 2) add(heartGeo(.105), i % 3 ? "#fffdf2" : "#ff9b9b", u, -.66 + (i % 3) * .10, .029);
+        else {
+          add(starGeo(.125), cream, u, -.43 - (i % 3) * .10, .028);
+        }
+        const u2 = u + width / 18;
+        ball(.022, cream, u2, -.81, .022, [1, 1, .5], 8);
+      }
+      box(width, .065, .026, cream, 0, -.16, .012);
+      for (let i = 0; i < 12; i++) {
+        const u = -width / 2 + (i + .5) * width / 12;
+        ball(width / 24, C[(i + 2) % 6], u, -.195, .022, [1, .65, .22], 8);
+      }
+    }));
+
+    /* 手前の操作棚とレバー */
+    box(W + .18, .12, .34, blue, 0, -.22, D / 2 + .18);
+    box(W + .18, .025, .025, cream, 0, -.17, D / 2 + .337);
+    cylinder(.02, .02, .12, "#d5e2ee", -.32, -.11, D / 2 + .20, [0, 0, 0], 8);
+    ball(.052, "#ff7fae", -.32, -.04, D / 2 + .20);
+    cylinder(.06, .065, .04, "#ffd85e", .32, -.15, D / 2 + .20, [0, 0, 0], 14);
+
+    /* 前面の取り出しドア：へこみのある立体枠 */
+    box(.68, .36, .025, "#455869", CHUTE.cx, -.58, D / 2 + .143);
+    box(.76, .055, .14, "#83dcb4", CHUTE.cx, -.385, D / 2 + .185);
+    box(.055, .39, .14, "#83dcb4", CHUTE.cx - .352, -.59, D / 2 + .185);
+    box(.055, .39, .14, "#83dcb4", CHUTE.cx + .352, -.59, D / 2 + .185);
+    box(.76, .055, .17, cream, CHUTE.cx, -.79, D / 2 + .195);
+    box(.60, .15, .025, "#83dcb4", CHUTE.cx, -.47, D / 2 + .19, [-.25, 0, 0]);
+
+    /* 四本の虹色キャンディ柱 */
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+      const px = sx * (W / 2 + .04), pz = sz * (D / 2 + .04);
+      const pi = (sx > 0 ? 1 : 0) + (sz > 0 ? 0 : 2);
+      const offset = [0, 1, 3, 4][pi];
+      const H = CAB_H + .10, radius = .092, radial = 10, bands = 12;
+      const pp = [], nn = [], cc = [];
+      const point = (u, stripe) => {
+        const y = (stripe + u) / bands * H;
+        const a = u * Math.PI * 2;
+        return [radius * Math.sin(a), y, radius * Math.cos(a), Math.sin(a), 0, Math.cos(a)];
+      };
+      const clip = (poly, boundary, above) => {
+        const out = [];
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i], b = poly[(i + 1) % poly.length];
+          const ia = above ? a[1] >= boundary : a[1] <= boundary;
+          const ib = above ? b[1] >= boundary : b[1] <= boundary;
+          if (ia) out.push(a);
+          if (ia !== ib) {
+            const t = (boundary - a[1]) / (b[1] - a[1]);
+            const v = a.map((value, k) => value + (b[k] - value) * t);
+            const len = Math.hypot(v[3], v[5]) || 1;
+            v[3] /= len; v[5] /= len;
+            v[0] = radius * v[3]; v[2] = radius * v[5];
+            out.push(v);
+          }
+        }
+        return out;
+      };
+      for (let j = -1; j <= bands; j++) for (let part = 0; part < 2; part++) {
+        const lo = j + (part ? .78 : 0), hi = j + (part ? 1 : .78);
+        const col = new THREE.Color(part ? "#fffaf0" : C[(j + offset + bands * 2) % 6]);
+        for (let k = 0; k < radial; k++) {
+          const u0 = k / radial, u1 = (k + 1) / radial;
+          let poly = [point(u0, lo), point(u1, lo), point(u1, hi), point(u0, hi)];
+          poly = clip(clip(poly, 0, true), H, false);
+          for (let q = 1; q + 1 < poly.length; q++) {
+            for (const v of [poly[0], poly[q], poly[q + 1]]) {
+              pp.push(v[0], v[1], v[2]);
+              nn.push(v[3], v[4], v[5]);
+              cc.push(col.r, col.g, col.b);
+            }
+          }
+        }
+      }
+      const b = batches.main;
+      for (let i = 0; i < pp.length; i += 3) {
+        b.p.push(pp[i] + px, pp[i + 1] - .05, pp[i + 2] + pz);
+        b.n.push(nn[i], nn[i + 1], nn[i + 2]);
+        b.c.push(cc[i], cc[i + 1], cc[i + 2]);
+      }
+      ball(.105, "#ffd85e", px, CAB_H + .06, pz, [1, 1, 1], 12);
+      cylinder(.105, .115, .07, [pink, "#83dcb4", "#b79cf2", "#ffd85e"][pi], px, .035, pz, [0, 0, 0], 12);
+    }
+
+    /* ガラスを支える上下の虹色フレーム */
+    const frameFaces = [
+      [0, D / 2 + .04, 0, W],
+      [W / 2 + .04, 0, Math.PI / 2, D],
+      [0, -D / 2 - .04, Math.PI, W],
+      [-W / 2 - .04, 0, -Math.PI / 2, D]
+    ];
+    frameFaces.forEach(([x, z, a, width]) => onFace(x, z, a, () => {
+      for (let i = 0; i < 6; i++) {
+        const u = -width / 2 + (i + .5) * width / 6;
+        box(width / 6, .065, .085, C[i], u, CAB_H - .005, 0);
+        box(width / 6, .055, .075, C[(i + 3) % 6], u, .025, 0);
+      }
+    }));
+
+    /* 屋根と厚みのある看板 */
+    box(W + .26, .46, D + .26, pink, 0, CAB_H + .26, 0);
+    box(W + .34, .07, D + .34, blue, 0, CAB_H + .50, 0);
+    for (let i = 0; i < 12; i++) {
+      const rw = (W + .10) / 12;
+      const x = -(W + .10) / 2 + (i + .5) * rw;
+      box(rw, .08, D + .10, C[i % 6], x, CAB_H + .575, 0);
+      if (i % 2 === 0) {
+        add(starGeo(.065, .018), cream, x, CAB_H + .623, (i % 4 ? .4 : -.4), [-Math.PI / 2, 0, 0]);
+      }
+    }
+    ball(.11, "#ff9fc0", -.16, CAB_H + .60, D / 2 + .02, [1.5, .8, .5], 12);
+    ball(.11, "#ff9fc0", .16, CAB_H + .60, D / 2 + .02, [1.5, .8, .5], 12);
+    ball(.07, "#ffd85e", 0, CAB_H + .61, D / 2 + .05);
+
+    const signY = CAB_H + .26;
+    onFace(0, D / 2 + .13, 0, () => {
+      // 虹色の看板枠を、色ごとの厚板で作る
+      add(rounded(W + .06, .405, .09, .025), "#b79cf2", 0, signY, 0);
+      for (let i = 0; i < 6; i++) {
+        const sw = (W - .14) / 6;
+        const u = -(W - .14) / 2 + (i + .5) * sw;
+        box(sw + .003, .035, .045, C[i], u, signY + .184, .018);
+        box(sw + .003, .035, .045, C[i], u, signY - .184, .018);
+      }
+      box(.035, .25, .045, C[0], -(W + .02) / 2, signY, .018);
+      box(.035, .25, .045, C[5], (W + .02) / 2, signY, .018);
+      add(rounded(W - .025, .335, .065, .035), "#fff5df", 0, signY, .035);
+      add(starGeo(.075, .035), "#ffd45e", -1.29, signY, .066, [0, 0, -.2]);
+      add(starGeo(.075, .035), "#ffd45e", 1.29, signY, .066, [0, 0, .2]);
+      add(heartGeo(.052, .03), "#ff9fc0", -1.11, signY, .065);
+      add(heartGeo(.052, .03), "#ff9fc0", 1.11, signY, .065);
+      for (let i = 0; i < 14; i++) {
+        const u = -1.35 + i * 2.7 / 13;
+        for (const y of [-.151, .151]) ball(.014, "#fff4b0", u, signY + y, .058, [1, 1, .6], 6);
+      }
+    });
+
+    faces.slice(1).forEach(([fx, fz, angle], idx) => {
+      const width = idx === 1 ? W + .04 : D + .04;
+      const x = idx === 0 ? W / 2 + .13 : idx === 1 ? 0 : -W / 2 - .13;
+      const z = idx === 1 ? -D / 2 - .13 : 0;
+      onFace(x, z, angle, () => {
+        for (let i = 0; i < 6; i++) {
+          const u = -width / 2 + (i + .5) * width / 6;
+          add(rounded(width / 6 - .008, .36, .025, .03), C[i], u, signY, .012);
+          if (i % 2) add(heartGeo(.095, .035), "#fffdf4", u, signY, .041);
+          else add(starGeo(.12, .035), "#fffdf4", u, signY, .041);
+        }
+      });
+    });
+
+    /* 奥の壁：壁そのものと、にじ・雲・星を立体で作る */
+    currentBatch = "back";
+    const skyTop = new THREE.Color("#aee4ff"), skyMid = new THREE.Color("#dff5ff"), skyBottom = new THREE.Color("#fff1f6");
+    const sky = (x, y) => {
+      const t = Math.max(0, Math.min(1, .5 - y / CAB_H));
+      return t < .55
+        ? skyTop.clone().lerp(skyMid, t / .55)
+        : skyMid.clone().lerp(skyBottom, (t - .55) / .45);
+    };
+    box(W, CAB_H, .075, "#b9e4f5", 0, CAB_H / 2, -D / 2 - .0475);
+    add(new THREE.BoxGeometry(W, CAB_H, .006, 1, 12, 1), sky, 0, CAB_H / 2, -D / 2 - .008);
+    const rainbow = ["#ff91b5", "#ffbd78", "#ffe47c", "#91e0b8", "#82cdf5", "#c0a6f3"];
+    rainbow.forEach((c, i) => {
+      const r = (330 - i * 26) / 640 * CAB_H;
+      const s = new THREE.Shape();
+      const outer = r + .052, inner = r - .052;
+      s.absarc(0, 0, outer, 0, Math.PI, false);
+      s.lineTo(-inner, 0);
+      s.absarc(0, 0, inner, Math.PI, 0, true);
+      s.closePath();
+      const g = new THREE.ExtrudeGeometry(s, { depth: .035, bevelEnabled: false, curveSegments: 6, steps: 1 });
+      g.scale(.98, 1, 1);
+      add(g, new THREE.Color(c).lerp(new THREE.Color("#f5fbff"), .16), .06, .05, -D / 2 - .002);
+    });
+    for (const [cx, cy, size] of [[-.90, .51, 1], [1.02, .41, 1.12], [0, .22, .7]]) {
+      const puffs = [[-.22, 0, .15], [-.08, .08, .20], [.11, .07, .18], [.26, 0, .14], [0, -.025, .19]];
+      for (const [dx, dy, r] of puffs) ball(r * size, "#fffdf8", cx + dx * size, cy + dy * size, -D / 2 + .035, [1, .82, .30], 10);
+    }
+    const backStars = [[70,70,22],[200,120,14],[330,50,18],[470,100,15],[610,60,24],[700,150,14],[120,230,12],[660,250,13]];
+    backStars.forEach(([sx, sy, r], i) => {
+      add(starGeo(r / 640 * CAB_H, .035), ["#ffe28a","#ffd1e2","#fff3b8","#d7f3ff"][i % 4],
+        (sx / 768 - .5) * W, CAB_H * (1 - sy / 640), -D / 2 + .018, [0, 0, i * .2]);
+    });
+    for (const [sx, sy, c] of [[270,200,"#ffc1d6"],[540,190,"#ffd6a8"],[40,330,"#ffc1d6"]]) {
+      add(heartGeo(.055, .03), c, (sx / 768 - .5) * W, CAB_H * (1 - sy / 640), -D / 2 + .016);
+    }
+    // 背面の外側にも、回転したときに見える立体パネル
+    onFace(0, -D / 2 - .087, Math.PI, () => {
+      for (let i = 0; i < 6; i++) {
+        const u = -W / 2 + (i + .5) * W / 6;
+        const col = new THREE.Color(C[i]).lerp(new THREE.Color(cream), .48);
+        box(W / 6 - .015, CAB_H - .12, .025, col, u, CAB_H / 2, 0);
+        for (let j = 0; j < 3; j++) {
+          const y = .43 + j * .82 + (i % 2) * .10;
+          if ((i + j) % 2) add(heartGeo(.10, .035), cream, u, y, .028);
+          else add(starGeo(.12, .035), cream, u, y, .028);
+        }
+      }
+    });
+    currentBatch = "main";
+
+    /* 固定された向きごとの明暗を頂点色にまとめ、軽く描画する */
+    const solidMat = new THREE.MeshBasicMaterial({ vertexColors: true });
+    const lightDir = new THREE.Vector3(3.4, 7.2, 4.6).normalize();
+    for (const b of Object.values(batches)) {
+      for (let i = 0; i < b.c.length; i += 3) {
+        const nx = b.n[i], ny = b.n[i + 1], nz = b.n[i + 2];
+        const len = Math.hypot(nx, ny, nz) || 1;
+        const diffuse = Math.max(0, (nx * lightDir.x + ny * lightDir.y + nz * lightDir.z) / len);
+        const shade = .72 + .28 * diffuse;
+        b.c[i] *= shade; b.c[i + 1] *= shade; b.c[i + 2] *= shade;
+      }
+    }
+    for (const [name, b] of Object.entries(batches)) {
+      const g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(b.p, 3));
+      g.setAttribute("normal", new THREE.Float32BufferAttribute(b.n, 3));
+      g.setAttribute("color", new THREE.Float32BufferAttribute(b.c, 3));
+      g.computeBoundingSphere();
+      const mesh = new THREE.Mesh(g, solidMat);
+      mesh.name = "cabinet64-" + name;
+      mesh.receiveShadow = false;
+      cab.add(mesh);
+    }
+
+    /* 看板の文字。複数の層を前後に重ねて厚みを出す */
+    const textMeshes = [];
+    const makeLettering = (parent, text, w, h, x, y, z, fontSize, fill, frontStroke, both = false) => {
+      const make = back => {
+        const draw = (ctx, cw0, ch) => {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, cw0, ch);
+        ctx.font = "700 " + fontSize + "px 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif";
+        ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+        const max = cw0 - 55;
+        const measured = ctx.measureText(text).width;
+        const fit = Math.min(1, max / Math.max(1, measured));
+        ctx.translate(cw0 / 2, ch / 2 + 4);
+        const vertical = frontStroke ? 1.48 : 1.62;
+        ctx.scale(fit, vertical);
+        if (back) {
+          ctx.lineWidth = frontStroke ? 23 : 10;
+          ctx.strokeStyle = frontStroke || fill;
+          ctx.strokeText(text, 0, 0);
+          ctx.fillStyle = frontStroke || fill;
+          ctx.fillText(text, 0, 0);
+        } else {
+          if (frontStroke) {
+            ctx.lineWidth = 30; ctx.strokeStyle = "#ffffff"; ctx.strokeText(text, 0, 0);
+            ctx.lineWidth = 13; ctx.strokeStyle = frontStroke; ctx.strokeText(text, 0, 0);
+          }
+          ctx.fillStyle = fill; ctx.fillText(text, 0, 0);
+        }
+      };
+        const tex = makeCanvasTex(1024, 256, draw);
+        tex.generateMipmaps = false;
+        tex.minFilter = THREE.LinearFilter;
+        tex.userData.redraw = () => {
+          draw(tex.image.getContext("2d"), tex.image.width, tex.image.height);
+          tex.needsUpdate = true;
+        };
+        return tex;
+      };
+      const frontTex = make(false), backTex = make(true);
+      textMeshes.push(frontTex, backTex);
+      const geo = new THREE.PlaneGeometry(w, h);
+      const fm = new THREE.MeshLambertMaterial({ map: frontTex, emissive: 0xffffff, emissiveMap: frontTex, emissiveIntensity: .65, alphaTest: .35, transparent: true, depthWrite: false, side: THREE.FrontSide });
+      const bm = new THREE.MeshLambertMaterial({ map: backTex, emissive: 0xffffff, emissiveMap: backTex, emissiveIntensity: .45, alphaTest: .45, side: THREE.DoubleSide });
+      for (const side of both ? [0, Math.PI] : [0]) {
+        const holder = new THREE.Group();
+        holder.position.set(x, y, 0);
+        if (side) holder.rotation.y = side;
+        parent.add(holder);
+        const backLayer = new THREE.Mesh(geo, bm);
+        backLayer.position.set(.008, -.008, z);
+        holder.add(backLayer);
+        const frontLayer = new THREE.Mesh(geo, fm);
+        frontLayer.position.set(0, 0, z + .012);
+        frontLayer.renderOrder = 2;
+        holder.add(frontLayer);
+      }
+    };
+    makeLettering(cab, "ひらがなキャッチャー", 1.96, .32, 0, signY, D / 2 + .184, 132, "#ed5f94", "#b83d6e");
+
+    /* 取り出し口の看板：支柱で床に固定された厚板 */
+    const sign = new THREE.Group();
+    sign.name = "cabinet64-chute-sign";
+    sign.position.set(CHUTE.cx - .02, .48, 1.16);
     this.chuteSign = sign;
     cab.add(sign);
-
-    /* 4本の まるい キャンディしましまの 柱 */
-    const pilGeo = new THREE.CylinderGeometry(0.092, 0.092, CAB_H + 0.10, 18);
-    const capGeo = new THREE.SphereGeometry(0.105, 16, 12);
-    for (const sx of [-1, 1]) {
-      for (const sz of [-1, 1]) {
-        const px = sx * (FLOOR_W / 2 + 0.04), pz = sz * (FLOOR_D / 2 + 0.04);
-        const pi = (sx > 0 ? 1 : 0) + (sz > 0 ? 0 : 2);
-        const p = new THREE.Mesh(pilGeo, pillarMats[pi]);
-        p.position.set(px, CAB_H / 2, pz);
-        p.castShadow = true;
-        cab.add(p);
-        const top = new THREE.Mesh(capGeo, trimMat);
-        top.position.set(px, CAB_H + 0.06, pz);
-        cab.add(top);
-        const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.115, 0.07, 16), [framePink, mintMat, purpleMat, trimMat][pi]);
-        foot.position.set(px, 0.035, pz);
-        cab.add(foot);
-      }
+    const signMaterial = color => new THREE.MeshLambertMaterial({
+      color, emissive: new THREE.Color(color), emissiveIntensity: .48
+    });
+    const signPink = signMaterial("#ff6b98");
+    const signWhite = signMaterial("#ffffff");
+    const signPart = (g, m, x, y, z) => {
+      const mesh = new THREE.Mesh(g, m);
+      mesh.position.set(x, y, z); sign.add(mesh); return mesh;
+    };
+    signPart(rounded(.70, .18, .085, .035), signWhite, 0, .012, 0);
+    signPart(rounded(.672, .152, .073, .055), signPink, 0, .012, 0);
+    const arrow = new THREE.Shape();
+    arrow.moveTo(-.055, 0); arrow.lineTo(.055, 0); arrow.lineTo(0, -.075); arrow.closePath();
+    signPart(extrude(arrow, .055), signPink, 0, -.058, 0);
+    for (const x of [-.22, .22]) {
+      signPart(new THREE.CylinderGeometry(.012, .012, .37, 8), signWhite, x, -.255, -.025);
     }
+    makeLettering(sign, "ここにおとす", .68, .137, 0, .012, .030, 132, "#ffffff", null, true);
 
-    /* 上の看板（マーキー） */
-    const roof = new THREE.Mesh(new THREE.BoxGeometry(FLOOR_W + 0.26, 0.46, FLOOR_D + 0.26), [purpleMat, mintMat, framePink, framePink, framePink, purpleMat]);
-    roof.position.set(0, CAB_H + 0.26, 0);
-    /* 屋根の 上の まるい ふちと、てっぺんの おほしさま */
-    const roofLip = new THREE.Mesh(new THREE.BoxGeometry(FLOOR_W + 0.34, 0.07, FLOOR_D + 0.34), creamMat);
-    roofLip.position.set(0, CAB_H + 0.50, 0);
-    cab.add(roofLip);
-    const roofTop = new THREE.Mesh(new THREE.BoxGeometry(FLOOR_W + 0.10, 0.08, FLOOR_D + 0.10), roofMat);
-    roofTop.position.set(0, CAB_H + 0.575, 0);
-    cab.add(roofTop);
-    /* 天井が中の影をちらつかせないよう、天井自身は影を落とさない */
-    roof.castShadow = false;
-    cab.add(roof);
-    const marqMat = new THREE.MeshBasicMaterial({ map: makeMarqueeTex() });
-    const marqF = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_W + 0.04, 0.38), marqMat);
-    marqF.position.set(0, CAB_H + 0.26, FLOOR_D / 2 + 0.145);
-    cab.add(marqF);
-    this.marqTex = marqMat.map;
+    const refreshText = () => textMeshes.forEach(t => t.userData.redraw());
+    this.marqTex = textMeshes[0];
     if (document.fonts && document.fonts.load) {
-      document.fonts.load('700 78px "Zen Maru Gothic"').then(() => { if (this.marqTex) this.marqTex.needsUpdate = true; }).catch(() => {});
+      document.fonts.load('700 78px "Zen Maru Gothic"').then(() => {
+        // フォント読み込み後に同じキャンバスへ描き直すため、描画関数を再利用する
+        refreshText();
+      }).catch(() => {});
     }
-    /* かんばんの 上の リボンと おほしさま */
-    const bowL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), new THREE.MeshToonMaterial({ color: 0xff9fc0, gradientMap: grad }));
-    bowL.scale.set(1.5, 0.8, 0.5); bowL.position.set(-0.16, CAB_H + 0.60, FLOOR_D / 2 + 0.02);
-    const bowR = bowL.clone(); bowR.position.x = 0.16;
-    const bowC = new THREE.Mesh(new THREE.SphereGeometry(0.07, 12, 10), trimMat);
-    bowC.position.set(0, CAB_H + 0.61, FLOOR_D / 2 + 0.05);
-    cab.add(bowL, bowR, bowC);
+    this.cabinetText = textMeshes;
 
-    /* よこの やねにも いろどりの かざり */
-    const sideSignTex = makeCanvasTex(512, 128, (x, w, h) => {
-      CAB_COLORS.forEach((c, i) => { x.fillStyle = c; x.fillRect(i * w / 6, 0, w / 6 + 1, h); });
-      for (let i = 0; i < 6; i++) {
-        if (i % 2) heart(x, (i + .5) * w / 6, h / 2, 62, "#fffdf4");
-        else star(x, (i + .5) * w / 6, h / 2, 34, "#fffdf4");
-      }
+    /* 厚みのあるガラス板と、ガラスに固定された控えめな反射 */
+    const glassMat = new THREE.MeshLambertMaterial({
+      color: 0xe8f8ff, emissive: 0x9bcde0, emissiveIntensity: .12,
+      transparent: true, opacity: .075, depthWrite: false, side: THREE.DoubleSide
     });
-    const sideSignMat = new THREE.MeshBasicMaterial({ map: sideSignTex });
-    for (const sx of [-1, 1]) {
-      const sideSign = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_D + .04, .36), sideSignMat);
-      sideSign.position.set(sx * (FLOOR_W / 2 + .145), CAB_H + .26, 0);
-      sideSign.rotation.y = sx * Math.PI / 2;
-      cab.add(sideSign);
+    const reflectionMat = new THREE.MeshBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: .17, depthWrite: false,
+      side: THREE.DoubleSide, toneMapped: false
+    });
+    const glassPanels = [
+      [W - .06, 0, D / 2 + .04, 0],
+      [D - .06, -W / 2 - .04, 0, -Math.PI / 2],
+      [D - .06, W / 2 + .04, 0, Math.PI / 2]
+    ];
+    for (const [width, x, z, angle] of glassPanels) {
+      const panel = new THREE.Group();
+      panel.name = "cabinet64-glass";
+      panel.position.set(x, CAB_H / 2, z); panel.rotation.y = angle;
+      const glass = new THREE.Mesh(new THREE.BoxGeometry(width, CAB_H - .06, .018), glassMat);
+      glass.renderOrder = 100;
+      panel.add(glass);
+      const shape = new THREE.Shape();
+      // 上部の細い斜めの反射。景品の文字を邪魔しない位置に置く
+      const left = -width * .43;
+      shape.moveTo(left, .30);
+      shape.lineTo(left + .10, .30);
+      shape.lineTo(left + .69, 1.17);
+      shape.lineTo(left + .59, 1.17);
+      shape.closePath();
+      const geo = new THREE.ShapeGeometry(shape);
+      const glint = new THREE.Mesh(geo, reflectionMat);
+      glint.position.z = .011; glint.renderOrder = 101;
+      panel.add(glint);
+
+      const s2 = new THREE.Shape();
+      s2.moveTo(left + .18, .30); s2.lineTo(left + .22, .30);
+      s2.lineTo(left + .81, 1.17); s2.lineTo(left + .77, 1.17); s2.closePath();
+      const glint2 = new THREE.Mesh(new THREE.ShapeGeometry(s2), reflectionMat);
+      glint2.position.z = .011; glint2.renderOrder = 101;
+      panel.add(glint2);
+      cab.add(panel);
     }
-    const lowerTrim = new THREE.Mesh(new THREE.BoxGeometry(FLOOR_W + .28, .07, FLOOR_D + .28), creamMat);
-    lowerTrim.position.set(0, -.925, 0);
-    cab.add(lowerTrim);
-
-    /* 奥の壁（パステル） */
-    const backWall = new THREE.Mesh(
-      new THREE.PlaneGeometry(FLOOR_W, CAB_H),
-      new THREE.MeshBasicMaterial({ map: makeBackWallTex(), side: THREE.DoubleSide, toneMapped: false })
-    );
-    backWall.position.set(0, CAB_H / 2, -FLOOR_D / 2 - 0.01);
-    backWall.receiveShadow = true;
-    cab.add(backWall);
-
-    /* ガラス板（前・左・右） */
-    const glassMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff, transparent: true, opacity: 0.10, roughness: 0.1, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide
-    });
-    const gFront = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_W - 0.06, CAB_H - 0.06), glassMat);
-    gFront.position.set(0, CAB_H / 2, FLOOR_D / 2 + 0.04);
-    const gLeft = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_D - 0.06, CAB_H - 0.06), glassMat);
-    gLeft.rotation.y = Math.PI / 2; gLeft.position.set(-FLOOR_W / 2 - 0.04, CAB_H / 2, 0);
-    const gRight = new THREE.Mesh(new THREE.PlaneGeometry(FLOOR_D - 0.06, CAB_H - 0.06), glassMat);
-    gRight.rotation.y = Math.PI / 2; gRight.position.set(FLOOR_W / 2 + 0.04, CAB_H / 2, 0);
-    for (const g of [gFront, gLeft, gRight]) { g.renderOrder = 100; g.castShadow = false; g.receiveShadow = false; }
-    cab.add(gFront, gLeft, gRight);
-
-    /* 奥のすみに 小さな飾りボックス・飾りカプセル（床に接地） */
-    /* 飾りは けいひんの絵と交わらないので 置かない */
 
     this.deco = [];
     DECO_SLOTS.forEach(([dx, dz], i) => {
@@ -1286,6 +1455,29 @@ class Catcher3D {
           if (!unique.has(key)) { unique.add(key); this.cabPoints.push(v); }
         }
       });
+      // 回転中の画面合わせを軽くするため、外形を決める点だけを残す
+      const all = this.cabPoints;
+      if (all.length > 2000) {
+        const chosen = new Set();
+        const directions = [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+        for (const x of [-1,1]) for (const y of [-1,1]) for (const z of [-1,1]) directions.push([x,y,z]);
+        const count = 192;
+        for (let i = 0; i < count; i++) {
+          const y = 1 - 2 * (i + .5) / count;
+          const r = Math.sqrt(1 - y * y);
+          const a = i * Math.PI * (3 - Math.sqrt(5));
+          directions.push([Math.cos(a) * r, y, Math.sin(a) * r]);
+        }
+        for (const [x,y,z] of directions) {
+          let best = 0, value = -Infinity;
+          for (let i = 0; i < all.length; i++) {
+            const v = all[i], d = v.x * x + v.y * y + v.z * z;
+            if (d > value) { value = d; best = i; }
+          }
+          chosen.add(all[best]);
+        }
+        this.cabPoints = Array.from(chosen);
+      }
     }
   }
 
@@ -1754,7 +1946,7 @@ class Catcher3D {
     for (const p of this.prizes.concat(this.deco)) {
       if (p && p.body && p.body.userData.adjust) p.body.userData.adjust.scale.set(uniform / fsx, uniform / fsy, 1);
     }
-    if (this.chuteSign) this.chuteSign.scale.set(0.78 * uniform / fsx, 0.276 * uniform / fsy, 1);
+    
 
     /* バッジを常にカメラ側へ少し寄せて 360° どの角度からも文字が切れないようにする */
     const camDir = new THREE.Vector3();

@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-61">
+<meta name="app-version" content="1218-64">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1539,7 +1539,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-61";
+const VERSION="1218-64";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1974,10 +1974,10 @@ window.addEventListener("resize",()=>{if(co)requestAnimationFrame(coSize);});
    ・アームは ひとりでに 左右へ うごき、けいひんの 上で すこし 止まる。大きい ボタンを 1回 おすと、いちばん 近い 1こを つかむ
    ・おだい「かにの、カ！ どこかな？」を こえと 字で 出す。おだいで ない 字を とっても、いつも その字の カードを もらえる（「はずれ」とは いわない）
    ・ボタンを 1回 おすと コイン 1まい（とれても とれなくても）。とると +3、おだいを とると +6。おだい 3こで スタンプ 1こ
-   ・とれるのは 毎回 くじで 2回に 1回（CA.P。cap＝カプセル、nui＝キャラ。わりあいを かえる 所は ここだけ）。「つぎは かならず とれる」は なし
-   ・とれない 時は つかんだ あと とちゅうで すべって もとの 場所へ（はなす 高さは 毎回 ちがう）。「はずれ」とは いわない
+   ・とれるのは 毎回 くじで 4回に 1回（CA.P。cap＝カプセル、nui＝キャラ。わりあいを かえる 所は ここだけ）。「つぎは かならず とれる」は なし
+   ・とれない 時は もち上げて すこし はこんだ あと すべって 落ち、ころがって 止まる（はなす 高さと ころがる 向きは 毎回 ちがう）。「はずれ」とは いわない
    ・字は かならず ngPick を とおす。とった 字は コインおとしと おなじ ずかん（save.coin.got）に 入る */
-const CA={N:6,N3:9,SP:67.5,DW:1,TR:.6,P:{cap:1/2,nui:1/2},HIT:6,GET:3,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:4/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:1.07,grab:.3,up:1.00,carry:.85,open:.18}};
+const CA={N:6,N3:9,SP:67.5,DW:1,TR:.6,P:{cap:1/4,nui:1/4},HIT:6,GET:3,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:4/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:1.07,grab:.3,up:1.00,carry:.85,open:.18}};
 /* え: ジェミニーの えが きたら、ここの 名前と 下の CA_FIT だけ かえる */
 const CA_PIC={bg:"img/g-catch-bg.webp",hako:"img/g-catch-hako.webp",armA:"img/g-catch-arm-a.webp",armB:"img/g-catch-arm-b.webp",cap:["img/g-catch-cap-1.webp","img/g-catch-cap-2.webp","img/g-catch-cap-3.webp","img/g-catch-cap-4.webp","img/g-catch-cap-5.webp","img/g-catch-cap-6.webp"],nui:{"ひ":"img/himari-60-256.webp","ね":"img/g-catch-neko.webp","く":"img/g-catch-kuma.webp","う":"img/g-catch-usagi.webp","わ":"img/g-catch-wani.webp","い":"img/g-catch-inu.webp","か":"img/g-catch-kani.webp","き":"img/g-catch-kirin.webp","さ":"img/g-catch-sakana.webp","し":"img/g-catch-sika.webp","ち":"img/g-catch-cho.webp","ぬ":"img/g-catch-nui.webp","へ":"img/g-catch-hebi.webp","む":"img/g-catch-musi.webp","ゆ":"img/g-catch-yuki.webp"}};
 const CA_COL=["#c2255c","#1c62a0","#835300","#1c7046","#6a3fa6","#b8430c"];
@@ -2042,11 +2042,188 @@ function caAnnounce(g,initial=false,replay=false){
 function caPath(g){const S=CA.N*2-2,q=n=>{n%=S;return n<CA.N?n:S-n;},a=q(g.i),b=q(g.i+1),t=Math.max(0,(g.p-CA.DW)/CA.TR);return a+(b-a)*t*t*(3-2*t);}
 function caStart(){return Math.floor(Math.random()*(CA.N*2-2));}
 /* うごき（え は さわらない）。もどす 言葉: "shut" つかんだ・"slip" すべった・"take" もち上げた・"land" とりだし口に ついた・"back" すべって もとに もどった。g.rel＝はなす ところ（1まで＝もち上げる とちゅう、1から＝はこび はじめ） */
+/* 1218-62: 2D でも、すべった けいひんは ふわっと 落ちて ころがる */
+const caSlipSafe=(x,d)=>x>=260&&x<=845&&d>=0&&d<=1&&!(x<505&&d>.29);
+function caSlipPath(a, b) {
+  if (!caSlipSafe(a[0], a[1]) || !caSlipSafe(b[0], b[1])) return false;
+  let lo = 0, hi = 1;
+  for (const [axis, limit, sign] of [[0, 505, -1], [1, .29, 1]]) {
+    const start = sign * (a[axis] - limit);
+    const delta = sign * (b[axis] - a[axis]);
+    if (Math.abs(delta) < 1e-12) {
+      if (start <= 0) return true;
+    } else {
+      const t = -start / delta;
+      if (delta > 0) lo = Math.max(lo, t);
+      else hi = Math.min(hi, t);
+    }
+  }
+  return lo >= hi;
+}
+function caPlanSlip(g,o){
+ const R=Math.random,a=[o.x,o.d],direct=[],near=[];
+ const aims=[[CA_FIT.box[0],1],[505,.65],[515,.3],[400,.22]];
+ aims.forEach((aim,j)=>{for(const f of [.18,.26,.34,.42,.5,.6,.72]){
+   const b=[a[0]+(aim[0]-a[0])*f,a[1]+(aim[1]-a[1])*f];
+   const dist=Math.hypot(b[0]-a[0],(b[1]-a[1])*CA_FIT.depth);
+   if(dist>=65&&dist<=330&&caSlipPath(a,b))(j===0?direct:near).push(b);
+ }});
+ let choices=direct.length?direct:near;
+ if(!choices.length)for(let i=0;i<16;i++){const ang=i*Math.PI/8,b=[a[0]+Math.cos(ang)*85,a[1]+Math.sin(ang)*85/CA_FIT.depth];if(caSlipPath(a,b))choices.push(b);}
+ const target=choices.length?choices[Math.floor(R()*choices.length)]:a.slice();
+ const carry=R()<.62;
+ return {start:a,target,carry,at:carry?.30+R()*.30:.48+R()*.32,top:caArmY(g.d),floor:o.hy,armX:g.x,dx:o.x-g.x,weak:R()<.5?-1:1,elapsed:0,slide:.32+R()*.16};
+}
+function caWeightSlip(g,o,dt){
+ const sp=g.sp,es=t=>t*t*(3-2*t);
+ sp.elapsed+=dt;
+ const baseH=Math.max(0,caDepY(o.d)-o.y),w=es(Math.min(1,baseH/140));
+ let sway=.09*Math.sin(sp.elapsed*5.8)*Math.exp(-.30*sp.elapsed);
+ if(g.st==="carry")sway+=.06*Math.sin(g.t*7.2)*Math.exp(-1.4*g.t);
+ sway*=w;
+ let x=sway*320;
+ const carried=Math.hypot(o.x-sp.start[0],(o.d-sp.start[1])*CA_FIT.depth);
+ const limit=Math.max(4,carried*.38);
+ if(Math.abs(x)>limit){sway*=limit/Math.abs(x);x=Math.sign(x)*limit;}
+ if(!caSlipPath([o.x,o.d],[o.x+x,o.d])){
+   let k=.5;
+   while(k>.05&&!caSlipPath([o.x,o.d],[o.x+x*k,o.d]))k*=.5;
+   if(k<=.05)k=0;
+   x*=k;sway*=k;
+ }
+ sp.weight={x,angle:-sway*.85,loose:.12*w};
+ g.x+=x;g.y+=18*w;
+ o.x+=x;o.y=Math.min(caDepY(o.d),o.y+55*w);
+ o.a=sp.weak*.25*w-sway*.75;
+}
+function caBeginSlipOut(g,o){
+ const sp=g.sp,R=Math.random,a=[o.x,o.d],dist=38+R()*16;
+ let dir=sp.weak,end=[a[0]+dir*dist,a[1]];
+ if(!caSlipPath(a,end)){
+   dir=-dir;end=[a[0]+dir*dist,a[1]];
+   if(!caSlipPath(a,end))end=a.slice();
+ }
+ let drift=[0,0];
+ const tx=sp.target[0]-sp.start[0],td=sp.target[1]-sp.start[1],tl=Math.hypot(tx,td*CA_FIT.depth);
+ const cx=g.x-sp.weight.x,cd=g.d;
+ if(tl>.001){
+   for(const amount of [45,32,20]){
+     const dx=tx/tl*amount,dd=td/tl*amount;
+     const final=[end[0]+dx,end[1]+dd];
+     if(caSlipPath([cx,cd],[cx+dx,cd+dd])&&caSlipPath(a,final)){
+       drift=[dx,dd];
+       if(Math.hypot(final[0]-sp.start[0],(final[1]-sp.start[1])*CA_FIT.depth)>=60)break;
+     }
+   }
+ }
+ sp.out={drift,cx,cd,cy:g.y,a,end,dir,y:o.y,drop:Math.min(55+R()*23,Math.max(0,caDepY(o.d)-o.y-35)),
+   angle:o.a,endAngle:dir*(.62+R()*.16),weight:{...sp.weight}};
+ g.st="slipout";g.t=0;
+}
+function caStartSlipFall(g,o){
+ const R=Math.random,a=[o.x,o.d],sp=g.sp;
+ let dx=a[0]-sp.start[0],dd=a[1]-sp.start[1];
+ let land=a.slice();
+ const b=[a[0]+dx*.12,a[1]+dd*.12];
+ if(caSlipPath(a,b))land=b;
+ let best=null,score=1e9;
+ for(let i=0;i<10;i++){
+  const ang=R()*Math.PI*2,dist=35+R()*65;
+  const c=[land[0]+Math.cos(ang)*dist,land[1]+Math.sin(ang)*dist/CA_FIT.depth];
+  if(!caSlipPath(a,c)||!caSlipPath(land,c))continue;
+  let crowd=0;for(const q of g.it)if(q&&q!==o)crowd+=Math.max(0,130-Math.hypot(c[0]-q.x,(c[1]-q.d)*CA_FIT.depth))/130;
+  const sc=crowd+R()*.7;
+  if(sc<score){score=sc;best=c;}
+ }
+ if(!best)for(let i=0;i<16;i++){const ang=i*Math.PI/8,c=[land[0]+Math.cos(ang)*40,land[1]+Math.sin(ang)*40/CA_FIT.depth];if(caSlipPath(a,c)&&caSlipPath(land,c)){best=c;break;}}
+ const end=best||land.slice();
+ const h=Math.max(0,caDepY(o.d)-o.y),gravity=2900;
+ const v0=sp.out?sp.out.drop*1.75/sp.slide:0,tf=(-v0+Math.sqrt(v0*v0+2*gravity*h))/gravity;
+ caRel(g);
+ sp.fall={a,land,end,h,time:0,gravity,tf,v0,bounces:R()<.35?1:2,v:Math.min(420,(v0+gravity*tf)*(.20+R()*.05)),
+   roll:.82+R()*.22,dir:Math.abs(end[0]-land[0])>5?Math.sign(end[0]-land[0]):(R()<.5?-1:1),
+   spin:.85+R()*.5,initial:o.a,armY:g.y,offset:0};
+ g.st="slipdrop";g.t=0;
+}
+function caSlipStep(g,o,dt){
+ const sp=g.sp,T=CA.T,es=t=>t*t*(3-2*t);let ev="";
+ const move=(f)=>{
+   const x=sp.start[0]+(sp.target[0]-sp.start[0])*f;
+   const d=sp.start[1]+(sp.target[1]-sp.start[1])*f;
+   o.x=x;o.d=d;o.s=caDepS(d);
+   g.x=x;g.d=d;
+ };
+ if(g.st==="up"){
+   const t=Math.min(1,g.t/T.up),begin=.18,finish=sp.carry?1:sp.at;
+   const f=es(Math.max(0,Math.min(1,(t-begin)/(finish-begin))))*(sp.carry?.28:1);
+   move(f);
+   g.x=sp.armX+(sp.start[0]-sp.armX)*es(t)+(sp.target[0]-sp.start[0])*f;
+   o.y=caDepY(o.d)-(caDepY(o.d)-caArmY(o.d)-CA_FIT.arm[2])*es(t);
+   g.y=o.y-CA_FIT.arm[2];
+   caWeightSlip(g,o,dt);
+   if(!sp.carry&&t>=sp.at){caBeginSlipOut(g,o);}
+   else if(t>=1){g.t=0;g.x0=g.x;g.d0=g.d;g.st="carry";}
+ }else if(g.st==="carry"){
+   const t=Math.min(1,g.t/T.carry),u=Math.min(1,t/sp.at),f=.28+.72*es(u);
+   move(f);
+   g.y=caArmY(o.d);
+   o.y=g.y+CA_FIT.arm[2];
+   caWeightSlip(g,o,dt);
+   if(t>=sp.at){caBeginSlipOut(g,o);}
+ }else if(g.st==="slipout"){
+   const q0=sp.out,u=Math.min(1,g.t/sp.slide),q=.25*u+.75*u*u;
+   g.x=q0.cx+sp.weight.x+q0.drift[0]*q;
+   g.d=q0.cd+q0.drift[1]*q;
+   o.x=q0.a[0]+(q0.end[0]-q0.a[0]+q0.drift[0])*q;
+   o.d=q0.a[1]+q0.drift[1]*q;
+   g.y=q0.cy+caArmY(g.d)-caArmY(q0.cd);
+   o.y=q0.y+q0.drop*q+caDepY(o.d)-caDepY(q0.a[1]);
+   o.a=q0.angle+(q0.endAngle-q0.angle)*es(u);
+   sp.weight={...q0.weight,loose:q0.weight.loose+.18*es(u)};
+   if(u>=1){caStartSlipFall(g,o);ev="slip";}
+ }else if(g.st==="slipdrop"){
+   const m=sp.fall;m.time+=dt;
+   const top=caArmY(g.d);
+   const t0=m.time,iw=sp.out.weight,damp=Math.exp(-t0*3.8);
+   const swayX=iw.x*damp*Math.cos(t0*7)-sp.weight.x;
+   g.x+=swayX;
+   g.y=m.armY+(top-m.armY)*es(Math.min(1,m.time/.8));
+   sp.spring=-55*Math.sin(11*t0)*Math.exp(-4*t0)+18*damp*Math.cos(11*t0)-18;
+   g.y+=sp.spring;
+   sp.weight={x:iw.x*damp*Math.cos(t0*7),angle:iw.angle*damp*Math.cos(t0*7),loose:iw.loose*damp};
+   let h=0,x,d;
+   if(m.time<m.tf){
+     const f=m.time/m.tf;h=Math.max(0,m.h-m.v0*m.time-.5*m.gravity*m.time*m.time);
+     x=m.a[0]+(m.land[0]-m.a[0])*f;d=m.a[1]+(m.land[1]-m.a[1])*f;
+     o.a=m.initial+(sp.out.dir*.95-m.initial)*(.45*f+.55*f*f);
+   }else{
+     const after=m.time-m.tf,b1=2*m.v/m.gravity,v2=m.v*.38,b2=2*v2/m.gravity;
+     if(after<b1)h=Math.max(0,m.v*after-.5*m.gravity*after*after);
+     else if(m.bounces===2&&after<b1+b2){const q=after-b1;h=Math.max(0,v2*q-.5*m.gravity*q*q);}
+     const u=Math.min(1,after/m.roll),f=1-(1-u)*(1-u);
+     x=m.land[0]+(m.end[0]-m.land[0])*f;d=m.land[1]+(m.end[1]-m.land[1])*f;
+     if(u<.3)o.a=sp.out.dir*.95+(m.dir*m.spin-sp.out.dir*.95)*es(u/.3);
+     else{const q=(u-.3)/.7;o.a=m.dir*m.spin*Math.cos(q*Math.PI*1.5)*Math.pow(1-q,1.25);}
+     const hit=t=>t>=0&&t<.15?Math.sin(Math.PI*t/.15):0;
+     o.squash=.14*hit(after)+.055*hit(after-b1)+(m.bounces===2?.025*hit(after-b1-b2):0);
+     if(u>=1){
+       o.squash=0;
+       o.x=o.hx=m.end[0];o.d=m.end[1];o.y=o.hy=caDepY(o.d);o.s=caDepS(o.d);o.a=0;
+       g.fell=2;g.sp=null;g.st="back";g.t=0;g.x0=g.x;g.d0=g.d;
+       return ev;
+     }
+   }
+   o.x=x;o.d=d;o.s=caDepS(d);
+   o.y=caDepY(d)+m.offset*(1-Math.min(1,m.time/Math.max(.001,m.tf)))-h;
+ }
+ return ev;
+}
 function caStep(g,dt){const F=CA_FIT,T=CA.T,o=g.cur,iy=o?o.hy:caDepY(g.d),y0=caArmY(g.d),y1=iy-F.arm[2],es=t=>t*t*(3-2*t);let ev="";g.t+=dt;
   for(const q of g.it)if(q&&q.in>0)q.in=Math.max(0,q.in-dt);
   if(g.st==="move"){const h=g.paid?(g.hold||{}):{};g.x+=((h.r?1:0)-(h.l?1:0))*280*dt;g.d+=((h.dn?1:0)-(h.u?1:0))*.72*dt;g.x=Math.max(F.xmin,Math.min(F.xmax,g.x));g.d=Math.max(0,Math.min(1,g.d));g.y=caArmY(g.d);}
   else if(g.st==="down"){const t=Math.min(1,g.t/T.down),tx=o?o.x+g.off:g.x;g.y=g.y0+(y1-g.y0)*es(t);g.x=g.x0+(tx-g.x0)*es(Math.min(1,t*1.6));if(o)g.d=g.ad+(o.d-g.ad)*es(Math.min(1,t*1.6));if(t>=1){g.st="grab";g.t=0;g.shut=true;ev="shut";}}
-  else if(g.st==="grab"){if(g.t>=T.grab){g.st="up";g.t=0;if(o){g.dx=o.x-g.x;const R=Math.random;g.slip=R()>=CA.P[o.nui?"nui":"cap"];if(g.slip)g.rel=R()<.5?.35+R()*.5:1.2+R()*.45;}else{g.slip=true;g.fell=2;}}}
+  else if(g.st==="grab"){if(g.t>=T.grab){g.st="up";g.t=0;if(o){g.dx=o.x-g.x;const R=Math.random;g.slip=!(R()<CA.P[o.nui?"nui":"cap"]);if(g.slip)g.sp=caPlanSlip(g,o);}else{g.slip=true;g.fell=2;}}}
+  else if(o&&g.sp&&(g.st==="up"||g.st==="carry"||g.st==="slipout"||g.st==="slipdrop")){ev=caSlipStep(g,o,dt);}
   else if(g.st==="up"){const t=Math.min(1,g.t/T.up);g.y=y1+(g.y0-y1)*es(t);
     if(!o){if(t>=1){g.st="move";g.shut=false;g.t=0;ev="miss";}}
     else{if(g.slip){if(!g.fell){o.x=g.x+g.dx*(1-es(t));o.y=iy+(g.y-y1);const release=g.rel<1?g.rel:1;const w=Math.max(0,Math.min(1,(t-(release-.25))/.25));o.a=Math.sin(w*Math.PI*.5)*Math.sign(g.dx||1)*g.tilt;if(g.rel<1&&t>=g.rel){caRel(g);ev="slip";}}}
@@ -2057,15 +2234,14 @@ function caStep(g,dt){const F=CA_FIT,T=CA.T,o=g.cur,iy=o?o.hy:caDepY(g.d),y0=caA
   else if(g.st==="open"){if(g.t>T.open){g.vy+=3000*dt;o.y+=g.vy*dt;o.a-=dt*.16;if(o.y>=F.box[1]){o.y=F.box[1];if(g.vy>500){g.vy*=-.32;ev=g.hit?"":"pop";g.hit=1;}else{g.st="card";g.t=0;ev="land";}}}}
   else if(g.st==="wait"){g.y=caArmY(g.d);}
   else if(g.st==="back"){const t=Math.min(1,g.t/.3);g.x=g.x0+(g.ax-g.x0)*es(t);g.d=g.d0+(g.ad-g.d0)*es(t);g.y=caArmY(g.d);if(t>=1){g.st="move";g.x=g.ax;g.d=g.ad;g.y=caArmY(g.d);g.cur=null;g.miss++;g.t=0;g.shut=false;ev="back";}}
-  if(o&&g.fell===1){g.vy+=2600*dt;o.y+=g.vy*dt;o.x+=(o.hx-o.x)*Math.min(1,dt*7);o.a*=1-Math.min(1,dt*6);if(o.y>=o.hy){o.y=o.hy;if(g.vy>260)g.vy*=-.35;else{g.fell=2;o.x=o.hx;o.y=o.hy;o.a=0;o.s=caDepS(o.d);}}}
   return ev;}
 function caRel(g){g.fell=1;g.vy=0;g.shut=false;}
 /* ボタンを おした: いちばん 近い 1こへ。とれるかは ここで くじ（CA.P）。つかむ 所と はなす 所は 毎回 すこし ちがう */
 function caUnder(g){let best=null,bd=1e9;for(const o of g.it){if(!o)continue;const dx=g.x-o.x,dd=(g.d-o.d)*CA_FIT.depth,dist=Math.hypot(dx,dd);if(dist<bd){bd=dist;best=o;}}return best&&bd<=CA_FIT.hit?best:null;}
-function caGrab(g){const R=Math.random,hit=caUnder(g);g.ax=g.x;g.ad=g.d;g.d0=g.d;g.y0=caArmY(g.d);g.x0=g.x;g.t=0;g.fell=g.took=g.hit=0;g.idle=0;g.st="down";
+function caGrab(g){const R=Math.random,hit=caUnder(g);g.sp=null;g.ax=g.x;g.ad=g.d;g.d0=g.d;g.y0=caArmY(g.d);g.x0=g.x;g.t=0;g.fell=g.took=g.hit=0;g.idle=0;g.st="down";
   if(!hit){g.cur=null;g.slip=true;g.off=0;g.rel=1;g.tilt=0;return;}
   g.cur=hit;g.slip=false;g.off=0;g.rel=1;g.tilt=.2+R()*.2;}
-/* 1218-55: つかまえたら 2回に 1回 とれる。とれた けいひんは どれも ほめる */
+/* 1218-62: つかまえたら 4回に 1回 とれる。とれた けいひんは どれも ほめる */
 const CA_PRAISE=[k=>"すごい！「"+k+"」を つかんだね！",k=>"やったね！「"+k+"」だよ！",k=>"じょうず じょうず！「"+k+"」だよ！",k=>"かっこいい！「"+k+"」を つかんだね！"];
 const CA_PRAISE_HIT=[k=>"ぴったり！「"+k+"」を みつけたね！ てんさい！",k=>"ぴったり！「"+k+"」だよ！ すごいね！",k=>"やったね！「"+k+"」を みつけたね！ てんさい！"];
 /* 1218-52: つかんだ けいひんを、ずかんの ことばと 字で おしえる（3D・2D とも） */
@@ -2165,10 +2341,14 @@ function caEl(o){const F=CA_FIT,d=document.createElement("div"),g=document.creat
   d.addEventListener("pointerdown",e=>{e.preventDefault();const g=ca;if(!g||g.st!=="move"||!$("caNone").hidden)return;g.idle=0;sfx.tap();say(quizTalk(o.k));});o.e=d;return d;}
 function caDraw(g){const u=g.u,F=CA_FIT,tr=(e,x,y,sc,a)=>{e.style.transform="translate("+(x*u).toFixed(2)+"px,"+(y*u).toFixed(2)+"px)"+(sc!==1||a?" rotate("+(a||0).toFixed(3)+"rad) scale("+sc.toFixed(3)+")":"");};if(!u)return;
   const hit=g.st==="move"?caUnder(g):null,c=g.cur,far=g.st==="carry"||g.st==="open"||g.st==="card",rz=o=>3+Math.round((o.d||0)*6),z=far?12:c?rz(c)+1:1;
-  g.it.forEach(o=>{if(!o||!o.e)return;tr(o.e,o.x,o.y-(o.in>0?2800*o.in*o.in:0),o.s,o.a);const sh=o.e.querySelector(".ca-sh");if(sh)sh.style.opacity=(o.in>0||(o===c&&(g.st==="down"||g.st==="grab"||g.st==="up"||far)))?"0":"1";const q=o===c&&far?13:rz(o);if(o.e.z!==q){o.e.z=q;o.e.style.zIndex=q;}o.e.classList.toggle("on",o===hit);o.e.classList.toggle("glow",g.st==="move"&&o.k===g.od&&(g.miss>0||g.idle>CA.GLOW));});
+  g.it.forEach(o=>{if(!o||!o.e)return;tr(o.e,o.x,o.y-(o.in>0?2800*o.in*o.in:0)+(o.squash?F.r*o.s*o.squash:0),o.s,o.a);if(o.squash)o.e.style.transform+=" scale("+(1+o.squash*.8).toFixed(3)+","+(1-o.squash).toFixed(3)+")";const sh=o.e.querySelector(".ca-sh");if(sh)sh.style.opacity=(o.in>0||(o===c&&(g.st==="down"||g.st==="grab"||g.st==="up"||far)))?"0":"1";const q=o===c&&far?13:rz(o);if(o.e.z!==q){o.e.z=q;o.e.style.zIndex=q;}o.e.classList.toggle("on",o===hit);o.e.classList.toggle("glow",g.st==="move"&&o.k===g.od&&(g.miss>0||g.idle>CA.GLOW));});
   const sc=caArmS(g.d);
-  for(const [n,d] of [["caArm",0],["caArmF",2]]){const A=$(n);tr(A,g.x,g.y,sc,g.st==="carry"?-.04*Math.sin(g.t*8):0);A.classList.toggle("shut",!!g.shut);A.style.zIndex=z+d;}
-  const R=$("caRope").style;R.zIndex=z;R.left=(g.x-7*sc)*u+"px";R.top=F.rail*u+"px";R.width=14*sc*u+"px";R.height=Math.max(0,g.y-F.rail+10)*u+"px";
+  const wv=g.sp&&g.sp.weight;
+  for(const [n,d] of [["caArm",0],["caArmF",2]]){const A=$(n);tr(A,g.x,g.y,sc,wv?wv.angle:g.st==="carry"?-.04*Math.sin(g.t*8):0);if(wv)A.style.transform+=(sc!==1||wv.angle?"":" scale("+sc.toFixed(3)+")")+" scale("+(1+wv.loose).toFixed(3)+",1.03)";A.classList.toggle("shut",!!g.shut);A.style.zIndex=z+d;}
+  const R=$("caRope").style;R.zIndex=z;R.left=(g.x-(wv?wv.x:0)-7*sc)*u+"px";
+  const rope=$("caRope");
+  if(wv){R.transformOrigin="50% 0";R.rotate=(-Math.atan2(wv.x,Math.max(1,g.y-F.rail+10))).toFixed(4)+"rad";rope._weighted=true;}
+  else if(rope._weighted){R.transformOrigin="";R.rotate="";rope._weighted=false;}R.top=F.rail*u+"px";R.width=14*sc*u+"px";R.height=Math.max(0,g.y-F.rail+10)*u+"px";
   const cs=$("caClawSh");if(cs){const fy=caContact(g.d),sw=150*sc,shh=42*sc;cs.style.left=((g.x-sw/2)*u)+"px";cs.style.top=((fy-shh*.5)*u)+"px";cs.style.width=(sw*u)+"px";cs.style.height=(shh*u)+"px";cs.style.opacity=g.st==="move"||g.st==="wait"?"0.9":"0.45";}
   const cue=$("caCue");if(cue)cue.classList.toggle("on",!!hit&&$("caCard").hidden);}
 function caLay(){const S=$("s-catch"),q=S.getBoundingClientRect(),W=q.width,H=q.height;if(!W||!H||!ca)return;const F=CA_FIT,land=W>H*1.12,L=land?F.land:[0,0,F.W,F.H],x0=L[0],y0=L[1],u=land?Math.min((H-8)/(L[3]-y0),W*.56/(L[2]-x0)):Math.min(W/F.W,H/(F.H+F.tb-F.sg)),vw=(L[2]-x0)*u,vh=(L[3]-y0)*u,ox=(W-vw)/2,top=land?(H-vh)/2:H-vh;

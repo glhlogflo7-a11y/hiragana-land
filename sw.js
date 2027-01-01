@@ -6,7 +6,7 @@
    ・1218-41 ひ49: 絵と 字の形は、前の版の しまい場所に おなじ 名前が あれば それを うつす（ダウンロードは かわった 物だけ）。
      ページは この sw.js と おなじ版で ある ことを 見てから しまう（ちがえば しまわずに やめて、つぎの ときに やりなおす）
    ・新しい版を 出す ときは、下の VERSION を index.html の VERSION と おなじに かえる（かえないと 新しい しまい場所に ならない） */
-const VERSION="1218-61";
+const VERSION="1218-64";
 const CACHE="hiraland-"+VERSION;
 const SCOPE=new URL("./",self.location.href).href;
 const PAGE=SCOPE+"index.html";

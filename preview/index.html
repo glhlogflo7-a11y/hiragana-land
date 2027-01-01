@@ -13,8 +13,8 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-62">
-<title>ひらがなランド しさくばん 1218-62</title>
+<meta name="app-version" content="1218-64">
+<title>ひらがなランド しさくばん 1218-64</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1539,7 +1539,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-62";
+const VERSION="1218-64";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1974,10 +1974,10 @@ window.addEventListener("resize",()=>{if(co)requestAnimationFrame(coSize);});
    ・アームは ひとりでに 左右へ うごき、けいひんの 上で すこし 止まる。大きい ボタンを 1回 おすと、いちばん 近い 1こを つかむ
    ・おだい「かにの、カ！ どこかな？」を こえと 字で 出す。おだいで ない 字を とっても、いつも その字の カードを もらえる（「はずれ」とは いわない）
    ・ボタンを 1回 おすと コイン 1まい（とれても とれなくても）。とると +3、おだいを とると +6。おだい 3こで スタンプ 1こ
-   ・とれるのは 毎回 くじで 3回に 1回（CA.P。cap＝カプセル、nui＝キャラ。わりあいを かえる 所は ここだけ）。「つぎは かならず とれる」は なし
+   ・とれるのは 毎回 くじで 4回に 1回（CA.P。cap＝カプセル、nui＝キャラ。わりあいを かえる 所は ここだけ）。「つぎは かならず とれる」は なし
    ・とれない 時は もち上げて すこし はこんだ あと すべって 落ち、ころがって 止まる（はなす 高さと ころがる 向きは 毎回 ちがう）。「はずれ」とは いわない
    ・字は かならず ngPick を とおす。とった 字は コインおとしと おなじ ずかん（save.coin.got）に 入る */
-const CA={N:6,N3:9,SP:67.5,DW:1,TR:.6,P:{cap:1/3,nui:1/3},HIT:6,GET:3,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:4/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:1.07,grab:.3,up:1.00,carry:.85,open:.18}};
+const CA={N:6,N3:9,SP:67.5,DW:1,TR:.6,P:{cap:1/4,nui:1/4},HIT:6,GET:3,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:4/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:1.07,grab:.3,up:1.00,carry:.85,open:.18}};
 /* え: ジェミニーの えが きたら、ここの 名前と 下の CA_FIT だけ かえる */
 const CA_PIC={bg:"img/g-catch-bg.webp",hako:"img/g-catch-hako.webp",armA:"img/g-catch-arm-a.webp",armB:"img/g-catch-arm-b.webp",cap:["img/g-catch-cap-1.webp","img/g-catch-cap-2.webp","img/g-catch-cap-3.webp","img/g-catch-cap-4.webp","img/g-catch-cap-5.webp","img/g-catch-cap-6.webp"],nui:{"ひ":"img/himari-60-256.webp","ね":"img/g-catch-neko.webp","く":"img/g-catch-kuma.webp","う":"img/g-catch-usagi.webp","わ":"img/g-catch-wani.webp","い":"img/g-catch-inu.webp","か":"img/g-catch-kani.webp","き":"img/g-catch-kirin.webp","さ":"img/g-catch-sakana.webp","し":"img/g-catch-sika.webp","ち":"img/g-catch-cho.webp","ぬ":"img/g-catch-nui.webp","へ":"img/g-catch-hebi.webp","む":"img/g-catch-musi.webp","ゆ":"img/g-catch-yuki.webp"}};
 const CA_COL=["#c2255c","#1c62a0","#835300","#1c7046","#6a3fa6","#b8430c"];
@@ -2241,7 +2241,7 @@ function caUnder(g){let best=null,bd=1e9;for(const o of g.it){if(!o)continue;con
 function caGrab(g){const R=Math.random,hit=caUnder(g);g.sp=null;g.ax=g.x;g.ad=g.d;g.d0=g.d;g.y0=caArmY(g.d);g.x0=g.x;g.t=0;g.fell=g.took=g.hit=0;g.idle=0;g.st="down";
   if(!hit){g.cur=null;g.slip=true;g.off=0;g.rel=1;g.tilt=0;return;}
   g.cur=hit;g.slip=false;g.off=0;g.rel=1;g.tilt=.2+R()*.2;}
-/* 1218-62: つかまえたら 3回に 1回 とれる。とれた けいひんは どれも ほめる */
+/* 1218-62: つかまえたら 4回に 1回 とれる。とれた けいひんは どれも ほめる */
 const CA_PRAISE=[k=>"すごい！「"+k+"」を つかんだね！",k=>"やったね！「"+k+"」だよ！",k=>"じょうず じょうず！「"+k+"」だよ！",k=>"かっこいい！「"+k+"」を つかんだね！"];
 const CA_PRAISE_HIT=[k=>"ぴったり！「"+k+"」を みつけたね！ てんさい！",k=>"ぴったり！「"+k+"」だよ！ すごいね！",k=>"やったね！「"+k+"」を みつけたね！ てんさい！"];
 /* 1218-52: つかんだ けいひんを、ずかんの ことばと 字で おしえる（3D・2D とも） */
@@ -5148,7 +5148,7 @@ window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();
 })();
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-62">しさくばん 1218-62</div>
+<div id="previewBadge" aria-label="しさくばん 1218-64">しさくばん 1218-64</div>
 <style>
 #previewBadge{position:fixed;z-index:2147483647;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
 </style>
