@@ -2110,7 +2110,7 @@ function listenTap(k){
  }
  if(!got)listenRender();
  const talker=popTalker();
- say(kanaTalk(k),()=>{
+ say(popTalkVoice(k),()=>{
    if(listenPending())listenAnnounce();
  },talker);
  if(d.n>=CO_GET.listenDay){
@@ -3884,12 +3884,14 @@ function buildTable(){
 /* 1218-24 ひ32: カードの上の ひまりちゃんが ふきだしで はなす（「ひ」は「わたしの『ひ』！」） */
 function popTalkText(k){return "『"+k+"』だね！ "+(k==="ひ"?"わたしの":sw(k)+"の "+(POS[k]?POS[k].short+"の ":""))+"『"+k+"』！";}
 function popTalker(){const box=$("popTalker");if(!box.firstChild)box.appendChild(himariClone());return box.firstChild;}
-function popSpeak(){say(kanaTalk(popKana),null,popTalker());}
+function popTalkVoice(k){return "『"+kk(k)+"』だね！ "+(k==="ひ"?"わたしの":sw(k)+"の "+(POS[k]?POS[k].short+"の ":""))+"『"+kk(k)+"』！";}
+function popSpeak(){say(popTalkVoice(popKana),null,popTalker());}
 function closePop(){$("ov").classList.remove("on");stopSpeech();if(current==="table"&&listenPending()){clearTimeout(listenTimer);listenTimer=setTimeout(listenAnnounce,400);}}
 function openPop(k){popKana=k;$("pBig").textContent=k;setPic($("pPic"),k);$("pWord").innerHTML=wordHTML(k);if(k==="ひ")$("pPic").querySelectorAll("image").forEach(i=>i.setAttribute("href","img/himari-60-512.webp"));
   $("pTagBox").innerHTML=POS[k]?"<span class='postag'>"+POS[k].tag+"</span>":"";
   $("pBubble").textContent=popTalkText(k);
   hideCheer();$("ov").classList.add("on");$("ov").classList.toggle("listen-table",current==="table");listenRender();if(current==="table")listenTap(k);else popSpeak();}
+$("pBubble").onclick=()=>$("pSay").click();
 $("pSay").onclick=()=>{if(current==="table")listenTap(popKana);else popSpeak();};
 $("pClose").onclick=()=>{sfx.tap();closePop();guideSay("とじるよ");};
 $("pTrace").onclick=()=>{sfx.tap();$("ov").classList.remove("on");trIndex=KANA.indexOf(popKana);guideGo("trace");go("trace");};
@@ -4226,7 +4228,7 @@ function trCancelPraise(){trPraiseToken++;}
 function trCelebrateVoice(k,great){
  trCancelPraise();
  const token=trPraiseToken;
- if(!great){trQueueVoice("できたね！ じょうずに かけたね！",false,()=>judged&&KANA[trIndex]===k);return;}
+ if(!great){trQueueVoice("じょうずに かけたね！ もういっかい かいてみる？",false,()=>judged&&KANA[trIndex]===k);return;}
  let finished=false;
  const valid=()=>current==="trace"&&judged&&KANA[trIndex]===k&&save.sound&&token===trPraiseToken;
  const firstEnd=()=>{
@@ -4310,14 +4312,14 @@ function trStartRetry(k,text){
      trRetry=null;
      trFades=[];drawPad();
      if(hasTraceGuide(k)){trRetryLaunch=true;startTraceDemo();trRetryLaunch=false;}
-     else {$("trMsg").textContent="さあ、なぞってみよう！";trCue("ready");}
+     else {$("trMsg").textContent="さあ、なぞってみよう！";trCue("ready");const readyK=KANA[trIndex];trQueueVoice("さあ、なぞってみよう！",true,()=>!trLocked()&&!drawing&&!judged&&KANA[trIndex]===readyK);}
      return;
    }
    if(!rt.idleSince)rt.idleSince=now;
    if(now-rt.idleSince>3000){
      trRetry=null;trFades=[];drawPad();
      if(hasTraceGuide(k)){trRetryLaunch=true;startTraceDemo();trRetryLaunch=false;}
-     else {$("trMsg").textContent="さあ、なぞってみよう！";trCue("ready");}
+     else {$("trMsg").textContent="さあ、なぞってみよう！";trCue("ready");const readyK=KANA[trIndex];trQueueVoice("さあ、なぞってみよう！",true,()=>!trLocked()&&!drawing&&!judged&&KANA[trIndex]===readyK);}
      return;
    }
   }
@@ -4940,7 +4942,7 @@ function answer(btn,o){
     quiz.res[quiz.i]=!quiz.miss;
     document.querySelectorAll(".choice").forEach(b=>b.disabled=true);
     qLater(()=>{quiz.i++;if(quiz.i<QN)showQ();else endQuiz();},Math.max(hold,sm?2400+(gotCoin?800:0):gotCoin?2000:1100));
-  }else{btn.classList.add("ng");sfx.ng();if(!quiz.miss)noteMiss(k);quiz.miss=true;quizStreak=0;say("おしい");
+  }else{btn.classList.add("ng");sfx.ng();if(!quiz.miss)noteMiss(k);quiz.miss=true;quizStreak=0;say("おしい！ つぎは できるよ！",null,$("himariCheer"));
     cheer([["h","おしい！ つぎは できるよ！"],["p","こっちかな？ ピヨ！"]],2000,"cheer");
     document.querySelectorAll(".choice").forEach(b=>{if(b.textContent===k){b.classList.remove("hintme");void b.offsetWidth;b.classList.add("hintme");}});}
 }
@@ -5623,7 +5625,7 @@ $("installBtn").onclick=async()=>{sfx.tap();const ev=installEvt;if(!ev)return;in
 function updateOfflineState(){const el=$("offlineState");if(!el)return;
   const set=(t,ok)=>{el.textContent="電波なしの じゅんび："+t;el.classList.toggle("is-ready",!!ok);};
   if(!("serviceWorker" in navigator)||!window.caches){set("この ブラウザでは できません",false);return;}
-  caches.keys().then(ks=>{const k=ks.indexOf("preview-hiraland-1218-66b")>=0;
+  caches.keys().then(ks=>{const k=ks.indexOf("preview-hiraland-1218-66c")>=0;
     set(k?"できたよ（ネットが なくても ひらけます）":"まだ（ネットが ある ときに いちど ひらいてね）",k);}).catch(()=>set("かくにん できませんでした",false));}
 function closeAdult(){closeReset();const m=$("adultModal");if(m&&!m.hidden){m.hidden=true;stopSpeech();}}
 /* 1218-09 ひ17: なぞりの ふとさ と スタンプを けす（2かい かくにん） */
@@ -6013,7 +6015,7 @@ window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();
 })();
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-66b">しさくばん 1218-66b</div>
+<div id="previewBadge" aria-label="しさくばん 1218-66c">しさくばん 1218-66c</div>
 <style>
 
 #previewTests{position:fixed;z-index:2147483646;right:0;top:calc(50% + 80px);display:flex;flex-direction:column;align-items:flex-end;transform:translateY(-50%);gap:4px;pointer-events:none;max-width:calc(100vw - 16px)}
