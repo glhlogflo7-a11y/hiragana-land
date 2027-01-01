@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-66">
+<meta name="app-version" content="1218-67">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1328,6 +1328,14 @@ body.table-back #ov.listen-table .pop{padding-bottom:calc(66px + env(safe-area-i
 .quiz-coin-icons svg,.quiz-coin-icons img{width:25px;height:25px}
 @media (prefers-reduced-motion:reduce){.listen-slot.just{animation:none}.listen-plus{animation:listenPlus 1.3s ease-out forwards}}
 </style>
+<style id="chance67">
+.ca-i.chance{filter:drop-shadow(0 0 10px #fff36a) drop-shadow(0 0 22px #ffd21a) drop-shadow(0 0 34px #ffe98a);animation:caChanceSway 1.5s ease-in-out infinite;}
+@keyframes caChanceSway{0%,100%{translate:0 0;rotate:0deg;}25%{translate:3px -8px;rotate:5deg;}75%{translate:-3px -8px;rotate:-5deg;}}
+.ca-i.chance::after{content:"";position:absolute;left:50%;top:42%;width:calc(var(--u)*210);height:calc(var(--u)*210);margin-left:calc(var(--u)*-105);margin-top:calc(var(--u)*-105);pointer-events:none;background:radial-gradient(circle,rgba(255,246,170,.85) 0 18%,rgba(255,214,40,.45) 42%,rgba(255,214,40,0) 70%);animation:caChanceHalo 1.2s ease-in-out infinite;z-index:0;}
+.ca-i.chance::before{content:"✦";position:absolute;left:50%;top:-6%;transform:translate(-50%,-50%);font-size:calc(var(--u)*72);color:#ffb300;text-shadow:0 0 6px #fff, 0 0 12px #ff8f00, 0 0 18px #ffe36a, calc(var(--u)*70) calc(var(--u)*40) 0 #ffd21a, calc(var(--u)*-72) calc(var(--u)*48) 0 #fff4a8, calc(var(--u)*78) calc(var(--u)*-10) 0 #fff, calc(var(--u)*-64) calc(var(--u)*-16) 0 #ffe36a, calc(var(--u)*20) calc(var(--u)*110) 0 #ffd21a, calc(var(--u)*-16) calc(var(--u)*120) 0 #fff7c2;pointer-events:none;animation:caChanceSpark .8s ease-in-out infinite;z-index:6;}
+@keyframes caChanceHalo{0%,100%{opacity:.55;transform:scale(.92);}50%{opacity:1;transform:scale(1.12);}}
+@keyframes caChanceSpark{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.75) rotate(0deg);}50%{opacity:1;transform:translate(-50%,-50%) scale(1.25) rotate(25deg);}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1713,7 +1721,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-66";
+const VERSION="1218-67";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -2396,7 +2404,47 @@ const caArmY=d=>CA_FIT.armBack+(CA_FIT.armFront-CA_FIT.armBack)*d;
 const caArmS=d=>CA_FIT.armSBack+(CA_FIT.armSFront-CA_FIT.armSBack)*d;
 const caIY=i=>caDepY(CA_SLOT[i][1],false),caPX=n=>CA_SLOT[Math.max(0,Math.min(CA.N-1,Math.round(n)))][0];
 let ca=null;const caImg={};
-function caRec(){let r=save.cat;if(!r||typeof r!=="object"||Array.isArray(r))r=save.cat={};r.s=Math.min(CA.STAMP,Math.max(0,Math.floor(+r.s||0)));r.n=Math.max(0,Math.floor(+r.n||0));return r;}
+
+/* 1218-67: 5かい つづけて はずれたら チャンス。あたるまで 2かいに 1かい */
+let caChancePreview=null,caChanceAnnounce="";
+function caChanceOn(){if(caChancePreview!==null)return !!caChancePreview;const r=caRec();return !!r.ch||r.ms>=5;}
+function caChanceP(){return caChanceOn()?0.5:0.25;}
+window.caChanceP=caChanceP;
+function caChanceMiss(){
+  const r=caRec();
+  const before=!!r.ch||r.ms>=5;
+  r.ms=Math.max(0,Math.floor(+r.ms||0))+1;
+  if(r.ms>=5)r.ch=1;
+  store();
+  const started=!before&&(!!r.ch||r.ms>=5);
+  caChancePaint();
+  if(started&&caChancePreview===null){
+    const k=ca&&ca.od?ca.od:"";
+    // はずれの こえの あとに いう（say は まえの こえを とめるので）
+    caChanceAnnounce="チャンス！ "+k+" が キラキラ ひかってるよ！ いまなら とりやすいよ！";
+  }
+}
+function caChanceWin(){
+  const r=caRec();
+  r.ms=0;r.ch=0;store();
+  if(caChancePreview!==null)caChancePreview=false;
+  caChancePaint();
+}
+function caChancePaint(){
+  const on=caChanceOn();
+  document.body.classList.toggle("ca-chance", on);
+  if(ca&&!ca.is3d){
+    ca.it.forEach(o=>{if(o&&o.e)o.e.classList.toggle("chance", on&&o.k===ca.od);});
+  }
+  if(typeof ca3!=="undefined"&&ca3&&typeof ca3.setChance==="function")ca3.setChance(on);
+}
+function caChanceEnter(){
+  caChancePaint();
+  if(!caChanceOn()||!ca)return;
+  const k=ca.od||"";
+  setTimeout(()=>{if(ca&&current==="catch"&&caChanceOn())say("チャンス！ "+k+" が ひかってるよ");}, 1800);
+}
+function caRec(){let r=save.cat;if(!r||typeof r!=="object"||Array.isArray(r))r=save.cat={};r.s=Math.min(CA.STAMP,Math.max(0,Math.floor(+r.s||0)));r.n=Math.max(0,Math.floor(+r.n||0));r.ms=Math.max(0,Math.floor(+r.ms||0));r.ch=r.ch?1:0;if(r.ms>=5)r.ch=1;return r;}
 /* けいひんの 字: まえに 見えている 字・すぐ前に こえに 出した 字と、よくない 組に ならない 字だけ。を と お は おなじ 音なので いっしょに 出さない */
 function caPick(vis,nui){const no=k=>!vis.includes(k)&&!(k==="を"&&vis.includes("お"))&&!(k==="お"&&vis.includes("を")),h=[...new Set(vis.concat(ngTg))];
   if(nui){const N=Object.keys(CA_PIC.nui).filter(no);return (Math.random()<CA.HIMA&&N.includes("ひ")&&ngPick(["ひ"],h))||ngPick(N,h);}const got=coRec().got,F=KANA.filter(no),w=Math.random()<.3?weakList().filter(no):[],n=Math.random()<.6?F.filter(k=>!got[k]):[];
@@ -2916,7 +2964,7 @@ function caStep(g,dt){const F=CA_FIT,T=CA.T,o=g.cur,iy=o?o.hy:caDepY(g.d),y0=caA
   for(const q of g.it)if(q&&q.in>0)q.in=Math.max(0,q.in-dt);
   if(g.st==="move"){const h=g.paid?(g.hold||{}):{};g.x+=((h.r?1:0)-(h.l?1:0))*280*dt;g.d+=((h.dn?1:0)-(h.u?1:0))*.72*dt;g.x=Math.max(F.xmin,Math.min(F.xmax,g.x));g.d=Math.max(0,Math.min(1,g.d));g.y=caArmY(g.d);}
   else if(g.st==="down"){const t=Math.min(1,g.t/T.down),tx=o?o.x+g.off:g.x;g.y=g.y0+(y1-g.y0)*es(t);g.x=g.x0+(tx-g.x0)*es(Math.min(1,t*1.6));if(o)g.d=g.ad+(o.d-g.ad)*es(Math.min(1,t*1.6));if(t>=1){g.st="grab";g.t=0;g.shut=true;ev="shut";}}
-  else if(g.st==="grab"){if(g.t>=T.grab){g.st="up";g.t=0;if(o){g.dx=o.x-g.x;const R=Math.random;g.slip=!(R()<CA.P[o.nui?"nui":"cap"]);const lucky=!g.slip&&R()<.30;if(lucky)g.slip=true;if(g.slip)g.sp=cavPlan(caPlanSlip(g,o),lucky);}else{g.slip=true;g.fell=2;}}}
+  else if(g.st==="grab"){if(g.t>=T.grab){g.st="up";g.t=0;if(o){g.dx=o.x-g.x;const R=Math.random;g.slip=!(R()<caChanceP());const lucky=!g.slip&&R()<.30;if(lucky)g.slip=true;if(g.slip)g.sp=cavPlan(caPlanSlip(g,o),lucky);}else{g.slip=true;g.fell=2;}}}
   else if(o&&g.sp&&(g.st==="up"||g.st==="carry"||g.st==="slipout"||g.st==="slipdrop")){ev=caSlipStep(g,o,dt);}
   else if(g.st==="up"){const t=Math.min(1,g.t/T.up);g.y=y1+(g.y0-y1)*es(t);
     if(!o){if(t>=1){g.st="move";g.shut=false;g.t=0;ev="miss";}}
@@ -2951,7 +2999,7 @@ function caSetPraise(g,k){
 const CA_MISS="おしい！ もういっかい やってみよう！";
 let caLastPraise=-1;
 function caPickText(list){let i=Math.floor(Math.random()*list.length);if(list.length>1&&i===caLastPraise)i=(i+1+Math.floor(Math.random()*(list.length-1)))%list.length;caLastPraise=i;return list[i];}
-function caMissMsg(){caMsg("おしい！<br>もういっかい やってみよう！",2600);say(CA_MISS);}
+function caMissMsg(){caMsg("おしい！<br>もういっかい やってみよう！",2600);const ann=caChanceAnnounce;caChanceAnnounce="";if(ann)say(CA_MISS,()=>{if(ca&&caChanceOn())say(ann);});else say(CA_MISS);}
 function caPraiseHide(){const e=$("caPraise");if(e)e.hidden=true;document.querySelectorAll("#caConfetti").forEach(x=>x.remove());}
 function caPlacePraise(){
 const pe=$("caPraise"),ps=$("s-catch");
@@ -2990,7 +3038,7 @@ function caFront(g){if(!g||!g.it)return;if(g.is3d){if(ca3)ca3.arrangeTarget();re
  const ti=g.it.findIndex(o=>o&&o.k===g.od),fi=4;if(ti<0||ti===fi)return;
  [g.it[ti],g.it[fi]]=[g.it[fi],g.it[ti]];
  for(const j of [ti,fi]){const o=g.it[j];if(!o)continue;const sl=CA_SLOT[j],d=sl[1],yy=caDepY(d,o.nui);o.i=j;o.x=o.hx=sl[0];o.y=o.hy=yy;o.d=d;o.s=caDepS(d);}}
-function caTake(g){const k=g.cur.k,r=coRec(),c=caRec();r.got[k]=1;g.win=k===g.od;const add=g.win?CA.HIT:CA.GET;r.c=Math.min(CO_GET.max,r.c+add);if(g.win)c.s++;g.pend=g.win?1:0;g.pendCoins=add;/* 見せるのは カードが ひらいてから */c.n++;store();ngSeen(ngTarget(k));}
+function caTake(g){caChanceWin();const k=g.cur.k,r=coRec(),c=caRec();r.got[k]=1;g.win=k===g.od;const add=g.win?CA.HIT:CA.GET;r.c=Math.min(CO_GET.max,r.c+add);if(g.win)c.s++;g.pend=g.win?1:0;g.pendCoins=add;/* 見せるのは カードが ひらいてから */c.n++;store();ngSeen(ngTarget(k));}
 /* ---- 画面 ---- */
 /* 1218-59 試作: ことばカードの絵を、元ファイルを変えずに景品として表示する */
 const caWordCache=new Map();
@@ -3244,8 +3292,8 @@ function caOpen3D(g){
           onShut:()=>sfx.pop(),
           onTake:item=>{if(!ca)return;ca.cur=item;caTake(ca);},
           onLand:item=>{if(!ca)return;ca.cur=item;sfx.pop();caGot(ca);ca3UI();},
-          onMiss:()=>caMissMsg(),
-          onWrong:item=>{caFreeCancelVoice();caMissMsg();},
+          onMiss:()=>{caChanceMiss();caMissMsg();},
+          onWrong:item=>{caFreeCancelVoice();caChanceMiss();caMissMsg();},
           onBack:()=>{if(ca&&coN()<CA.COST)caDry(ca,400);ca3UI();}
         });
       }
@@ -3258,6 +3306,7 @@ function caOpen3D(g){
       ca3.resize();
       ca3.start();
       ca3UI();
+      if(typeof caChancePaint==="function")caChancePaint();
     }catch(_e){
       S.classList.remove("is3d");g.is3d=false;caOpen2D();
     }
@@ -3270,7 +3319,7 @@ function caOpen(){
   caInitShared();
   if(caCan3D()){
     const g=ca={it:Array(CA.N3).fill(null),st:"ready",is3d:true,i:0,p:0,n:0,x:700,y:0,d:.55,t:0,idle:0,said:0,miss:0,cur:null,raf:0,u:0,top:0,talk:0,tn:0,hold:{}};
-    caOpen3D(g);return;
+    caOpen3D(g);caChanceEnter();return;
   }
   S.classList.remove("is3d");caOpen2D();
 }
@@ -3278,15 +3327,122 @@ function caOpen2D(){caStop();const S=$("s-catch"),T=$("caTap");S.classList.remov
 
   caSnd();const g=ca={it:Array(CA.N).fill(null),st:"move",i:caStart(),p:0,n:0,x:700,y:0,d:.55,t:0,idle:0,said:0,miss:0,cur:null,raf:0,u:0,top:0,talk:0,tn:0,hold:{}};if(caRec().s>=CA.STAMP)caStamp(g);
   shuffle([...Array(CA.N).keys()]).forEach(i=>$("caIn").appendChild(caEl(caNew(g,i))));caOdai(g);caFront(g);T.dataset.m="";caOdShow();caNum();caStep(g,0);caLay();caBtn();if(coN()<CA.COST)caDry(g,300);
-  let a=performance.now();const lp=n=>{if(ca!==g)return;g.raf=requestAnimationFrame(lp);if(document.hidden){a=n;return;}const elapsed=Math.max(0,(n-a)/1000),dt=Math.min(.05,elapsed);if(dt<1/70)return;a=n;caTick(g,dt,elapsed);};g.raf=requestAnimationFrame(lp);}
+  let a=performance.now();const lp=n=>{if(ca!==g)return;g.raf=requestAnimationFrame(lp);if(document.hidden){a=n;return;}const elapsed=Math.max(0,(n-a)/1000),dt=Math.min(.05,elapsed);if(dt<1/70)return;a=n;caTick(g,dt,elapsed);};g.raf=requestAnimationFrame(lp);caChanceEnter();}
 function caSnd(){coOto();$("caOto").innerHTML=$("coOto").innerHTML;$("caOto").setAttribute("aria-label",$("coOto").getAttribute("aria-label"));}
 function caStop(){caFreeCancelVoice();if(typeof caBonus!=="undefined"&&caBonus)caBonusClear();if(typeof caCoinTimer!=="undefined")clearInterval(caCoinTimer);const timer2d=document.getElementById("ca2Timer");if(timer2d)timer2d.hidden=true;const pr=document.getElementById("caPraise");if(pr)pr.hidden=true;document.querySelectorAll("#caConfetti").forEach(x=>x.remove());if(ca3)ca3.stop();if(!ca)return;const g=ca;ca=null;cancelAnimationFrame(g.raf);clearTimeout(g.dt);clearTimeout(g.nt);clearTimeout(caMsg.t);clearTimeout(g.sq);g.it.forEach(o=>o&&o.e&&o.e.remove());if(caRec().s>=CA.STAMP){save.cat.s=0;addStamp(1);}}
+
+function caPile2DMeasure(o){
+  const img=o.e&&o.e.querySelector("img");
+  if(!img||!img.complete||!img.naturalWidth||!ca||!ca.u)return false;
+  const key=img.naturalWidth+"x"+img.naturalHeight+":"+(img.currentSrc||img.src).slice(-24);
+  if(o._pbKey===key&&o._pbS&&Math.abs(o._pbS-o.s)<0.001)return true;
+  try{
+    const c=o._pbC||(o._pbC=document.createElement("canvas"));
+    const w=img.naturalWidth,h=img.naturalHeight;c.width=w;c.height=h;
+    const g=c.getContext("2d",{willReadFrequently:true});g.clearRect(0,0,w,h);g.drawImage(img,0,0);
+    const d=g.getImageData(0,0,w,h).data;
+    let x0=w,y0=h,x1=-1,y1=-1;
+    for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>50){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;}
+    if(x1<x0)return false;
+    const ir=img.getBoundingClientRect(),er=o.e.getBoundingClientRect(),u=ca.u||1;
+    const sx=ir.width/w/u, sy=ir.height/h/u;
+    const left=(ir.left-er.left)/u+x0*sx, right=(ir.left-er.left)/u+(x1+1)*sx;
+    const top=(ir.top-er.top)/u+y0*sy, bot=(ir.top-er.top)/u+(y1+1)*sy;
+    o._pb={left,right,top,bot};o._pbKey=key;o._pbS=o.s;
+    return true;
+  }catch(e){return false;}
+}
+function caPile2DBox(o){
+  const m=o._pb||{left:-70*o.s,right:70*o.s,top:-150*o.s,bot:20*o.s};
+  const y=o.hy!=null?o.hy-(o.lift||0):o.y;
+  return {l:o.x+m.left,r:o.x+m.right,t:y+m.top,b:y+m.bot,m,y};
+}
+function caPile2DOverlap(a,c){
+  const A=caPile2DBox(a),C=caPile2DBox(c);
+  const ox=Math.min(A.r,C.r)-Math.max(A.l,C.l), oy=Math.min(A.b,C.b)-Math.max(A.t,C.t);
+  return ox>3&&oy>3?Math.min(ox,oy):0;
+}
+function caPile2DChute(o){
+  const B=caPile2DBox(o);
+  return B.l<455&&B.b>1160&&(o.d||0)>0.22;
+}
+function caPile2D(g,dt){
+  if(!g||g.is3d)return;
+  const items=g.it.filter(o=>o&&o.e&&o!==g.cur);
+  if(!items.length)return;
+  let ready=true;
+  for(const o of items){if(o.lift==null)o.lift=0;if(!caPile2DMeasure(o))ready=false;}
+  if(!ready)return;
+  g._p2t=(g._p2t||0)-dt;
+  if(g._p2t<=0){
+    g._p2t=0.30;
+    const placed=[];
+    const order=items.slice().sort((a,c)=>(a.lift||0)-(c.lift||0)||(a.d||0)-(c.d||0));
+    const fits=(t)=>{
+      const B=caPile2DBox(t);
+      if(B.l<150||B.r>930)return false;
+      if(caPile2DChute(t))return false;
+      for(const q of placed)if(caPile2DOverlap(t,q)>0)return false;
+      return true;
+    };
+    for(const o of order){
+      let best=null,bestD=1e9;
+      const d0=o.d||0;
+      for(let d=0;d<=1.001;d+=0.08){
+        for(let x=180;x<=900;x+=12){
+          const t={x,d,lift:0,s:caDepS(d),hy:caDepY(d,o.nui),_pb:o._pb,nui:o.nui};
+          // 大きさが おくゆきで かわるので、はかった はこの を あわせる
+          if(o._pb&&o._pbS){const k=t.s/o._pbS;t._pb={left:o._pb.left*k,right:o._pb.right*k,top:o._pb.top*k,bot:o._pb.bot*k};}
+          if(!fits(t))continue;
+          const dist=Math.abs(x-o.x)+Math.abs(d-d0)*180;
+          if(dist<bestD){bestD=dist;best=t;}
+        }
+      }
+      if(!best){
+        for(const c of placed){
+          for(const dx of [0,-18,18,-36,36]){
+            const t={x:c.x+dx,d:c.d,lift:0,s:caDepS(c.d),hy:caDepY(c.d,o.nui),_pb:o._pb,nui:o.nui};
+            if(o._pb&&o._pbS){const k=t.s/o._pbS;t._pb={left:o._pb.left*k,right:o._pb.right*k,top:o._pb.top*k,bot:o._pb.bot*k};}
+            const CB=caPile2DBox(c);
+            // 上の けいひんの したが、下の けいひんの うえ に のる
+            const wantBottom=CB.t-4;
+            const y=wantBottom-t._pb.bot;
+            t.lift=t.hy-y;
+            if(t.lift<0)t.lift=0;
+            const B=caPile2DBox(t);
+            if(B.l<150||B.r>930||B.t<500)continue;
+            if(caPile2DChute(t))continue;
+            let hit=false;
+            for(const q of placed)if(q!==c&&caPile2DOverlap(t,q)>0){hit=true;break;}
+            if(hit)continue;
+            const dist=Math.abs(t.x-o.x)+t.lift*0.4+40;
+            if(dist<bestD){bestD=dist;best=t;}
+          }
+        }
+      }
+      if(!best)best={x:o.x,d:o.d,lift:o.lift||0};
+      o._tx=best.x;o._td=best.d;o._tl=best.lift||0;
+      placed.push({x:best.x,d:best.d,lift:best.lift||0,hy:best.hy!=null?best.hy:caDepY(best.d,o.nui),s:best.s||caDepS(best.d),_pb:best._pb||o._pb,nui:o.nui});
+    }
+  }
+  const sp=220*Math.min(0.05,dt);
+  for(const o of items){
+    if(o._tx==null)continue;
+    const dx=o._tx-o.x; o.x+=Math.max(-sp,Math.min(sp,dx)); o.hx=o.x;
+    const dd=o._td-(o.d||0); o.d=(o.d||0)+Math.max(-sp/400,Math.min(sp/400,dd));
+    o.s=caDepS(o.d); o.hy=caDepY(o.d,o.nui);
+    const dl=o._tl-(o.lift||0); o.lift=(o.lift||0)+Math.max(-sp,Math.min(sp,dl));
+    if(o.lift<0.5)o.lift=0;
+    o.y=o.hy-(o.lift||0);
+  }
+}
+
 function caTick(g,dt,timerDt=dt){if(!$("caNone").hidden)return;
  if(!g.is3d&&g.st==="move"&&g.paid){g.remaining=Math.max(0,g.remaining-timerDt);if(g.remaining<=0)caDrop2D(g);else ca2TimerUI(g);}
  const was=g.idle;if(g.st==="move")g.idle+=dt;const ev=caStep(g,dt);
-  if(ev==="shut")sfx.pop();else if(ev==="take")caTake(g);else if(ev==="pop")sfx.pop();else if(ev==="miss"){caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="slip"){sfx.pop();}else if(ev==="back"){caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="luckyland"){caTake(g);sfx.pop();caGot(g);}else if(ev==="land")caGot(g);
+  if(ev==="shut")sfx.pop();else if(ev==="take")caTake(g);else if(ev==="pop")sfx.pop();else if(ev==="miss"){caChanceMiss();caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="slip"){sfx.pop();}else if(ev==="back"){caChanceMiss();caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="luckyland"){caTake(g);sfx.pop();caGot(g);}else if(ev==="land")caGot(g);
   if(g.st==="move"&&g.idle>CA.IDLE&&!g.said){g.said=1;if(!g.paid)guideSay(caAsk()+" スタートを おしてね");}
-  caDraw(g);if(ev||(was<=4&&g.idle>4)||g.st!==g.ls){g.ls=g.st;caBtn();}}
+  caPile2D(g,dt);caDraw(g);if(ev||(was<=4&&g.idle>4)||g.st!==g.ls){g.ls=g.st;caBtn();}}
 /* 「かに ゲット！」の カード（コインおとしと おなじ わく） */
 function caGot(g){const o=g.cur,k=o.k,word=caPrizeWord(k),w=word||k,n=[...w].length,rb=[...w+" ゲット！"],rm=(rb.length-1)/2,rs=Math.min(56,372/(n+4));
   $("caRb").innerHTML=rb.map((c,i)=>{const d=(i-rm)*rs;return `<span style="transform:translateY(calc(var(--u)*${(d*d/2160).toFixed(1)})) rotate(${(d/19).toFixed(1)}deg)">${c===" "?"&nbsp;":c}</span>`;}).join("");$("caRb").style.setProperty("--rs",rs);
