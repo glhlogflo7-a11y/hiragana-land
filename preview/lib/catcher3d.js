@@ -4,7 +4,7 @@ import * as THREE from "./three.module.min.js";
 const FLOOR_W = 3.0, FLOOR_D = 2.4, CAB_H = 2.55;
 const CHUTE = { x0: -1.42, x1: -0.72, z0: 0.48, z1: 1.12, cx: -1.07, cz: 0.80 };
 const PLAY = { xmin: -1.16, xmax: 1.16, zmin: -0.88, zmax: 0.88 };
-const CA3_SUCCESS_P = 1 / 2;
+const CA3_SUCCESS_P = 1 / 3;
 const HOME = { x: -1.07, z: 0.80 };
 const CLAW_TOP = 2.12, CLAW_DROP = 0.56, HIT_R = 1.00;
 const WORD_SIZE = 1.4; // 旧カプセルの直径に対する、ことばの絵の長辺
@@ -321,7 +321,7 @@ const ART = {
   col: ["#c2255c", "#1c62a0", "#835300", "#1c7046", "#6a3fa6", "#b8430c"]
 };
 const NUI_FILE = { "ひ": "himari", "ね": "neko", "く": "kuma", "う": "usagi", "わ": "wani", "い": "inu", "か": "kani", "き": "kirin", "さ": "sakana", "し": "sika", "ち": "cho", "ぬ": "nui", "へ": "hebi", "む": "musi", "ゆ": "yuki" };
-for (const k in NUI_FILE) ART.nui[k] = new URL("../img/g-catch-" + NUI_FILE[k] + ".webp", import.meta.url).href;
+for (const k in NUI_FILE) ART.nui[k] = new URL(k === "ひ" ? "../img/himari-60-256.webp" : "../img/g-catch-" + NUI_FILE[k] + ".webp", import.meta.url).href;
 
 const imgCache = new Map();
 function loadImg(src) {
@@ -491,6 +491,39 @@ function buildPrizeSprite(o, shadowTex, decoCap) {
     }
   });
   return { root, body: sp, badge: null, shadow: sh, src };
+}
+
+/* 1218-62: すべった景品は、とりだし口と壁をさけた場所で止まる */
+function slipSafe(x, z) {
+  return x >= -1.18 && x <= 1.18 && z >= -1.05 && z <= 1.00 &&
+    !(x < CHUTE.x1 + 0.29 && z > CHUTE.z0 - 0.23);
+}
+function slipPathSafe(a, b) {
+  if (!slipSafe(a[0], a[1]) || !slipSafe(b[0], b[1])) return false;
+  let lo = 0, hi = 1;
+  for (const [axis, limit, sign] of [[0, (CHUTE.x1 + 0.29), -1], [1, (CHUTE.z0 - 0.23), 1]]) {
+    const start = sign * (a[axis] - limit);
+    const delta = sign * (b[axis] - a[axis]);
+    if (Math.abs(delta) < 1e-12) {
+      if (start <= 0) return true;
+    } else {
+      const t = -start / delta;
+      if (delta > 0) lo = Math.max(lo, t);
+      else hi = Math.min(hi, t);
+    }
+  }
+  return lo >= hi;
+}
+function slipPose(p, angle, ground = 0) {
+  const b = p.body, cy = b.scale.y * 0.43;
+  const lift = ground * Math.abs(Math.sin(angle)) * b.scale.x * 0.22;
+  b.rotation.z = angle;
+  b.position.set(cy * Math.sin(angle), cy - cy * Math.cos(angle) + lift, 0);
+}
+function slipClearPose(p) {
+  p.body.rotation.z = 0;
+  p.body.position.set(0, 0, 0);
+  p.root.scale.set(1, 1, 1);
 }
 
 function buildClaw() {
@@ -973,6 +1006,15 @@ class Catcher3D {
 
   resetRound(missReset) {
     const s = this.state;
+    if (s.cur && s.slip && ["up", "carry", "slipout", "slipdrop"].includes(s.st)) {
+      const p = s.cur;
+      if (s.st === "slipdrop" && s.slipMotion) {
+        p.hx = s.slipMotion.end[0]; p.hz = s.slipMotion.end[1];
+      }
+      p.root.position.set(p.hx, 0, p.hz);
+      p.shadow.visible = true;
+      slipClearPose(p);
+    }
     s.st = "ready"; s.x = HOME.x; s.z = HOME.z; s.y = CLAW_TOP;
     s.open = 0.50; s.t = 0; s.idle = 0; s.hold = {}; s.remaining = 30;
     s.cur = null; s.win = false; s.slip = false; s.started = false; s.moved = false;
@@ -1029,15 +1071,172 @@ class Catcher3D {
     this.api.onStateChange("down");
   }
 
+  _planSlip(p) {
+    const R = Math.random, a = [p.hx, p.hz];
+    const direct = [];
+    const nearby = [];
+    const aims = [
+      [HOME.x, HOME.z],
+      [-0.36, 0.18],
+      [-0.36, 0.62],
+      [-0.85, 0.16]
+    ];
+    for (let j = 0; j < aims.length; j++) {
+      const aim = aims[j];
+      for (const f of [0.18, 0.26, 0.34, 0.42, 0.50, 0.60, 0.72]) {
+        const b = [a[0] + (aim[0] - a[0]) * f, a[1] + (aim[1] - a[1]) * f];
+        const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        if (d >= 0.20 && d <= 1.05 && slipPathSafe(a, b)) (j === 0 ? direct : nearby).push(b);
+      }
+    }
+    let choices = direct.length ? direct : nearby;
+    if (!choices.length) {
+      choices = [];
+      for (let i = 0; i < 16; i++) {
+        const ang = i * Math.PI / 8;
+        const b = [a[0] + Math.cos(ang) * 0.24, a[1] + Math.sin(ang) * 0.24];
+        if (slipPathSafe(a, b)) choices.push(b);
+      }
+    }
+    const target = choices.length ? choices[Math.floor(R() * choices.length)] : a.slice();
+    const carry = R() < 0.62;
+    return {
+      start: a, target, carry,
+      at: carry ? 0.30 + R() * 0.30 : 0.48 + R() * 0.32,
+      weak: R() < 0.5 ? -1 : 1,
+      elapsed: 0,
+      slide: 0.32 + R() * 0.16,
+      bounces: 0
+    };
+  }
+
+  _weightSlip(dt) {
+    const s = this.state, p = s.cur, plan = s.slipPlan;
+    const es = x => x * x * (3 - 2 * x);
+    plan.elapsed += dt;
+    const baseY = Math.max(0, s.y - holdOffset(p));
+    const w = es(Math.min(1, baseY / 0.40));
+    let sway = 0.085 * Math.sin(plan.elapsed * 5.8) * Math.exp(-0.30 * plan.elapsed);
+    if (s.st === "carry") sway += 0.060 * Math.sin(s.t * 7.2) * Math.exp(-1.4 * s.t);
+    sway *= w;
+
+    const carried = Math.hypot(s.x - plan.start[0], s.z - plan.start[1]);
+    const limit = Math.max(0.015, carried * 0.38);
+    if (Math.abs(sway) > limit) sway = Math.sign(sway) * limit;
+    const cx = this.camera.position.x - s.x, cz = this.camera.position.z - s.z;
+    const n = Math.hypot(cx, cz) || 1;
+    plan.rx = cz / n; plan.rz = -cx / n;
+
+    // 持ち上げはじめは、確認済みの移動線にそって少しずつ重さを出す
+    let ox = plan.rx * sway, oz = plan.rz * sway;
+    if (!slipPathSafe([s.x, s.z], [s.x + ox, s.z + oz])) {
+      let k = 0.5;
+      while (k > 0.05 && !slipPathSafe([s.x, s.z], [s.x + ox * k, s.z + oz * k])) k *= 0.5;
+      if (k <= 0.05) k = 0;
+      ox *= k; oz *= k; sway *= k;
+    }
+    s.weight = { x: ox, z: oz, y: -0.055 * w, angle: sway * 0.85, weak: 0 };
+    s.open = 0.08 + 0.14 * w;
+    s.weight.weak = 0.07 * w;
+    p.root.position.set(s.x + ox, Math.max(0, baseY - 0.17 * w), s.z + oz);
+    slipPose(p, -plan.weak * 0.25 * w + sway * 0.75);
+  }
+
+  _beginSlipOut() {
+    const s = this.state, p = s.cur, plan = s.slipPlan;
+    const R = Math.random;
+    const a = [p.root.position.x, p.root.position.z];
+    const dist = 0.12 + R() * 0.045;
+    let dir = plan.weak;
+    let end = [a[0] + plan.rx * dist * dir, a[1] + plan.rz * dist * dir];
+    if (!slipPathSafe(a, end)) {
+      dir = -dir;
+      end = [a[0] + plan.rx * dist * dir, a[1] + plan.rz * dist * dir];
+      if (!slipPathSafe(a, end)) end = a.slice();
+    }
+    // すべるあいだも、はこんでいた向きへ少しずつ進む
+    let drift = [0, 0];
+    const tx = plan.target[0] - plan.start[0], tz = plan.target[1] - plan.start[1];
+    const tl = Math.hypot(tx, tz);
+    if (tl > 0.001) {
+      for (const amount of [0.14, 0.10, 0.06]) {
+        const dx = tx / tl * amount, dz = tz / tl * amount;
+        const final = [end[0] + dx, end[1] + dz];
+        const away = Math.hypot(final[0] - plan.start[0], final[1] - plan.start[1]);
+        if (slipPathSafe([s.x, s.z], [s.x + dx, s.z + dz]) && slipPathSafe(a, final)) {
+          drift = [dx, dz];
+          if (away >= 0.19) break;
+        }
+      }
+    }
+    s.slipOut = {
+      drift, clawX: s.x, clawZ: s.z,
+      a, end, dir,
+      y: p.root.position.y,
+      drop: Math.min(0.17 + R() * 0.07, Math.max(0, p.root.position.y - 0.12)),
+      angle: p.body.rotation.z,
+      endAngle: -dir * (0.62 + R() * 0.16),
+      open: s.open,
+      weight: { ...s.weight }
+    };
+    s.st = "slipout"; s.t = 0;
+  }
+
   _releaseSlip() {
     const s = this.state, p = s.cur;
     if (!p) return;
-    s.st = "slipdrop"; s.t = 0; s.open = 0.28;
-    s.dropY = p.root.position.y; s.dropVy = 0;
-    s.slipX = p.root.position.x; s.slipZ = p.root.position.z;
-    s.slipFall = Math.max(0.35, Math.sqrt(2 * Math.max(0, s.dropY) / 6.2));
-    s.slipBounced = false;
-    s.slipPhase = s.slipCarry ? "carry" : "lift";
+    const R = Math.random;
+    s.st = "slipdrop"; s.t = 0;
+    const a = [p.root.position.x, p.root.position.z];
+    const plan = s.slipPlan;
+    let dx = a[0] - plan.start[0], dz = a[1] - plan.start[1];
+    let d = Math.hypot(dx, dz) || 1;
+    dx /= d; dz /= d;
+    let land = a.slice();
+    for (const dist of [0.05 + R() * 0.06, 0.03]) {
+      const b = [a[0] + dx * dist, a[1] + dz * dist];
+      if (slipPathSafe(a, b)) { land = b; break; }
+    }
+
+    let best = null, bestScore = Infinity;
+    for (let i = 0; i < 20; i++) {
+      const ang = R() * Math.PI * 2;
+      const dist = 0.15 + R() * 0.23;
+      const b = [land[0] + Math.cos(ang) * dist, land[1] + Math.sin(ang) * dist];
+      if (!slipPathSafe(land, b)) continue;
+      let crowd = 0;
+      for (const q of this.prizes) {
+        if (!q || q === p) continue;
+        {
+          const dx = Math.abs(b[0] - q.hx), dz = Math.abs(b[1] - q.hz);
+          if (dx < 0.65 && dz < 0.48) crowd += (0.65 - dx) * (0.48 - dz) * 5;
+        }
+      }
+      const score = crowd * 2.5 + R() * 0.45;
+      if (score < bestScore) { bestScore = score; best = b; }
+    }
+    if (!best) {
+      for (let i = 0; i < 16; i++) {
+        const ang = i * Math.PI / 8;
+        const b = [land[0] + Math.cos(ang) * 0.15, land[1] + Math.sin(ang) * 0.15];
+        if (slipPathSafe(land, b)) { best = b; break; }
+      }
+    }
+    const end = best || land.slice();
+    const g = 7.2, h = Math.max(0, p.root.position.y);
+    const v0 = s.slipOut ? s.slipOut.drop * 1.75 / plan.slide : 0;
+    const fall = (-v0 + Math.sqrt(v0 * v0 + 2 * g * h)) / g;
+    const bounce = Math.min(1.05, (v0 + g * fall) * (0.20 + R() * 0.05));
+    s.slipFall = fall;
+    s.slipMotion = {
+      a, land, end, h, fall, bounce, g,
+      v0, bounces: R() < 0.35 ? 1 : 2,
+      roll: 0.82 + R() * 0.22,
+      dir: Math.abs(end[0] - land[0]) > 0.02 ? Math.sign(end[0] - land[0]) : (R() < 0.5 ? -1 : 1),
+      spin: 0.85 + R() * 0.50,
+      initial: p.body.rotation.z,
+      clawY: s.y
+    };
   }
 
   resize() {
@@ -1296,14 +1495,8 @@ class Catcher3D {
       if (t >= 1) { s.st = "grab"; s.t = 0; this.api.onShut(); }
     } else if (s.st === "grab") {
       if (s.t === 0 && s.cur) {
-        const p = CA3_SUCCESS_P;
-        const R = Math.random;
-        s.slip = R() >= p;
-        s.slipCarry = false;
-        if (s.slip) {
-          s.slipCarry = R() >= 0.5;
-          s.slipAt = s.slipCarry ? 0.20 + R() * 0.45 : 0.35 + R() * 0.50;
-        }
+        s.slip = !(Math.random() < CA3_SUCCESS_P);
+        s.slipPlan = s.slip ? this._planSlip(s.cur) : null;
       }
       s.t += dt;
       const t = Math.min(1, s.t / DUR.grab);
@@ -1317,13 +1510,21 @@ class Catcher3D {
       const t = Math.min(1, s.t / DUR.up);
       s.y = clawDrop(s.cur) + (CLAW_TOP - clawDrop(s.cur)) * es(t);
       if (s.cur) {
-        const px = s.cur.hx + (s.x - s.cur.hx) * es(t);
-        const pz = s.cur.hz + (s.z - s.cur.hz) * es(t);
-        s.cur.root.position.set(px, Math.max(0, s.y - holdOffset(s.cur)), pz);
-        if (s.slip) {
-          const near = Math.max(0, Math.min(1, (t - (s.slipCarry ? 0.75 : s.slipAt - 0.25)) / 0.25));
-          s.cur.body.rotation.z = Math.sin(near * Math.PI * 0.5) * 0.20;
-          if (!s.slipCarry && t >= s.slipAt) this._releaseSlip();
+        const p = s.cur, plan = s.slip ? s.slipPlan : null;
+        if (plan) {
+          // すこし持ち上げてから、とりだし口のほうへはこぶ
+          const begin = 0.18;
+          const finish = plan.carry ? 1 : plan.at;
+          const f = es(Math.max(0, Math.min(1, (t - begin) / (finish - begin))));
+          const part = plan.carry ? 0.28 : 1;
+          s.x = plan.start[0] + (plan.target[0] - plan.start[0]) * f * part;
+          s.z = plan.start[1] + (plan.target[1] - plan.start[1]) * f * part;
+          this._weightSlip(dt);
+          if (!plan.carry && t >= plan.at) this._beginSlipOut();
+        } else {
+          const px = p.hx + (s.x - p.hx) * es(t);
+          const pz = p.hz + (s.z - p.hz) * es(t);
+          p.root.position.set(px, Math.max(0, s.y - holdOffset(p)), pz);
         }
       }
       if (s.st === "up" && t >= 1) {
@@ -1335,51 +1536,113 @@ class Catcher3D {
           if (!s.slip) this.api.onTake(s.cur.item);
         }
       }
+    } else if (s.st === "slipout") {
+      s.t += dt;
+      const p = s.cur, o = s.slipOut;
+      if (p && o) {
+        const u = Math.min(1, s.t / s.slipPlan.slide);
+        const q = 0.25 * u + 0.75 * u * u;
+        s.x = o.clawX + o.drift[0] * q;
+        s.z = o.clawZ + o.drift[1] * q;
+        p.root.position.set(
+          o.a[0] + (o.end[0] - o.a[0] + o.drift[0]) * q,
+          Math.max(0, o.y - o.drop * q),
+          o.a[1] + (o.end[1] - o.a[1] + o.drift[1]) * q
+        );
+        slipPose(p, o.angle + (o.endAngle - o.angle) * es(u));
+        s.open = o.open + (0.34 - o.open) * es(u);
+        s.weight = { ...o.weight, weak: o.weight.weak + 0.13 * es(u) };
+        if (u >= 1) this._releaseSlip();
+      } else {
+        s.st = "return"; s.t = 0; s.x0 = s.x; s.z0 = s.z;
+      }
     } else if (s.st === "slipdrop") {
       s.t += dt;
       s.open = Math.min(0.48, s.open + dt * 1.6);
-      s.dropVy += 6.2 * dt;
-      s.dropY -= s.dropVy * dt;
-      const p = s.cur;
-      if (p) {
-        const f = es(Math.min(1, s.t / s.slipFall));
-        p.root.position.x = s.slipX + (p.hx - s.slipX) * f;
-        p.root.position.z = s.slipZ + (p.hz - s.slipZ) * f;
-        p.body.rotation.z = 0.20 * (1 - f) + Math.sin(s.t * 12) * 0.08 * (1 - f);
-        if (s.dropY <= 0) {
-          s.dropY = 0;
+      const p = s.cur, m = s.slipMotion;
+      if (p && m) {
+        s.y = m.clawY + (CLAW_TOP - m.clawY) * es(Math.min(1, s.t / Math.max(0.65, DUR.up * (CLAW_TOP - m.clawY) / (CLAW_TOP - clawDrop(p)))));
+        const initialWeight = s.slipOut.weight;
+        const t0 = s.t;
+        const damp = Math.exp(-t0 * 3.8);
+        s.weight = {
+          x: initialWeight.x * damp * Math.cos(t0 * 7),
+          z: initialWeight.z * damp * Math.cos(t0 * 7),
+          y: initialWeight.y * damp * Math.cos(t0 * 12) + 0.16 * Math.sin(t0 * 11) * damp,
+          angle: initialWeight.angle * damp * Math.cos(t0 * 7),
+          weak: initialWeight.weak * damp
+        };
+        const time = s.t;
+        if (time < m.fall) {
+          const f = time / m.fall;
+          s.dropY = Math.max(0, m.h - m.v0 * time - 0.5 * m.g * time * time);
+          p.root.position.set(m.a[0] + (m.land[0] - m.a[0]) * f, s.dropY, m.a[1] + (m.land[1] - m.a[1]) * f);
+          slipPose(p, m.initial + (-s.slipOut.dir * 0.95 - m.initial) * (0.45 * f + 0.55 * f * f));
+        } else {
+          const after = time - m.fall;
+          const b1 = 2 * m.bounce / m.g;
+          const v2 = m.bounce * 0.38;
+          const b2 = 2 * v2 / m.g;
+          let y = 0;
+          if (after < b1) y = Math.max(0, m.bounce * after - 0.5 * m.g * after * after);
+          else if (m.bounces === 2 && after < b1 + b2) {
+            const q = after - b1;
+            y = Math.max(0, v2 * q - 0.5 * m.g * q * q);
+          }
+          const u = Math.min(1, after / m.roll);
+          const f = 1 - (1 - u) * (1 - u);
           p.shadow.visible = true;
-          if (!s.slipBounced && s.dropVy > 0) {
-            s.slipBounced = true;
-            s.dropVy = -Math.min(1.35, s.dropVy * 0.28);
+          p.root.position.set(m.land[0] + (m.end[0] - m.land[0]) * f, y, m.land[1] + (m.end[1] - m.land[1]) * f);
+          let angle;
+          const landAngle = -s.slipOut.dir * 0.95;
+          if (u < 0.30) {
+            angle = landAngle + (m.dir * m.spin - landAngle) * es(u / 0.30);
           } else {
+            const q = (u - 0.30) / 0.70;
+            angle = m.dir * m.spin * Math.cos(q * Math.PI * 1.5) * Math.pow(1 - q, 1.25);
+          }
+          slipPose(p, angle, 1 - Math.min(1, y / 0.12));
+          const hit = t => t >= 0 && t < 0.15 ? Math.sin(Math.PI * t / 0.15) : 0;
+          const squash = 0.14 * hit(after) + 0.055 * hit(after - b1) +
+            (m.bounces === 2 ? 0.025 * hit(after - b1 - b2) : 0);
+          p.root.scale.set(1 + squash * 0.8, 1 - squash, 1);
+          if (u >= 1) {
+            p.hx = m.end[0]; p.hz = m.end[1];
             p.root.position.set(p.hx, 0, p.hz);
-            p.body.rotation.z = 0;
+            slipClearPose(p);
+            s.dropY = 0; s.dropVy = 0;
             const item = p.item;
             s.cur = null; s.miss++;
             s.st = "return"; s.t = 0; s.x0 = s.x; s.z0 = s.z;
             this.api.onWrong(item);
           }
         }
-        p.root.position.y = s.dropY;
       } else {
         s.st = "return"; s.t = 0; s.x0 = s.x; s.z0 = s.z;
       }
     } else if (s.st === "carry") {
       s.t += dt;
       const t = Math.min(1, s.t / DUR.carry);
-      s.x = s.x0 + (HOME.x - s.x0) * es(t);
-      s.z = s.z0 + (HOME.z - s.z0) * es(t);
-      s.y = CLAW_TOP;
-      if (s.cur) {
-        s.cur.root.position.set(s.x, s.y - holdOffset(s.cur), s.z);
-        s.cur.body.rotation.z = s.slip ? 0.12 + Math.sin(t * Math.PI * 3) * 0.12 : Math.sin(t * Math.PI * 2) * 0.08;
-      }
-      if (s.cur && s.slip && t >= s.slipAt) {
-        this._releaseSlip();
-      } else if (t >= 1) {
-        s.st = "open"; s.t = 0; s.dropVy = 0;
-        if (s.cur) { s.dropY = s.cur.root.position.y; s.cur.body.rotation.z = 0; }
+      if (s.cur && s.slip && s.slipPlan) {
+        const plan = s.slipPlan;
+        const f = es(Math.min(1, t / plan.at));
+        s.x = s.x0 + (plan.target[0] - s.x0) * f;
+        s.z = s.z0 + (plan.target[1] - s.z0) * f;
+        s.y = CLAW_TOP;
+        this._weightSlip(dt);
+        if (t >= plan.at) this._beginSlipOut();
+      } else {
+        s.x = s.x0 + (HOME.x - s.x0) * es(t);
+        s.z = s.z0 + (HOME.z - s.z0) * es(t);
+        s.y = CLAW_TOP;
+        if (s.cur) {
+          s.cur.root.position.set(s.x, s.y - holdOffset(s.cur), s.z);
+          s.cur.body.rotation.z = Math.sin(t * Math.PI * 2) * 0.08;
+        }
+        if (t >= 1) {
+          s.st = "open"; s.t = 0; s.dropVy = 0;
+          if (s.cur) { s.dropY = s.cur.root.position.y; s.cur.body.rotation.z = 0; }
+        }
       }
     } else if (s.st === "open") {
       s.t += dt;
@@ -1414,11 +1677,33 @@ class Catcher3D {
     /* ガントリー・爪・ケーブル更新 */
     this.bridge.position.z = s.z;
     this.trolley.position.set(s.x, 2.35, s.z);
-    const cableLen = Math.max(0.06, 2.34 - (s.y + 0.18));
+    const weighted = s.slip && s.cur && s.weight && ["up", "carry", "slipout", "slipdrop"].includes(s.st);
+    const wv = weighted ? s.weight : null;
+    const clawX = s.x + (wv ? wv.x : 0);
+    const clawY = s.y + (wv ? wv.y : 0);
+    const clawZ = s.z + (wv ? wv.z : 0);
+    const cableLen = wv
+      ? Math.max(0.06, Math.hypot(clawX - s.x, 2.34 - (clawY + 0.18), clawZ - s.z))
+      : Math.max(0.06, 2.34 - (s.y + 0.18));
     this.cable.scale.set(1, cableLen, 1);
-    this.cable.position.set(s.x, s.y + 0.18 + cableLen / 2, s.z);
-    this.clawGroup.position.set(s.x, s.y, s.z);
-    for (const arm of this.prongs) arm.rotation.z = s.open;
+    this.cable.position.set((s.x + clawX) / 2, (2.34 + clawY + 0.18) / 2, (s.z + clawZ) / 2);
+    if (!wv) this.cable.position.set(s.x, s.y + 0.18 + cableLen / 2, s.z);
+    if (wv) {
+      this.cable.quaternion.setFromUnitVectors(
+        new THREE.Vector3(0, 1, 0),
+        new THREE.Vector3(s.x - clawX, 2.34 - (clawY + 0.18), s.z - clawZ).normalize()
+      );
+    } else this.cable.quaternion.identity();
+    this.clawGroup.position.set(clawX, clawY, clawZ);
+    this.clawGroup.rotation.set(0, 0, 0);
+    if (wv) {
+      // カメラから見た横方向に、つめ全体をゆらす
+      const rx = s.slipPlan.rx, rz = s.slipPlan.rz;
+      this.clawGroup.rotation.set(-rz * wv.angle, 0, rx * wv.angle);
+    }
+    this.prongs.forEach((arm, i) => {
+      arm.rotation.z = s.open + (wv ? wv.weak * (i === (s.slipPlan.weak > 0 ? 0 : 1) ? 1 : 0.25) : 0);
+    });
 
     /* 床の狙い影・リング */
     this.aimGroup.position.set(s.x, 0.024, s.z);

@@ -13,8 +13,8 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-59">
-<title>ひらがなランド しさくばん 1218-59</title>
+<meta name="app-version" content="1218-62">
+<title>ひらがなランド しさくばん 1218-62</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -147,7 +147,8 @@ body.theme-yumekawa .trow-btn .now{background:#E879F9}
 /* 1218-12 ひ19: あ行5文字 かきじゅん番号・やじるし・おてほん さいせい（Geminiの差分メモ） */
 .trace-order-svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;border-radius:24px;transition:opacity .2s ease}
 .trace-order-svg.is-hidden{opacity:0}
-#pad.is-demo-dim{opacity:.32;transition:opacity .2s ease}
+/* 1218-60 ひ56: おてほんの あいだは、じぶんの せん（drawPad）と まる・キラキラを かくす。うごきは とめないので、もどした ときに もういちど でない */
+.padwrap.is-demo .result,.padwrap.is-demo .trace-spark-layer{visibility:hidden}
 .tr-btns .btn.demo{background:#BAE6FD;color:#38220F}
 .tr-btns .btn.demo.is-playing{background:#FDE68A;color:#38220F}
 .tr-btns .btn.demo[hidden]{display:none}
@@ -158,7 +159,7 @@ body.theme-yumekawa .trow-btn .now{background:#E879F9}
  .tr-btns.has-demo .btn{padding:11px 2px;font-size:14px}
 }
 @media (prefers-reduced-motion:reduce){
- .trace-order-svg,#pad.is-demo-dim{transition:none}
+ .trace-order-svg{transition:none}
 }
 /* 1218-17 ひ25 合体案A: ことばの えカード・ひかる ほしの おてほん・えの ボタン */
 .tr-head{gap:8px;align-items:stretch}
@@ -701,18 +702,18 @@ body.is-home{background:#5DB51E}body.is-home #app{max-width:none;background:none
 .hz.is-land{background:linear-gradient(rgb(14,120,222),rgb(40,150,238) 40%,rgb(120,200,250) 80%,rgb(175,225,252) 99%,transparent 99%) 0 0/100% calc(var(--ls,.4)*150px) no-repeat,linear-gradient(rgb(20,120,190),rgba(20,165,205,.95) 40%,rgba(30,165,190,0)) 0 calc(var(--ls,.4)*148px)/100% calc(var(--ls,.4)*120px) no-repeat,url(img/t-grass.webp) 0 0/240px 200px}
 .hz>*,.hz>#homeTopSlot>.top>*{position:absolute;box-sizing:border-box}
 .hz button{-webkit-tap-highlight-color:transparent}
-.hz-bg{background:url(img/t-bgp-34.webp) 0 0/100% 100% no-repeat}
-.hz-bg2{background:url(img/t-bgp-34.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);pointer-events:none}
-.hz-bx{background:url(img/t-bgp-34.webp) 0 0/100% 100% no-repeat;transform:scaleX(-1);pointer-events:none}.hz-bx2{background:url(img/t-bgp-34.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);transform:scaleX(-1);pointer-events:none}.hz-bx3{background:url(img/t-bgx.webp) 0 0/100% 100% no-repeat;pointer-events:none}.hz-hana{background:url(img/t-hana.webp) 0 100%/auto 100% repeat-x;z-index:1;pointer-events:none}
-.hz.is-land .hz-bg{background-image:url(img/t-left-34.webp);z-index:1;pointer-events:none}
+.hz-bg{background:url(img/t-bgp-60.webp) 0 0/100% 100% no-repeat}
+.hz-bg2{background:url(img/t-bgp-60.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);pointer-events:none}
+.hz-bx{background:url(img/t-bgp-60.webp) 0 0/100% 100% no-repeat;transform:scaleX(-1);pointer-events:none}.hz-bx2{background:url(img/t-bgp-60.webp) 0 100% no-repeat;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%);transform:scaleX(-1);pointer-events:none}.hz-bx3{background:url(img/t-bgx.webp) 0 0/100% 100% no-repeat;pointer-events:none}.hz-hana{background:url(img/t-hana.webp) 0 100%/auto 100% repeat-x;z-index:1;pointer-events:none}
+.hz.is-land .hz-bg{background-image:url(img/t-left-60.webp);z-index:1;pointer-events:none}
 .hz.is-land .hz-bg2{background:url(img/t-right-34.webp) 0 0/100% 100% no-repeat;-webkit-mask:none;mask:none}
 .hz-logo{margin:0;pointer-events:none}.hz.is-land .hz-logo{background:url(img/t-logo.webp) center/contain no-repeat;z-index:2}
 .hz-girl{background:none;padding:0;z-index:2;border-radius:30px}
-.hz-bar{background:url(img/t-bar-34.webp) center/100% 100% no-repeat;z-index:2;pointer-events:none}
+.hz-bar{background:url(img/t-bar-60.webp) center/100% 100% no-repeat;z-index:2;pointer-events:none}
 .hz{--hc:var(--accent)}.theme-yumekawa .hz,.theme-yumekawa .setp{--hc:#E879F9}.setp{--hc:var(--accent)}
 .hz-b{padding:0;border:3px solid #fff;background:#fff center 40%/cover no-repeat;background-origin:border-box;box-shadow:0 0 0 2.5px var(--hc),0 4px 8px #0006;z-index:3}
-.hz-b.m1{background-image:url(img/tp-table-34.webp)}.hz-b.m2{background-image:url(img/tp-trace-34.webp)}.hz-b.m3{background-image:url(img/tp-quiz-34.webp)}.hz-b.m4{background-image:url(img/tp-asobi.webp)}.hz-b.m5{background-image:url(img/tp-book-34.webp)}.hz-b.m6{background-image:url(img/tp-weak-34.webp)}
-.hz.is-land .m1{background-image:url(img/tl-table-34.webp)}.hz.is-land .m2{background-image:url(img/tl-trace-34.webp)}.hz.is-land .m3{background-image:url(img/tl-quiz-34.webp)}.hz.is-land .m4{background-image:url(img/tl-asobi.webp)}.hz.is-land .m5{background-image:url(img/tl-book-34.webp)}.hz.is-land .m6{background-image:url(img/tl-weak-34.webp)}
+.hz-b.m1{background-image:url(img/tp-table-60.webp)}.hz-b.m2{background-image:url(img/tp-trace-60.webp)}.hz-b.m3{background-image:url(img/tp-quiz-60.webp)}.hz-b.m4{background-image:url(img/tp-asobi-60.webp)}.hz-b.m5{background-image:url(img/tp-book-60.webp)}.hz-b.m6{background-image:url(img/tp-weak-60.webp)}
+.hz.is-land .m1{background-image:url(img/tl-table-60.webp)}.hz.is-land .m2{background-image:url(img/tl-trace-60.webp)}.hz.is-land .m3{background-image:url(img/tl-quiz-60.webp)}.hz.is-land .m4{background-image:url(img/tl-asobi-60.webp)}.hz.is-land .m5{background-image:url(img/tl-book-60.webp)}.hz.is-land .m6{background-image:url(img/tl-weak-60.webp)}
 .hz-b:active,.hz-prize:active,.hz-star:active,.zk-k:active,.hz-sign:active{transform:translateY(2px) scale(.985)}
 .hz button:focus-visible{outline:4px solid #38220F;outline-offset:1px}
 .hz-zk{display:flex;align-items:center;gap:3px;background:linear-gradient(#FFF6D8,#FBE3A6);border:2.5px solid #fff;box-shadow:0 0 0 2px var(--hc),0 3px 6px #0005;border-radius:99px;z-index:3}
@@ -1121,6 +1122,39 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
 .ca-i.word b.t{font-size:calc(var(--u)*82)!important;transform:none}
 #caIn .ca-p,#caIn .ca-ps{display:none}
 @media(max-width:340px){.ca-i.word b.t{font-size:calc(var(--u)*84)!important}}
+/* 1218-60: 小さい 画面で「のこり○びょう」と 見る むきの ボタンが 重ならない・ボタンの 字を 1行に */
+@media (max-width:340px){
+ #s-catch.is3d #ca3Badge.s1{font-size:10px;padding:3px 3px;left:4px}
+ #s-catch.is3d #ca3Cams{right:4px;gap:2px}
+ #s-catch.is3d #ca3Cams button{padding:3px 4px;font-size:10px}
+ #s-catch.is3d #ca3Start b{font-size:16px;white-space:nowrap}
+ #s-catch.is3d #ca3Start small{font-size:10px;white-space:nowrap}
+ #s-catch.is3d .ca3-gl{font-size:10.5px;letter-spacing:-.04em;white-space:nowrap}
+}
+@media (min-width:341px) and (max-width:380px){#s-catch.is3d #ca3Start.wait b{font-size:17px;white-space:nowrap}}
+@media (orientation:landscape) and (max-width:820px){
+ #s-catch.is3d.land #ca3Badge.s1{font-size:10.5px;padding:3px 4px;left:4px}
+ #s-catch.is3d.land #ca3Cams{right:4px;gap:2px}
+ #s-catch.is3d.land #ca3Cams button{padding:3px 5px;font-size:10px}
+}
+
+/* 1218-60: 新しいひまりちゃんと、はなすときの動き */
+.himari-talk-body{transform-box:fill-box;transform-origin:50% 90%;transition:transform .12s ease-out}
+.himari-wrap.mouth-open .himari-talk-body{transform:translateY(-2.5%) scale(1.035)}
+:where(.himari-wrap.himari-happy,.himari-wrap.himari-cheer,.himari-wrap.is-spin)>svg{animation:himariHappy60 .65s ease 2}
+.cheer.on .himari-wrap>svg{animation:hop .7s ease 2}
+.cheer.on.is-long .himari-wrap>svg{animation:hop .7s ease 4}
+#homeFlowers{position:absolute;left:0;top:85.256%;width:147.6519%;height:57.6923%;max-width:none;pointer-events:none;z-index:1}.hz.is-land #homeFlowers{display:none}#homeGirl{display:block;border:0;overflow:visible;background:none}
+#homeHimari{position:absolute;left:-7%;top:62%;width:127.5%;height:auto;aspect-ratio:1;filter:drop-shadow(0 4px 4px rgba(40,60,20,.28));pointer-events:none}
+.hz.is-land #homeHimari{left:-17.5%;top:18%;width:126.5%}
+@keyframes himari60HomeBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+#homeHimari{animation:himari60HomeBob 2.6s ease-in-out infinite}
+@keyframes himariHappy60{0%,100%{transform:translateY(0) scale(1)}35%{transform:translateY(-7%) scale(1.04)}70%{transform:translateY(0) scale(.99)}}
+@media(prefers-reduced-motion:reduce){#homeHimari,.himari-wrap .himari-talk-body,.himari-wrap svg{animation:none!important;transition:none!important;transform:none!important}}
+
+/* 1218-60: ゲーム画面の長押しで文字選択やメニューが出ないようにする */
+html,body,body *,body *::before,body *::after{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body input,body textarea,body [contenteditable]:not([contenteditable="false"]),body [contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;-moz-user-select:text;user-select:text;-webkit-touch-callout:default}
 </style>
 </head>
 <body>
@@ -1174,7 +1208,7 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
     <div class="hz" id="hz">
       <i class="hz-bg" aria-hidden="true"></i><i class="hz-bg2" aria-hidden="true"></i><i class="hz-bx" aria-hidden="true"></i><i class="hz-bx2" aria-hidden="true"></i><i class="hz-bx3" aria-hidden="true"></i><i class="hz-hana" aria-hidden="true"></i>
       <h2 class="hz-logo" aria-label="ひらがなランド"></h2>
-      <button type="button" class="hz-girl" id="homeGirl" aria-label="ひまりちゃん。おすと おはなしするよ"></button>
+      <button type="button" class="hz-girl" id="homeGirl" aria-label="ひまりちゃん。おすと おはなしするよ"><span class="himari-wrap himari-normal" id="homeHimari"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-hidden="true"><g class="himari-talk-body"><image href="img/himari-60-512.webp" x="0" y="0" width="120" height="120" preserveAspectRatio="xMidYMid meet"/></g></svg></span><img id="homeFlowers" src="img/t-home-flowers-60.webp" alt="" draggable="false"></button>
       <i class="hz-bar" aria-hidden="true"></i>
       <button type="button" class="hz-b m1" data-go="table" aria-label="みる・きく。おすと よむよ"></button>
       <button type="button" class="hz-b m2" data-go="trow" aria-label="なぞる。ゆびで なぞるよ"></button>
@@ -1194,101 +1228,7 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
     </div>
     <div class="duo keep" aria-hidden="true">
       <div class="himari-wrap himari-normal" id="himariChar">
-  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-label="ひまりちゃん" role="img">
-    <defs><linearGradient id="hmHair" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#704222"/><stop offset="100%" stop-color="#4A250D"/></linearGradient><linearGradient id="hmSkin" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFF5EC"/><stop offset="100%" stop-color="#FFE7D4"/></linearGradient><linearGradient id="hmDress" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#FFD338"/><stop offset="100%" stop-color="#F59E0B"/></linearGradient></defs>
-    <!-- 後ろ髪（ツインテール） -->
-    <g class="hm-back-hair">
-      <circle cx="28" cy="65" r="13" fill="url(#hmHair)" stroke="#4A250D" stroke-width="2" />
-      <path d="M22 55 Q14 68 22 75 Q32 75 32 62 Z" fill="url(#hmHair)" />
-      <circle cx="31" cy="54" r="3.5" fill="#FF6B8B" />
-      <circle cx="92" cy="65" r="13" fill="url(#hmHair)" stroke="#4A250D" stroke-width="2" />
-      <path d="M98 55 Q106 68 98 75 Q88 75 88 62 Z" fill="url(#hmHair)" />
-      <circle cx="89" cy="54" r="3.5" fill="#38BDF8" />
-    </g>
-    <!-- 体・服 -->
-    <g class="hm-body">
-      <rect x="53" y="78" width="14" height="10" rx="4" fill="#FFE7D4" stroke="#4A250D" stroke-width="2" />
-      <path d="M26 84 Q20 78 18 72 C16 67 22 65 25 71 L33 80 Z" fill="#FFE7D4" stroke="#4A250D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M85 80 Q93 74 97 66 C100 62 105 66 101 72 C96 80 91 88 88 88 Z" fill="#FFE7D4" stroke="#4A250D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-      <path d="M38 84 Q38 80 44 80 L76 80 Q82 80 82 84 L80 110 Q80 114 60 114 Q40 114 40 110 Z" fill="url(#hmDress)" stroke="#4A250D" stroke-width="2" />
-      <path d="M48 80 Q60 88 72 80" fill="#FFFFFF" stroke="#4A250D" stroke-width="1.8" />
-      <circle cx="60" cy="86" r="3" fill="#FF5252" />
-      <circle cx="60" cy="99" r="3" fill="#92400E" />
-      <circle cx="60" cy="94" r="2" fill="#FBBF24" />
-      <circle cx="64" cy="97" r="2" fill="#FBBF24" />
-      <circle cx="62" cy="102" r="2" fill="#FBBF24" />
-      <circle cx="58" cy="102" r="2" fill="#FBBF24" />
-      <circle cx="56" cy="97" r="2" fill="#FBBF24" />
-    </g>
-    <!-- 顔 -->
-    <g class="hm-face-base">
-      <circle cx="60" cy="52" r="28" fill="url(#hmSkin)" stroke="#4A250D" stroke-width="2" />
-      <ellipse cx="39" cy="58" rx="5" ry="3" fill="#FF9E9E" opacity="0.75" />
-      <ellipse cx="81" cy="58" rx="5" ry="3" fill="#FF9E9E" opacity="0.75" />
-      <circle cx="31" cy="52" r="3.5" fill="#FFE7D4" stroke="#4A250D" stroke-width="1.5" />
-      <circle cx="89" cy="52" r="3.5" fill="#FFE7D4" stroke="#4A250D" stroke-width="1.5" />
-    </g>
-    <!-- 前髪 -->
-    <g class="hm-front-hair">
-      <path d="M32 40 C34 26 46 22 60 22 C74 22 86 26 88 40 C80 34 72 35 69 39 C62 34 56 34 53 39 C47 34 39 34 32 40 Z" fill="url(#hmHair)" stroke="#4A250D" stroke-width="2" stroke-linejoin="round" />
-      <path d="M40 37 Q46 28 51 34" fill="none" stroke="#8B5A2B" stroke-width="1.2" stroke-linecap="round" />
-      <path d="M70 37 Q76 28 81 34" fill="none" stroke="#8B5A2B" stroke-width="1.2" stroke-linecap="round" />
-    </g>
-    <!-- 表情1：ふつう -->
-    <g class="face-normal">
-      <path d="M43 44 Q49 41 53 45" fill="none" stroke="#4A250D" stroke-width="1.8" stroke-linecap="round" />
-      <path d="M67 45 Q71 41 77 44" fill="none" stroke="#4A250D" stroke-width="1.8" stroke-linecap="round" />
-      <ellipse cx="49" cy="51.5" rx="3.5" ry="4.5" fill="#361B09" />
-      <ellipse cx="71" cy="51.5" rx="3.5" ry="4.5" fill="#361B09" />
-      <circle cx="50" cy="49.5" r="1.4" fill="#FFFFFF" />
-      <circle cx="72" cy="49.5" r="1.4" fill="#FFFFFF" />
-      <circle cx="48" cy="53.5" r="0.7" fill="#FFFFFF" />
-      <circle cx="70" cy="53.5" r="0.7" fill="#FFFFFF" />
-      <path d="M59 56 Q60 54.5 61 56" fill="none" stroke="#4A250D" stroke-width="1.2" stroke-linecap="round" />
-      <path class="hm-mouth-c" d="M55 62 Q60 67 65 62" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
-      <g class="hm-mouth-o"><path d="M54.5 60.5 Q60 71 65.5 60.5 Q60 58 54.5 60.5 Z" fill="#FF6B8A" stroke="#4A250D" stroke-width="1.8" stroke-linejoin="round" /><ellipse cx="60" cy="65.6" rx="2.9" ry="1.6" fill="#FFB3C1" /></g>
-    </g>
-    <!-- 表情2：うれしい -->
-    <g class="face-happy">
-      <path d="M42 42 Q49 37 53 42" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
-      <path d="M67 42 Q71 37 78 42" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
-      <path d="M44 52 Q49 45 54 52" fill="none" stroke="#361B09" stroke-width="2.5" stroke-linecap="round" />
-      <path d="M66 52 Q71 45 76 52" fill="none" stroke="#361B09" stroke-width="2.5" stroke-linecap="round" />
-      <path d="M59 56 Q60 54.5 61 56" fill="none" stroke="#4A250D" stroke-width="1.2" stroke-linecap="round" />
-      <path d="M53 61 Q60 72 67 61 Z" fill="#FF5E62" stroke="#4A250D" stroke-width="1.8" stroke-linejoin="round" />
-      <path d="M55 61 Q60 65 65 61" fill="#FF9494" />
-    </g>
-    <!-- 表情3：おうえん -->
-    <g class="face-cheer">
-      <path d="M42 41 Q49 36 53 41" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
-      <path d="M67 41 Q71 36 78 41" fill="none" stroke="#4A250D" stroke-width="2" stroke-linecap="round" />
-      <ellipse cx="49" cy="51" rx="4" ry="5" fill="#361B09" />
-      <ellipse cx="71" cy="51" rx="4" ry="5" fill="#361B09" />
-      <circle cx="50.2" cy="49" r="1.5" fill="#FFFFFF" />
-      <circle cx="72.2" cy="49" r="1.5" fill="#FFFFFF" />
-      <circle cx="47.5" cy="53" r="0.9" fill="#FFFFFF" />
-      <circle cx="69.5" cy="53" r="0.9" fill="#FFFFFF" />
-      <path d="M59 56 Q60 54.5 61 56" fill="none" stroke="#4A250D" stroke-width="1.2" stroke-linecap="round" />
-      <ellipse cx="60" cy="63" rx="4.5" ry="5.5" fill="#FF5E62" stroke="#4A250D" stroke-width="1.5" />
-    </g>
-    <!-- ひまわりのヘアピン -->
-    <g class="himawari-pin">
-      <g class="himawari-spin">
-        <path d="M83 25 Q75 19 80 13 Q88 19 83 25 Z" fill="#4ADE80" stroke="#14532D" stroke-width="1.2" />
-        <path d="M88 15 Q95 8 100 15 Q93 21 88 15 Z" fill="#4ADE80" stroke="#14532D" stroke-width="1.2" />
-        <circle cx="94" cy="18" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
-        <circle cx="104" cy="22" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
-        <circle cx="104" cy="32" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
-        <circle cx="98" cy="38" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
-        <circle cx="88" cy="36" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
-        <circle cx="84" cy="28" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
-        <circle cx="88" cy="20" r="4" fill="#FFD338" stroke="#D97706" stroke-width="1.2" />
-        <circle cx="94" cy="28" r="5.5" fill="#78350F" stroke="#451A03" stroke-width="1.2" />
-        <circle cx="94" cy="28" r="2.5" fill="#B45309" />
-      </g>
-      <path d="M78 32 Q74 36 71 34" stroke="#FF5252" stroke-width="2" stroke-linecap="round" fill="none" />
-    </g>
-  </svg>
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" aria-label="ひまりちゃん" role="img"><g class="himari-talk-body"><image href="img/himari-60-512.webp" x="0" y="0" width="120" height="120" preserveAspectRatio="xMidYMid meet"/></g></svg>
       </div>
       <svg class="mascot" id="chickSvg" viewBox="0 0 120 120" aria-hidden="true">
         <ellipse cx="60" cy="112" rx="30" ry="5" fill="#000" opacity=".07"/>
@@ -1446,9 +1386,9 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
           <div id="ca3StepMsg">スタートを おして はじめよう！</div>
         </div>
         <div id="ca3Ctrl">
-          <div class="ca3-grp g1 dim" id="ca3G1"><div class="ca3-gl">よこ</div><div class="ca3-btns"><button type="button" id="ca3L" aria-label="ひだり">◀</button><button type="button" id="ca3R" aria-label="みぎ">▶</button></div><div class="ca3-sub">ながおし</div></div>
+          <div class="ca3-grp g1 dim" id="ca3G1"><div class="ca3-gl">よこ</div><div class="ca3-btns"><button type="button" id="ca3L" aria-label="ひだり">◀</button><button type="button" id="ca3R" aria-label="みぎ">▶</button></div></div>
           <button type="button" id="ca3Start" class="pulse"><b>スタート</b><small>あそぶ（1まい）</small></button>
-          <div class="ca3-grp g2 dim" id="ca3G2"><div class="ca3-gl">おく・てまえ</div><div class="ca3-btns"><button type="button" id="ca3U" aria-label="おくへ">▲</button><button type="button" id="ca3D" aria-label="てまえへ">▼</button></div><div class="ca3-sub">ながおし</div></div>
+          <div class="ca3-grp g2 dim" id="ca3G2"><div class="ca3-gl">おく・てまえ</div><div class="ca3-btns"><button type="button" id="ca3U" aria-label="おくへ">▲</button><button type="button" id="ca3D" aria-label="てまえへ">▼</button></div></div>
         </div>
       </div>
     </div>
@@ -1599,7 +1539,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-59";
+const VERSION="1218-62";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1620,32 +1560,7 @@ const STICKERS=["🐶","🐱","🐰","🐻","🐼","🐨","🦁","🐯","🐸","
 const STICKER_NAMES=["ひまり","ひよこ","にじ","はなまる","ほし","ひまわり","らいおん","とら","かえる","おさる","ぺんぎん","かめ","きつね","ぶた","うし","ねずみ","はむすたー","ゆにこーん","たこ","くじら","ちょうちょ","てんとうむし","すいか","つき","いちご","どーなつ","ろけっと","ふうせん","おうかん","とろふぃー"];
 const STICKER_LIST=[
 {id:'himari',name:'ひまり',svg:
-'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ひまり シール">'+
-'<ellipse cx="19" cy="45" rx="11" ry="13" fill="#8D5A3B" stroke="#38220F" stroke-width="2.6"/>'+
-'<ellipse cx="81" cy="45" rx="11" ry="13" fill="#8D5A3B" stroke="#38220F" stroke-width="2.6"/>'+
-'<circle cx="28" cy="39" r="5" fill="#F472B6" stroke="#38220F" stroke-width="2"/>'+
-'<circle cx="72" cy="39" r="5" fill="#60A5FA" stroke="#38220F" stroke-width="2"/>'+
-'<circle cx="50" cy="51" r="26" fill="#FCE0C8" stroke="#38220F" stroke-width="2.6"/>'+
-'<path d="M24 47 C24 27 40 21 50 21 C60 21 76 27 76 47 C72 41 66 36 60 39 C55 34 49 34 44 39 C38 35 30 39 24 47 Z" fill="#8D5A3B" stroke="#38220F" stroke-width="2.6" stroke-linejoin="round"/>'+
-'<g transform="translate(68,29)">'+
-'<ellipse cx="0" cy="-6" rx="3" ry="4.5" fill="#FACC15" stroke="#38220F" stroke-width="1.3"/>'+
-'<ellipse cx="0" cy="-6" rx="3" ry="4.5" transform="rotate(45)" fill="#FACC15" stroke="#38220F" stroke-width="1.3"/>'+
-'<ellipse cx="0" cy="-6" rx="3" ry="4.5" transform="rotate(90)" fill="#FACC15" stroke="#38220F" stroke-width="1.3"/>'+
-'<ellipse cx="0" cy="-6" rx="3" ry="4.5" transform="rotate(135)" fill="#FACC15" stroke="#38220F" stroke-width="1.3"/>'+
-'<ellipse cx="0" cy="-6" rx="3" ry="4.5" transform="rotate(180)" fill="#FACC15" stroke="#38220F" stroke-width="1.3"/>'+
-'<ellipse cx="0" cy="-6" rx="3" ry="4.5" transform="rotate(225)" fill="#FACC15" stroke="#38220F" stroke-width="1.3"/>'+
-'<ellipse cx="0" cy="-6" rx="3" ry="4.5" transform="rotate(270)" fill="#FACC15" stroke="#38220F" stroke-width="1.3"/>'+
-'<ellipse cx="0" cy="-6" rx="3" ry="4.5" transform="rotate(315)" fill="#FACC15" stroke="#38220F" stroke-width="1.3"/>'+
-'<circle cx="0" cy="0" r="3.8" fill="#78350F" stroke="#38220F" stroke-width="1.2"/>'+
-'</g>'+
-'<ellipse cx="40" cy="52" rx="3" ry="3.6" fill="#38220F"/>'+
-'<ellipse cx="60" cy="52" rx="3" ry="3.6" fill="#38220F"/>'+
-'<circle cx="41.1" cy="50.6" r="1.1" fill="#FFFFFF"/>'+
-'<circle cx="61.1" cy="50.6" r="1.1" fill="#FFFFFF"/>'+
-'<ellipse cx="32.5" cy="59.5" rx="4.8" ry="3" fill="#FDA4AF" opacity="0.75"/>'+
-'<ellipse cx="67.5" cy="59.5" rx="4.8" ry="3" fill="#FDA4AF" opacity="0.75"/>'+
-'<path d="M43 60 Q50 69 57 60 Z" fill="#FB7185" stroke="#38220F" stroke-width="2" stroke-linejoin="round"/>'+
-'</svg>'},
+'<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ひまり シール"><circle cx="50" cy="50" r="48" fill="#FFFDF2" stroke="#F2C94C" stroke-width="3"/><image href="img/himari-60-256.webp" x="5" y="5" width="90" height="90" preserveAspectRatio="xMidYMid meet"/></svg>'},
 {id:'hiyoko',name:'ひよこ',svg:
 '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ひよこ シール">'+
 '<ellipse cx="41" cy="80" rx="6.5" ry="4" fill="#F97316" stroke="#38220F" stroke-width="2.2"/>'+
@@ -1936,7 +1851,7 @@ function coSpin(g,k,then){const L=g.sl=coSlotPick(coCaps(g.w).map(o=>o.k),k),B=$
 function coOto(){$("coOto").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 18h9l12-10v32L14 30H5z" fill="#7a4a30"/>'+(save.sound?'<path d="M32 16q7 8 0 16M37 10q13 14 0 28" fill="none" stroke="#7a4a30" stroke-width="4" stroke-linecap="round"/>':'<path d="M32 18l12 12M44 18L32 30" fill="none" stroke="#d9365e" stroke-width="5" stroke-linecap="round"/>')+'</svg>';$("coOto").setAttribute("aria-label",save.sound?"おとを けす":"おとを だす");}
 /* 「べんきょうすると コインが もらえるよ」の 3つの 絵の ボタン（コインおとし・キャッチャー） */
 function coGoBtns(box){[["trace","trow","なぞる",CO_GET.trace],["quiz","quiz","クイズ",CO_GET.quiz],["whack","whack","もじあそび",CO_GET.whack]].forEach(([p,to,nm,n])=>{const b=document.createElement("button");b.type="button";b.dataset.to=to;b.setAttribute("aria-label",nm+"で コインを もらう");
-      b.innerHTML="<img class='b' alt='' src='img/tp-"+(p==="whack"?"asobi":p+"-34")+".webp'><span class='co-g'>"+coCoin().repeat(n)+"</span>";b.onclick=()=>{sfx.tap();if(to==="whack"&&(wnWho==="coin"||wnWho==="catch"))wnWho=wnPl;guideGo(to);go(to);guideGoAfter(to);};box.appendChild(b);});}
+      b.innerHTML="<img class='b' alt='' src='img/tp-"+(p==="whack"?"asobi":p)+"-60.webp'><span class='co-g'>"+coCoin().repeat(n)+"</span>";b.onclick=()=>{sfx.tap();if(to==="whack"&&(wnWho==="coin"||wnWho==="catch"))wnWho=wnPl;guideGo(to);go(to);guideGoAfter(to);};box.appendChild(b);});}
 let coZu=0;
 function coOpen(){coStop();$("coCard").hidden=$("coNone").hidden=true;$("coSt").classList.remove("on");$("coF1").classList.remove("on");$("coF2").classList.remove("on");
   const T=$("coTapB"),S=$("s-coin");if(!T.firstChild){const im=(c,n)=>"<img alt='' class='"+c+"' src='"+(CO_PIC[n]||"")+"'>";
@@ -2059,12 +1974,12 @@ window.addEventListener("resize",()=>{if(co)requestAnimationFrame(coSize);});
    ・アームは ひとりでに 左右へ うごき、けいひんの 上で すこし 止まる。大きい ボタンを 1回 おすと、いちばん 近い 1こを つかむ
    ・おだい「かにの、カ！ どこかな？」を こえと 字で 出す。おだいで ない 字を とっても、いつも その字の カードを もらえる（「はずれ」とは いわない）
    ・ボタンを 1回 おすと コイン 1まい（とれても とれなくても）。とると +3、おだいを とると +6。おだい 3こで スタンプ 1こ
-   ・とれるのは 毎回 くじで 2回に 1回（CA.P。cap＝カプセル、nui＝キャラ。わりあいを かえる 所は ここだけ）。「つぎは かならず とれる」は なし
-   ・とれない 時は つかんだ あと とちゅうで すべって もとの 場所へ（はなす 高さは 毎回 ちがう）。「はずれ」とは いわない
+   ・とれるのは 毎回 くじで 3回に 1回（CA.P。cap＝カプセル、nui＝キャラ。わりあいを かえる 所は ここだけ）。「つぎは かならず とれる」は なし
+   ・とれない 時は もち上げて すこし はこんだ あと すべって 落ち、ころがって 止まる（はなす 高さと ころがる 向きは 毎回 ちがう）。「はずれ」とは いわない
    ・字は かならず ngPick を とおす。とった 字は コインおとしと おなじ ずかん（save.coin.got）に 入る */
-const CA={N:6,N3:9,SP:67.5,DW:1,TR:.6,P:{cap:1/2,nui:1/2},HIT:6,GET:3,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:4/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:1.07,grab:.3,up:1.00,carry:.85,open:.18}};
+const CA={N:6,N3:9,SP:67.5,DW:1,TR:.6,P:{cap:1/3,nui:1/3},HIT:6,GET:3,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:4/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:1.07,grab:.3,up:1.00,carry:.85,open:.18}};
 /* え: ジェミニーの えが きたら、ここの 名前と 下の CA_FIT だけ かえる */
-const CA_PIC={bg:"img/g-catch-bg.webp",hako:"img/g-catch-hako.webp",armA:"img/g-catch-arm-a.webp",armB:"img/g-catch-arm-b.webp",cap:["img/g-catch-cap-1.webp","img/g-catch-cap-2.webp","img/g-catch-cap-3.webp","img/g-catch-cap-4.webp","img/g-catch-cap-5.webp","img/g-catch-cap-6.webp"],nui:{"ひ":"img/g-catch-himari.webp","ね":"img/g-catch-neko.webp","く":"img/g-catch-kuma.webp","う":"img/g-catch-usagi.webp","わ":"img/g-catch-wani.webp","い":"img/g-catch-inu.webp","か":"img/g-catch-kani.webp","き":"img/g-catch-kirin.webp","さ":"img/g-catch-sakana.webp","し":"img/g-catch-sika.webp","ち":"img/g-catch-cho.webp","ぬ":"img/g-catch-nui.webp","へ":"img/g-catch-hebi.webp","む":"img/g-catch-musi.webp","ゆ":"img/g-catch-yuki.webp"}};
+const CA_PIC={bg:"img/g-catch-bg.webp",hako:"img/g-catch-hako.webp",armA:"img/g-catch-arm-a.webp",armB:"img/g-catch-arm-b.webp",cap:["img/g-catch-cap-1.webp","img/g-catch-cap-2.webp","img/g-catch-cap-3.webp","img/g-catch-cap-4.webp","img/g-catch-cap-5.webp","img/g-catch-cap-6.webp"],nui:{"ひ":"img/himari-60-256.webp","ね":"img/g-catch-neko.webp","く":"img/g-catch-kuma.webp","う":"img/g-catch-usagi.webp","わ":"img/g-catch-wani.webp","い":"img/g-catch-inu.webp","か":"img/g-catch-kani.webp","き":"img/g-catch-kirin.webp","さ":"img/g-catch-sakana.webp","し":"img/g-catch-sika.webp","ち":"img/g-catch-cho.webp","ぬ":"img/g-catch-nui.webp","へ":"img/g-catch-hebi.webp","む":"img/g-catch-musi.webp","ゆ":"img/g-catch-yuki.webp"}};
 const CA_COL=["#c2255c","#1c62a0","#835300","#1c7046","#6a3fa6","#b8430c"];
 /* 場所の 表（背景の えの 点 1080×1920）。glass＝ガラスの 中、rail＝上の 棒、x0＝1つめの けいひん（SP ずつ 右へ）、iy＝けいひんの 高さ [手まえ, まん中, おく の 列]（じゅんばんに）、r＝カプセルの 半分、
    arm＝[はば,高さ,つかむ 物の まん中が えの 上から なん点か,いつもの 高さ]、box＝左の とうめいな 箱（まん中・そこに ついた 時の 高さ）、hako＝箱の 手まえに かさねる え、pile＝字の ない かざりの カプセル [x,y,色]、
@@ -2127,11 +2042,188 @@ function caAnnounce(g,initial=false,replay=false){
 function caPath(g){const S=CA.N*2-2,q=n=>{n%=S;return n<CA.N?n:S-n;},a=q(g.i),b=q(g.i+1),t=Math.max(0,(g.p-CA.DW)/CA.TR);return a+(b-a)*t*t*(3-2*t);}
 function caStart(){return Math.floor(Math.random()*(CA.N*2-2));}
 /* うごき（え は さわらない）。もどす 言葉: "shut" つかんだ・"slip" すべった・"take" もち上げた・"land" とりだし口に ついた・"back" すべって もとに もどった。g.rel＝はなす ところ（1まで＝もち上げる とちゅう、1から＝はこび はじめ） */
+/* 1218-62: 2D でも、すべった けいひんは ふわっと 落ちて ころがる */
+const caSlipSafe=(x,d)=>x>=260&&x<=845&&d>=0&&d<=1&&!(x<505&&d>.29);
+function caSlipPath(a, b) {
+  if (!caSlipSafe(a[0], a[1]) || !caSlipSafe(b[0], b[1])) return false;
+  let lo = 0, hi = 1;
+  for (const [axis, limit, sign] of [[0, 505, -1], [1, .29, 1]]) {
+    const start = sign * (a[axis] - limit);
+    const delta = sign * (b[axis] - a[axis]);
+    if (Math.abs(delta) < 1e-12) {
+      if (start <= 0) return true;
+    } else {
+      const t = -start / delta;
+      if (delta > 0) lo = Math.max(lo, t);
+      else hi = Math.min(hi, t);
+    }
+  }
+  return lo >= hi;
+}
+function caPlanSlip(g,o){
+ const R=Math.random,a=[o.x,o.d],direct=[],near=[];
+ const aims=[[CA_FIT.box[0],1],[505,.65],[515,.3],[400,.22]];
+ aims.forEach((aim,j)=>{for(const f of [.18,.26,.34,.42,.5,.6,.72]){
+   const b=[a[0]+(aim[0]-a[0])*f,a[1]+(aim[1]-a[1])*f];
+   const dist=Math.hypot(b[0]-a[0],(b[1]-a[1])*CA_FIT.depth);
+   if(dist>=65&&dist<=330&&caSlipPath(a,b))(j===0?direct:near).push(b);
+ }});
+ let choices=direct.length?direct:near;
+ if(!choices.length)for(let i=0;i<16;i++){const ang=i*Math.PI/8,b=[a[0]+Math.cos(ang)*85,a[1]+Math.sin(ang)*85/CA_FIT.depth];if(caSlipPath(a,b))choices.push(b);}
+ const target=choices.length?choices[Math.floor(R()*choices.length)]:a.slice();
+ const carry=R()<.62;
+ return {start:a,target,carry,at:carry?.30+R()*.30:.48+R()*.32,top:caArmY(g.d),floor:o.hy,armX:g.x,dx:o.x-g.x,weak:R()<.5?-1:1,elapsed:0,slide:.32+R()*.16};
+}
+function caWeightSlip(g,o,dt){
+ const sp=g.sp,es=t=>t*t*(3-2*t);
+ sp.elapsed+=dt;
+ const baseH=Math.max(0,caDepY(o.d)-o.y),w=es(Math.min(1,baseH/140));
+ let sway=.09*Math.sin(sp.elapsed*5.8)*Math.exp(-.30*sp.elapsed);
+ if(g.st==="carry")sway+=.06*Math.sin(g.t*7.2)*Math.exp(-1.4*g.t);
+ sway*=w;
+ let x=sway*320;
+ const carried=Math.hypot(o.x-sp.start[0],(o.d-sp.start[1])*CA_FIT.depth);
+ const limit=Math.max(4,carried*.38);
+ if(Math.abs(x)>limit){sway*=limit/Math.abs(x);x=Math.sign(x)*limit;}
+ if(!caSlipPath([o.x,o.d],[o.x+x,o.d])){
+   let k=.5;
+   while(k>.05&&!caSlipPath([o.x,o.d],[o.x+x*k,o.d]))k*=.5;
+   if(k<=.05)k=0;
+   x*=k;sway*=k;
+ }
+ sp.weight={x,angle:-sway*.85,loose:.12*w};
+ g.x+=x;g.y+=18*w;
+ o.x+=x;o.y=Math.min(caDepY(o.d),o.y+55*w);
+ o.a=sp.weak*.25*w-sway*.75;
+}
+function caBeginSlipOut(g,o){
+ const sp=g.sp,R=Math.random,a=[o.x,o.d],dist=38+R()*16;
+ let dir=sp.weak,end=[a[0]+dir*dist,a[1]];
+ if(!caSlipPath(a,end)){
+   dir=-dir;end=[a[0]+dir*dist,a[1]];
+   if(!caSlipPath(a,end))end=a.slice();
+ }
+ let drift=[0,0];
+ const tx=sp.target[0]-sp.start[0],td=sp.target[1]-sp.start[1],tl=Math.hypot(tx,td*CA_FIT.depth);
+ const cx=g.x-sp.weight.x,cd=g.d;
+ if(tl>.001){
+   for(const amount of [45,32,20]){
+     const dx=tx/tl*amount,dd=td/tl*amount;
+     const final=[end[0]+dx,end[1]+dd];
+     if(caSlipPath([cx,cd],[cx+dx,cd+dd])&&caSlipPath(a,final)){
+       drift=[dx,dd];
+       if(Math.hypot(final[0]-sp.start[0],(final[1]-sp.start[1])*CA_FIT.depth)>=60)break;
+     }
+   }
+ }
+ sp.out={drift,cx,cd,cy:g.y,a,end,dir,y:o.y,drop:Math.min(55+R()*23,Math.max(0,caDepY(o.d)-o.y-35)),
+   angle:o.a,endAngle:dir*(.62+R()*.16),weight:{...sp.weight}};
+ g.st="slipout";g.t=0;
+}
+function caStartSlipFall(g,o){
+ const R=Math.random,a=[o.x,o.d],sp=g.sp;
+ let dx=a[0]-sp.start[0],dd=a[1]-sp.start[1];
+ let land=a.slice();
+ const b=[a[0]+dx*.12,a[1]+dd*.12];
+ if(caSlipPath(a,b))land=b;
+ let best=null,score=1e9;
+ for(let i=0;i<10;i++){
+  const ang=R()*Math.PI*2,dist=35+R()*65;
+  const c=[land[0]+Math.cos(ang)*dist,land[1]+Math.sin(ang)*dist/CA_FIT.depth];
+  if(!caSlipPath(a,c)||!caSlipPath(land,c))continue;
+  let crowd=0;for(const q of g.it)if(q&&q!==o)crowd+=Math.max(0,130-Math.hypot(c[0]-q.x,(c[1]-q.d)*CA_FIT.depth))/130;
+  const sc=crowd+R()*.7;
+  if(sc<score){score=sc;best=c;}
+ }
+ if(!best)for(let i=0;i<16;i++){const ang=i*Math.PI/8,c=[land[0]+Math.cos(ang)*40,land[1]+Math.sin(ang)*40/CA_FIT.depth];if(caSlipPath(a,c)&&caSlipPath(land,c)){best=c;break;}}
+ const end=best||land.slice();
+ const h=Math.max(0,caDepY(o.d)-o.y),gravity=2900;
+ const v0=sp.out?sp.out.drop*1.75/sp.slide:0,tf=(-v0+Math.sqrt(v0*v0+2*gravity*h))/gravity;
+ caRel(g);
+ sp.fall={a,land,end,h,time:0,gravity,tf,v0,bounces:R()<.35?1:2,v:Math.min(420,(v0+gravity*tf)*(.20+R()*.05)),
+   roll:.82+R()*.22,dir:Math.abs(end[0]-land[0])>5?Math.sign(end[0]-land[0]):(R()<.5?-1:1),
+   spin:.85+R()*.5,initial:o.a,armY:g.y,offset:0};
+ g.st="slipdrop";g.t=0;
+}
+function caSlipStep(g,o,dt){
+ const sp=g.sp,T=CA.T,es=t=>t*t*(3-2*t);let ev="";
+ const move=(f)=>{
+   const x=sp.start[0]+(sp.target[0]-sp.start[0])*f;
+   const d=sp.start[1]+(sp.target[1]-sp.start[1])*f;
+   o.x=x;o.d=d;o.s=caDepS(d);
+   g.x=x;g.d=d;
+ };
+ if(g.st==="up"){
+   const t=Math.min(1,g.t/T.up),begin=.18,finish=sp.carry?1:sp.at;
+   const f=es(Math.max(0,Math.min(1,(t-begin)/(finish-begin))))*(sp.carry?.28:1);
+   move(f);
+   g.x=sp.armX+(sp.start[0]-sp.armX)*es(t)+(sp.target[0]-sp.start[0])*f;
+   o.y=caDepY(o.d)-(caDepY(o.d)-caArmY(o.d)-CA_FIT.arm[2])*es(t);
+   g.y=o.y-CA_FIT.arm[2];
+   caWeightSlip(g,o,dt);
+   if(!sp.carry&&t>=sp.at){caBeginSlipOut(g,o);}
+   else if(t>=1){g.t=0;g.x0=g.x;g.d0=g.d;g.st="carry";}
+ }else if(g.st==="carry"){
+   const t=Math.min(1,g.t/T.carry),u=Math.min(1,t/sp.at),f=.28+.72*es(u);
+   move(f);
+   g.y=caArmY(o.d);
+   o.y=g.y+CA_FIT.arm[2];
+   caWeightSlip(g,o,dt);
+   if(t>=sp.at){caBeginSlipOut(g,o);}
+ }else if(g.st==="slipout"){
+   const q0=sp.out,u=Math.min(1,g.t/sp.slide),q=.25*u+.75*u*u;
+   g.x=q0.cx+sp.weight.x+q0.drift[0]*q;
+   g.d=q0.cd+q0.drift[1]*q;
+   o.x=q0.a[0]+(q0.end[0]-q0.a[0]+q0.drift[0])*q;
+   o.d=q0.a[1]+q0.drift[1]*q;
+   g.y=q0.cy+caArmY(g.d)-caArmY(q0.cd);
+   o.y=q0.y+q0.drop*q+caDepY(o.d)-caDepY(q0.a[1]);
+   o.a=q0.angle+(q0.endAngle-q0.angle)*es(u);
+   sp.weight={...q0.weight,loose:q0.weight.loose+.18*es(u)};
+   if(u>=1){caStartSlipFall(g,o);ev="slip";}
+ }else if(g.st==="slipdrop"){
+   const m=sp.fall;m.time+=dt;
+   const top=caArmY(g.d);
+   const t0=m.time,iw=sp.out.weight,damp=Math.exp(-t0*3.8);
+   const swayX=iw.x*damp*Math.cos(t0*7)-sp.weight.x;
+   g.x+=swayX;
+   g.y=m.armY+(top-m.armY)*es(Math.min(1,m.time/.8));
+   sp.spring=-55*Math.sin(11*t0)*Math.exp(-4*t0)+18*damp*Math.cos(11*t0)-18;
+   g.y+=sp.spring;
+   sp.weight={x:iw.x*damp*Math.cos(t0*7),angle:iw.angle*damp*Math.cos(t0*7),loose:iw.loose*damp};
+   let h=0,x,d;
+   if(m.time<m.tf){
+     const f=m.time/m.tf;h=Math.max(0,m.h-m.v0*m.time-.5*m.gravity*m.time*m.time);
+     x=m.a[0]+(m.land[0]-m.a[0])*f;d=m.a[1]+(m.land[1]-m.a[1])*f;
+     o.a=m.initial+(sp.out.dir*.95-m.initial)*(.45*f+.55*f*f);
+   }else{
+     const after=m.time-m.tf,b1=2*m.v/m.gravity,v2=m.v*.38,b2=2*v2/m.gravity;
+     if(after<b1)h=Math.max(0,m.v*after-.5*m.gravity*after*after);
+     else if(m.bounces===2&&after<b1+b2){const q=after-b1;h=Math.max(0,v2*q-.5*m.gravity*q*q);}
+     const u=Math.min(1,after/m.roll),f=1-(1-u)*(1-u);
+     x=m.land[0]+(m.end[0]-m.land[0])*f;d=m.land[1]+(m.end[1]-m.land[1])*f;
+     if(u<.3)o.a=sp.out.dir*.95+(m.dir*m.spin-sp.out.dir*.95)*es(u/.3);
+     else{const q=(u-.3)/.7;o.a=m.dir*m.spin*Math.cos(q*Math.PI*1.5)*Math.pow(1-q,1.25);}
+     const hit=t=>t>=0&&t<.15?Math.sin(Math.PI*t/.15):0;
+     o.squash=.14*hit(after)+.055*hit(after-b1)+(m.bounces===2?.025*hit(after-b1-b2):0);
+     if(u>=1){
+       o.squash=0;
+       o.x=o.hx=m.end[0];o.d=m.end[1];o.y=o.hy=caDepY(o.d);o.s=caDepS(o.d);o.a=0;
+       g.fell=2;g.sp=null;g.st="back";g.t=0;g.x0=g.x;g.d0=g.d;
+       return ev;
+     }
+   }
+   o.x=x;o.d=d;o.s=caDepS(d);
+   o.y=caDepY(d)+m.offset*(1-Math.min(1,m.time/Math.max(.001,m.tf)))-h;
+ }
+ return ev;
+}
 function caStep(g,dt){const F=CA_FIT,T=CA.T,o=g.cur,iy=o?o.hy:caDepY(g.d),y0=caArmY(g.d),y1=iy-F.arm[2],es=t=>t*t*(3-2*t);let ev="";g.t+=dt;
   for(const q of g.it)if(q&&q.in>0)q.in=Math.max(0,q.in-dt);
   if(g.st==="move"){const h=g.paid?(g.hold||{}):{};g.x+=((h.r?1:0)-(h.l?1:0))*280*dt;g.d+=((h.dn?1:0)-(h.u?1:0))*.72*dt;g.x=Math.max(F.xmin,Math.min(F.xmax,g.x));g.d=Math.max(0,Math.min(1,g.d));g.y=caArmY(g.d);}
   else if(g.st==="down"){const t=Math.min(1,g.t/T.down),tx=o?o.x+g.off:g.x;g.y=g.y0+(y1-g.y0)*es(t);g.x=g.x0+(tx-g.x0)*es(Math.min(1,t*1.6));if(o)g.d=g.ad+(o.d-g.ad)*es(Math.min(1,t*1.6));if(t>=1){g.st="grab";g.t=0;g.shut=true;ev="shut";}}
-  else if(g.st==="grab"){if(g.t>=T.grab){g.st="up";g.t=0;if(o){g.dx=o.x-g.x;const R=Math.random;g.slip=R()>=CA.P[o.nui?"nui":"cap"];if(g.slip)g.rel=R()<.5?.35+R()*.5:1.2+R()*.45;}else{g.slip=true;g.fell=2;}}}
+  else if(g.st==="grab"){if(g.t>=T.grab){g.st="up";g.t=0;if(o){g.dx=o.x-g.x;const R=Math.random;g.slip=!(R()<CA.P[o.nui?"nui":"cap"]);if(g.slip)g.sp=caPlanSlip(g,o);}else{g.slip=true;g.fell=2;}}}
+  else if(o&&g.sp&&(g.st==="up"||g.st==="carry"||g.st==="slipout"||g.st==="slipdrop")){ev=caSlipStep(g,o,dt);}
   else if(g.st==="up"){const t=Math.min(1,g.t/T.up);g.y=y1+(g.y0-y1)*es(t);
     if(!o){if(t>=1){g.st="move";g.shut=false;g.t=0;ev="miss";}}
     else{if(g.slip){if(!g.fell){o.x=g.x+g.dx*(1-es(t));o.y=iy+(g.y-y1);const release=g.rel<1?g.rel:1;const w=Math.max(0,Math.min(1,(t-(release-.25))/.25));o.a=Math.sin(w*Math.PI*.5)*Math.sign(g.dx||1)*g.tilt;if(g.rel<1&&t>=g.rel){caRel(g);ev="slip";}}}
@@ -2142,15 +2234,14 @@ function caStep(g,dt){const F=CA_FIT,T=CA.T,o=g.cur,iy=o?o.hy:caDepY(g.d),y0=caA
   else if(g.st==="open"){if(g.t>T.open){g.vy+=3000*dt;o.y+=g.vy*dt;o.a-=dt*.16;if(o.y>=F.box[1]){o.y=F.box[1];if(g.vy>500){g.vy*=-.32;ev=g.hit?"":"pop";g.hit=1;}else{g.st="card";g.t=0;ev="land";}}}}
   else if(g.st==="wait"){g.y=caArmY(g.d);}
   else if(g.st==="back"){const t=Math.min(1,g.t/.3);g.x=g.x0+(g.ax-g.x0)*es(t);g.d=g.d0+(g.ad-g.d0)*es(t);g.y=caArmY(g.d);if(t>=1){g.st="move";g.x=g.ax;g.d=g.ad;g.y=caArmY(g.d);g.cur=null;g.miss++;g.t=0;g.shut=false;ev="back";}}
-  if(o&&g.fell===1){g.vy+=2600*dt;o.y+=g.vy*dt;o.x+=(o.hx-o.x)*Math.min(1,dt*7);o.a*=1-Math.min(1,dt*6);if(o.y>=o.hy){o.y=o.hy;if(g.vy>260)g.vy*=-.35;else{g.fell=2;o.x=o.hx;o.y=o.hy;o.a=0;o.s=caDepS(o.d);}}}
   return ev;}
 function caRel(g){g.fell=1;g.vy=0;g.shut=false;}
 /* ボタンを おした: いちばん 近い 1こへ。とれるかは ここで くじ（CA.P）。つかむ 所と はなす 所は 毎回 すこし ちがう */
 function caUnder(g){let best=null,bd=1e9;for(const o of g.it){if(!o)continue;const dx=g.x-o.x,dd=(g.d-o.d)*CA_FIT.depth,dist=Math.hypot(dx,dd);if(dist<bd){bd=dist;best=o;}}return best&&bd<=CA_FIT.hit?best:null;}
-function caGrab(g){const R=Math.random,hit=caUnder(g);g.ax=g.x;g.ad=g.d;g.d0=g.d;g.y0=caArmY(g.d);g.x0=g.x;g.t=0;g.fell=g.took=g.hit=0;g.idle=0;g.st="down";
+function caGrab(g){const R=Math.random,hit=caUnder(g);g.sp=null;g.ax=g.x;g.ad=g.d;g.d0=g.d;g.y0=caArmY(g.d);g.x0=g.x;g.t=0;g.fell=g.took=g.hit=0;g.idle=0;g.st="down";
   if(!hit){g.cur=null;g.slip=true;g.off=0;g.rel=1;g.tilt=0;return;}
   g.cur=hit;g.slip=false;g.off=0;g.rel=1;g.tilt=.2+R()*.2;}
-/* 1218-55: つかまえたら 2回に 1回 とれる。とれた けいひんは どれも ほめる */
+/* 1218-62: つかまえたら 3回に 1回 とれる。とれた けいひんは どれも ほめる */
 const CA_PRAISE=[k=>"すごい！「"+k+"」を つかんだね！",k=>"やったね！「"+k+"」だよ！",k=>"じょうず じょうず！「"+k+"」だよ！",k=>"かっこいい！「"+k+"」を つかんだね！"];
 const CA_PRAISE_HIT=[k=>"ぴったり！「"+k+"」を みつけたね！ てんさい！",k=>"ぴったり！「"+k+"」だよ！ すごいね！",k=>"やったね！「"+k+"」を みつけたね！ てんさい！"];
 /* 1218-52: つかんだ けいひんを、ずかんの ことばと 字で おしえる（3D・2D とも） */
@@ -2215,12 +2306,7 @@ function caWordArt(k){
  if(caWordCache.has(k))return caWordCache.get(k);
  const task=new Promise((resolve,reject)=>{
   let src=PIC_IMG[k];
-  if(k==="ひ"){
-   const sv=himariClone().querySelector("svg");
-   sv.querySelectorAll(".face-happy,.face-cheer,.hm-mouth-o").forEach(e=>e.remove());
-   sv.setAttribute("width","400");sv.setAttribute("height","400");
-   src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(new XMLSerializer().serializeToString(sv));
-  }
+  if(k==="ひ")src="img/himari-60-512.webp";
   const im=new Image();im.onload=()=>resolve(im);im.onerror=reject;im.src=src;
  }).then(im=>{
   const w=400,h=400,c=document.createElement("canvas");c.width=w;c.height=h;
@@ -2231,6 +2317,7 @@ function caWordArt(k){
   for(let a=0;a<w;a++){add(a);add((h-1)*w+a);}
   for(let b=0;b<h;b++){add(b*w);add(b*w+w-1);}
   while(head<tail){
+   if(k==="ひ")break; /* もとの透過をそのまま使う */
    const i=q[head++],j=i*4,a=i%w,m=Math.min(px[j],px[j+1],px[j+2]);
    px[j+3]=m>=252?0:Math.min(px[j+3],Math.round((252-m)*255/7));
    if(a>0)add(i-1);if(a<w-1)add(i+1);if(i>=w)add(i-w);if(i<w*(h-1))add(i+w);
@@ -2254,10 +2341,14 @@ function caEl(o){const F=CA_FIT,d=document.createElement("div"),g=document.creat
   d.addEventListener("pointerdown",e=>{e.preventDefault();const g=ca;if(!g||g.st!=="move"||!$("caNone").hidden)return;g.idle=0;sfx.tap();say(quizTalk(o.k));});o.e=d;return d;}
 function caDraw(g){const u=g.u,F=CA_FIT,tr=(e,x,y,sc,a)=>{e.style.transform="translate("+(x*u).toFixed(2)+"px,"+(y*u).toFixed(2)+"px)"+(sc!==1||a?" rotate("+(a||0).toFixed(3)+"rad) scale("+sc.toFixed(3)+")":"");};if(!u)return;
   const hit=g.st==="move"?caUnder(g):null,c=g.cur,far=g.st==="carry"||g.st==="open"||g.st==="card",rz=o=>3+Math.round((o.d||0)*6),z=far?12:c?rz(c)+1:1;
-  g.it.forEach(o=>{if(!o||!o.e)return;tr(o.e,o.x,o.y-(o.in>0?2800*o.in*o.in:0),o.s,o.a);const sh=o.e.querySelector(".ca-sh");if(sh)sh.style.opacity=(o.in>0||(o===c&&(g.st==="down"||g.st==="grab"||g.st==="up"||far)))?"0":"1";const q=o===c&&far?13:rz(o);if(o.e.z!==q){o.e.z=q;o.e.style.zIndex=q;}o.e.classList.toggle("on",o===hit);o.e.classList.toggle("glow",g.st==="move"&&o.k===g.od&&(g.miss>0||g.idle>CA.GLOW));});
+  g.it.forEach(o=>{if(!o||!o.e)return;tr(o.e,o.x,o.y-(o.in>0?2800*o.in*o.in:0)+(o.squash?F.r*o.s*o.squash:0),o.s,o.a);if(o.squash)o.e.style.transform+=" scale("+(1+o.squash*.8).toFixed(3)+","+(1-o.squash).toFixed(3)+")";const sh=o.e.querySelector(".ca-sh");if(sh)sh.style.opacity=(o.in>0||(o===c&&(g.st==="down"||g.st==="grab"||g.st==="up"||far)))?"0":"1";const q=o===c&&far?13:rz(o);if(o.e.z!==q){o.e.z=q;o.e.style.zIndex=q;}o.e.classList.toggle("on",o===hit);o.e.classList.toggle("glow",g.st==="move"&&o.k===g.od&&(g.miss>0||g.idle>CA.GLOW));});
   const sc=caArmS(g.d);
-  for(const [n,d] of [["caArm",0],["caArmF",2]]){const A=$(n);tr(A,g.x,g.y,sc,g.st==="carry"?-.04*Math.sin(g.t*8):0);A.classList.toggle("shut",!!g.shut);A.style.zIndex=z+d;}
-  const R=$("caRope").style;R.zIndex=z;R.left=(g.x-7*sc)*u+"px";R.top=F.rail*u+"px";R.width=14*sc*u+"px";R.height=Math.max(0,g.y-F.rail+10)*u+"px";
+  const wv=g.sp&&g.sp.weight;
+  for(const [n,d] of [["caArm",0],["caArmF",2]]){const A=$(n);tr(A,g.x,g.y,sc,wv?wv.angle:g.st==="carry"?-.04*Math.sin(g.t*8):0);if(wv)A.style.transform+=(sc!==1||wv.angle?"":" scale("+sc.toFixed(3)+")")+" scale("+(1+wv.loose).toFixed(3)+",1.03)";A.classList.toggle("shut",!!g.shut);A.style.zIndex=z+d;}
+  const R=$("caRope").style;R.zIndex=z;R.left=(g.x-(wv?wv.x:0)-7*sc)*u+"px";
+  const rope=$("caRope");
+  if(wv){R.transformOrigin="50% 0";R.rotate=(-Math.atan2(wv.x,Math.max(1,g.y-F.rail+10))).toFixed(4)+"rad";rope._weighted=true;}
+  else if(rope._weighted){R.transformOrigin="";R.rotate="";rope._weighted=false;}R.top=F.rail*u+"px";R.width=14*sc*u+"px";R.height=Math.max(0,g.y-F.rail+10)*u+"px";
   const cs=$("caClawSh");if(cs){const fy=caContact(g.d),sw=150*sc,shh=42*sc;cs.style.left=((g.x-sw/2)*u)+"px";cs.style.top=((fy-shh*.5)*u)+"px";cs.style.width=(sw*u)+"px";cs.style.height=(shh*u)+"px";cs.style.opacity=g.st==="move"||g.st==="wait"?"0.9":"0.45";}
   const cue=$("caCue");if(cue)cue.classList.toggle("on",!!hit&&$("caCard").hidden);}
 function caLay(){const S=$("s-catch"),q=S.getBoundingClientRect(),W=q.width,H=q.height;if(!W||!H||!ca)return;const F=CA_FIT,land=W>H*1.12,L=land?F.land:[0,0,F.W,F.H],x0=L[0],y0=L[1],u=land?Math.min((H-8)/(L[3]-y0),W*.56/(L[2]-x0)):Math.min(W/F.W,H/(F.H+F.tb-F.sg)),vw=(L[2]-x0)*u,vh=(L[3]-y0)*u,ox=(W-vw)/2,top=land?(H-vh)/2:H-vh;
@@ -2372,11 +2463,11 @@ function caLay3D(){
   const P=(e,x,y,w,h,f)=>{e=typeof e==="string"?$(e):e;const st=e.style;st.left=x+"px";st.top=y+"px";st.width=w+"px";st.height=h+"px";if(f)st.fontSize=f+"px";};
   const land=W>H*1.12;S.classList.toggle("land",land);
   if(!land){
-    const pad=8,y=8,bh=Math.round(Math.max(42,Math.min(60,W*.115))),bw=bh;
-    const coinW=Math.min(190,Math.max(106,W*.31)),starW=Math.min(140,Math.max(82,W*.23));
+    const pad=8,y=8,bh=W<=340?36:Math.round(Math.max(42,Math.min(60,W*.115))),bw=bh;
+    /* 1218-60: せまい 画面では 星と ずかんが 重ならない ように ちぢめる */let coinW=Math.min(190,Math.max(106,W*.31)),starW=Math.min(140,Math.max(82,W*.23));const room=W-pad*2-bh*3-24,sq=Math.min(1,room/(coinW+starW));coinW*=sq;starW*=sq;
     P("caHome",pad,y,bw,bh);
-    P("caN",pad+bw+6,y+2,coinW,bh-4,18);
-    P("caS",pad+bw+6+coinW+6,y+2,starW,bh-4,19);
+    P("caN",pad+bw+6,y+2,coinW,bh-4,18*sq);
+    P("caS",pad+bw+6+coinW+6,y+2,starW,bh-4,19*sq);
     P("caOto",W-pad-bh,y+2,bh-2,bh-2);
     P("caZk",W-pad-bh*2-6,y,bw,bh);
     const odY=y+bh+6,odH=Math.round(Math.max(46,Math.min(68,W*.13)));
@@ -2698,7 +2789,7 @@ function himariClone(){const hm=$("himariChar").cloneNode(true);const sfx="-k"+(
   hm.querySelectorAll("[id]").forEach(e=>{e.id=e.id+sfx;});
   hm.querySelectorAll("[fill]").forEach(e=>{const f=e.getAttribute("fill");if(f.indexOf("url(#")===0)e.setAttribute("fill",f.replace(/url\(#([\w-]+)\)/,"url(#$1"+sfx+")"));});
   hm.querySelectorAll("[stroke]").forEach(e=>{const f=e.getAttribute("stroke");if(f.indexOf("url(#")===0)e.setAttribute("stroke",f.replace(/url\(#([\w-]+)\)/,"url(#$1"+sfx+")"));});
-  const sv=hm.querySelector("svg");if(sv){sv.setAttribute("aria-hidden","true");sv.removeAttribute("role");sv.removeAttribute("aria-label");}
+  const hi=hm.querySelector("image");if(hi)hi.setAttribute("href","img/himari-60-256.webp");const sv=hm.querySelector("svg");if(sv){sv.setAttribute("aria-hidden","true");sv.removeAttribute("role");sv.removeAttribute("aria-label");}
   return hm;}
 /* 絵: 「ひ」だけ ひまりちゃんの え、ほかは いままでの えもじ */
 /* 1218-27 ひ35: ことばが Ver.2.0.0 と おなじ 21字は イラスト（WebP 品質90）。のこりは いままでの えもじ */
@@ -2947,7 +3038,7 @@ function layoutHome(){
     if(W>bw0+1){P(bx,bw0-1,0,bw0,bh);P(bx2,bw0-1,H-fh,bw0,fh,sz);P(bx3,bw0-1,0,300*s,520*s);}else{hide(bx);hide(bx2);hide(bx3);}
     hide(hana);hide(bar);P(logo,120*s,122*s,835*s,211*s);P(girl,0,285*s,298*s,780*s);
     circ(W-10,W>=360?10:9,Math.min(W,520)*.115,4);
-    const x0=298*s,pt=274*s,y0=512*s,g=Math.max(5,W*.012),h=Math.min(pt-5,(W-x0-g*2)/2/1.44),w=h*1.44,cg=Math.min(Math.max(g,(W-x0-2*w)/2),w*.35);
+    const x0=345*s,pt=274*s,y0=512*s,g=Math.max(5,W*.012),h=Math.min(pt-5,(W-x0-g*2)/2/1.44),w=h*1.44,cg=Math.min(Math.max(g,(W-x0-2*w)/2),w*.35);
     B.forEach((e,i)=>P(e,x0+(i%2)*(w+cg),y0+(i/2|0)*pt,w,h,rad(h)));
     let y=y0+2*pt+h;const av=H-y-18,bdH=Math.min(W*.24,av*.45,124),btH=Math.min(W*.225,av*.41,124),gg=(av-bdH-btH)/2.6;y+=gg;
     const bw=Math.min(W-10,640),bx0=(W-bw)/2;
@@ -3048,7 +3139,7 @@ function popTalkText(k){return "『"+k+"』だね！ "+(k==="ひ"?"わたしの"
 function popTalker(){const box=$("popTalker");if(!box.firstChild)box.appendChild(himariClone());return box.firstChild;}
 function popSpeak(){say(kanaTalk(popKana),null,popTalker());}
 function closePop(){$("ov").classList.remove("on");stopSpeech();}
-function openPop(k){popKana=k;$("pBig").textContent=k;setPic($("pPic"),k);$("pWord").innerHTML=wordHTML(k);
+function openPop(k){popKana=k;$("pBig").textContent=k;setPic($("pPic"),k);$("pWord").innerHTML=wordHTML(k);if(k==="ひ")$("pPic").querySelectorAll("image").forEach(i=>i.setAttribute("href","img/himari-60-512.webp"));
   $("pTagBox").innerHTML=POS[k]?"<span class='postag'>"+POS[k].tag+"</span>":"";
   $("pBubble").textContent=popTalkText(k);
   hideCheer();$("ov").classList.add("on");popSpeak();}
@@ -3502,7 +3593,7 @@ function stopTraceDemo(skipRestoreMsg){
  if(st.raf)cancelAnimationFrame(st.raf);
  if(st.timer)clearTimeout(st.timer);
  demoState=null;
- pad.classList.remove("is-demo-dim");
+ $("padwrap").classList.remove("is-demo");drawPad(); /* 1218-60: じぶんの せんを もどす */
  const btn=$("trDemo");
  if(btn){setDemoLabel(btn,"おてほん");btn.classList.remove("is-playing");btn.setAttribute("aria-pressed","false");}
  if(!skipRestoreMsg&&$("trMsg").textContent==="おてほん さいせいちゅう！"){
@@ -3525,7 +3616,7 @@ function startTraceDemo(){
  const btn=$("trDemo");
  if(btn){setDemoLabel(btn,"とめる");btn.classList.add("is-playing");btn.setAttribute("aria-pressed","true");}
  $("trMsg").textContent="おてほん さいせいちゅう！";
- pad.classList.add("is-demo-dim");
+ $("padwrap").classList.add("is-demo");drawPad(); /* 1218-60: おてほんだけ みえる ように */
  hideStartStar();
  svg.innerHTML="";
  svg.classList.remove("is-hidden");
@@ -3803,6 +3894,7 @@ function drawPad(){
   pctx.strokeStyle="#5b5bd6";pctx.lineCap="round";pctx.lineJoin="round";pctx.lineWidth=s*0.065*traceWidthScale();
  const now=performance.now();
  trFades=trFades.filter(f=>now-f.at<350);
+ if(demoState)return; /* 1218-60 ひ56: おてほんの あいだは じぶんの せんを かかない（strokes は のこす） */
  trFades.forEach(f=>{
    pctx.save();pctx.globalAlpha=Math.max(0,1-(now-f.at)/350);
    drawTraceStrokes(f.strokes,s);pctx.restore();
@@ -5042,7 +5134,21 @@ function fitWhack(){try{const f=$("wField");if(!f||!f.offsetParent)return;f.clas
 }catch(e){}}
 window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==="whack")fitWhack();});
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-59">しさくばん 1218-59</div>
+<script>
+/* 1218-60: 入力欄以外では、文字の選択と長押しメニューを止める */
+(function(){
+ const editable=t=>{if(t&&t.nodeType!==1)t=t.parentElement;return !!(t&&t.closest&&t.closest('input,textarea,[contenteditable]:not([contenteditable="false"])'));};
+ for(const type of ["contextmenu","selectstart"])document.addEventListener(type,e=>{if(!editable(e.target)&&e.cancelable)e.preventDefault();},true);
+ const sync=()=>{
+  const src=document.getElementById("himariChar"),dst=document.getElementById("homeHimari");
+  if(!src||!dst)return;
+  const update=()=>{for(const c of ["himari-normal","himari-happy","himari-cheer","is-spin","mouth-open"])dst.classList.toggle(c,src.classList.contains(c));};
+  new MutationObserver(update).observe(src,{attributes:true,attributeFilter:["class"]});update();
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();
+})();
+</script>
+<div id="previewBadge" aria-label="しさくばん 1218-62">しさくばん 1218-62</div>
 <style>
 #previewBadge{position:fixed;z-index:2147483647;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
 </style>
