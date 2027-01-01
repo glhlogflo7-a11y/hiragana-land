@@ -1209,6 +1209,10 @@ body input,body textarea,body [contenteditable]:not([contenteditable="false"]),b
 }
 
 
+@keyframes coInviteReady{0%,100%{box-shadow:0 0 0 3px #ffcf4d,0 0 6px 3px rgba(255,190,40,.35)}50%{box-shadow:0 0 0 4px #f2a51e,0 0 16px 7px rgba(255,190,40,.75)}}
+:is(#coNone,#caNone) .co-go button.ready{background:#fff3bd;border-color:#e88b12;animation:coInviteReady 1.4s ease-in-out infinite}
+:is(#coNone,#caNone) .co-go button.chosen:not(.ready) .co-when{color:#704a30;font-weight:500}
+@media(prefers-reduced-motion:reduce){:is(#coNone,#caNone) .co-go button.ready{animation:none;box-shadow:0 0 0 4px #f2a51e}}
 .co-desc{display:block;font-size:14px;font-weight:700;line-height:1.25;text-align:center;color:#5a321c}
 :is(#coNone,#caNone) .co-go button{position:relative;transition:background .15s,box-shadow .15s}
 :is(#coNone,#caNone) .co-go button.speaking,:is(#coNone,#caNone) .co-go button.chosen{background:#fff0b8;border-color:#ef9d24;box-shadow:0 0 0 3px #ffd45e,0 3px 8px rgba(120,70,20,.18);z-index:1}
@@ -2018,7 +2022,7 @@ function coSpin(g,k,then){const L=g.sl=coSlotPick(coCaps(g.w).map(o=>o.k),k),B=$
     if(win){B.classList.add("win");coEarn(CO_SLOT.coin);reward("small","sparkle",true);}
     if(three&&!gift)coStamp(g);/* シールの 時は こえの あとで。とちゅうで やめても coStop が わすれず おす */
     g.owe=gift;const end=()=>{if(co!==g||ok)return;if(!g.owe){go();return;}g.owe=false;clearTimeout(g.t);coStamp(g);g.t=setTimeout(go,save.sound?4200:3000);};
-    say(t+(win?"。そろったね！ コイン "+CO_SLOT.coin+"まい！":""),gift||win?end:null);g.t=setTimeout(end,gift||win?(save.sound?7000:1500):500);},CO_SLOT.ms[2]+250);}
+    say(t+(win?"。そろったね！ コインが "+CO_SLOT.coin+"まい もらえたよ":""),gift||win?end:null);g.t=setTimeout(end,gift||win?(save.sound?7000:1500):500);},CO_SLOT.ms[2]+250);}
 function coOto(){$("coOto").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 18h9l12-10v32L14 30H5z" fill="#7a4a30"/>'+(save.sound?'<path d="M32 16q7 8 0 16M37 10q13 14 0 28" fill="none" stroke="#7a4a30" stroke-width="4" stroke-linecap="round"/>':'<path d="M32 18l12 12M44 18L32 30" fill="none" stroke="#d9365e" stroke-width="5" stroke-linecap="round"/>')+'</svg>';$("coOto").setAttribute("aria-label",save.sound?"おとを けす":"おとを だす");}
 /* 「べんきょうすると コインが もらえるよ」の 3つの 絵の ボタン（コインおとし・キャッチャー） */
 /* 1218-66: みる・きく は 1にち 5まいまで（端末の 日付で 0じに リセット） */
@@ -2037,7 +2041,7 @@ function listenItem(){
   desc:"もじを みて おとを きくよ",
   when:full?"きょうは いっぱい":"1もじ きくと 1まい",
   say:full?"みる・きく は、もじを みて おとを きくよ。きょうの コインは いっぱい！ また あした きいてね。":
-   "みる・きく は、もじを みて おとを きくよ。1もじ きくと コイン "+CO_GET.listen+"まい！ 1にち "+CO_GET.listenDay+"まいまでだよ。"};
+   "みる・きく は、もじを みて おとを きくよ。1もじ きくと、コインが "+CO_GET.listen+"まい もらえるよ。1にちには、コインが "+CO_GET.listenDay+"まいまで もらえるよ。"};
 }
 let listenLast={},listenTimer=0,listenRendered="";
 let listenStatusTimer=0;
@@ -2120,10 +2124,10 @@ function listenTap(k){
 }
 function coInviteItems(){
  return [
-  {p:"trace",to:"trow",nm:"なぞる",n:CO_GET.trace,desc:"ゆびで もじを なぞるよ",when:"1もじ なぞれたら",say:"なぞる は、ゆびで もじを なぞるよ。1もじ なぞれたら コイン "+CO_GET.trace+"まい！"},
-  {p:"quiz",to:"quiz",nm:"クイズ",n:CO_GET.quiz,desc:"きいた もじを えらぶよ",when:"せいかい 1もんで 1まい",say:"クイズ は、きいた もじを えらぶよ。せいかい 1もんで コイン "+CO_GET.quiz+"まい！ 10もんで さいだい "+(CO_GET.quiz*10)+"まい！"},
+  {p:"trace",to:"trow",nm:"なぞる",n:CO_GET.trace,desc:"ゆびで もじを なぞるよ",when:"1もじ なぞれたら",say:"なぞる は、ゆびで もじを なぞるよ。1もじ なぞれたら、コインが "+CO_GET.trace+"まい もらえるよ。"},
+  {p:"quiz",to:"quiz",nm:"クイズ",n:CO_GET.quiz,desc:"きいた もじを えらぶよ",when:"せいかい 1もんで 1まい",say:"クイズ は、きいた もじを えらぶよ。せいかい すると、コインが "+CO_GET.quiz+"まい もらえるよ。10もん ぜんぶ せいかい すると、コインが "+(CO_GET.quiz*10)+"まい もらえるよ。"},
      listenItem(),
-   {p:"whack",to:"whack",nm:"もじあそび",n:CO_GET.whack,desc:"きいた もじを たたこう",when:"もぐら 30てん・わに 3ひきから",say:"もじあそび は、きいた もじを もっている もぐらさんや わにさんを たたくよ。もぐらさんで 30てん、または わにさんを 3ひき たたくと、さいごに コイン "+CO_GET.whack+"まい！"}
+   {p:"whack",to:"whack",nm:"もじあそび",n:CO_GET.whack,desc:"きいた もじを たたこう",when:"もぐら 30てん・わに 3ひきから",say:"もじあそび は、きいた もじを もっている もぐらさんや わにさんを たたくよ。もぐらさんで 30てん、または わにさんを 3ひき たたくと、さいごに、コインが "+CO_GET.whack+"まい もらえるよ。"}
  ];
 }
 setInterval(()=>{if(typeof current!=="undefined"&&current==="table")listenRender();},1000);
@@ -2132,40 +2136,55 @@ function coGoBtns(box){coInviteItems().forEach(it=>{const b=document.createEleme
       const phrase=t=>t.split(' ').map(w=>"<span class='co-phrase'>"+w+"</span>").join(' ');
       b.innerHTML="<img class='b' alt='' src='img/tp-"+(it.p==="whack"?"asobi":it.p)+"-60.webp'><span class='co-g'>"+coCoin().repeat(it.n)+"<b>+"+it.n+"</b></span><span class='co-desc'>"+phrase(it.desc)+"</span><small class='co-when'>"+phrase(it.when)+"</small>";
       b.onclick=()=>{
-        sfx.tap();
         if(coInvite&&coInvite.box===box&&coInvite.selected===b){
-          if(Date.now()-coInvite.selectedAt<450)return;
+          if(!coInvite.ready)return;
           coInviteCancel();
           const to=it.to;
           if(to==="whack"&&(wnWho==="coin"||wnWho==="catch"))wnWho=wnPl;
           const from=current;guideGo(to);go(to);learnBack={to:from==="coin"?"coin":"catch",earned:false,timer:0};learnBackShow();guideGoAfter(to);
           return;
         }
+        sfx.tap();
         if(coInvite&&coInvite.box===box&&coInvite.selected)coInviteSet(coInvite.selected,false);
         const screen=box.id==="coGo"?"coin":"catch";
         coInviteCancel();
-        const q=coInvite={screen,box,id:screen==="coin"?"coHm2":"caHm2",selected:b,selectedAt:Date.now(),timer:0,speech:0};
+        try{if("speechSynthesis" in window)speechSynthesis.cancel();if(typeof stopMouth==="function")stopMouth();}catch(e){}
+        say.no=(say.no||0)+1;
+        const q=coInvite={screen,box,id:screen==="coin"?"coHm2":"caHm2",selected:b,selectedAt:Date.now(),timer:0,speech:0,ready:false};
         coInviteSet(b,true);
         coInviteHighlight(q,b);
-        coInviteSpeak(q,it.say+" これに する？ もういちど おしてね。",null);
+        const currentItem=coInviteItems().find(x=>x.to===it.to)||it;
+        coInviteSpeak(q,currentItem.say,()=>{
+          if(!coInviteValid(q))return;
+          q.ready=true;
+          coInviteSet(b,true);
+          if(voiceGuideOn()&&("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window))
+            coInviteSpeak(q,"これに する？ もういちど おしてね。",null);
+        });
       };
       box.appendChild(b);});}
 let coInvite=null;
 function coInviteSet(b,on){
+ const ready=!!(on&&coInvite&&coInvite.selected===b&&coInvite.ready);
  b.classList.toggle("chosen",on);
+ b.classList.toggle("ready",ready);
  b.setAttribute("aria-pressed",on?"true":"false");
+ b.setAttribute("aria-busy",on&&!ready?"true":"false");
  const it=coInviteItems().find(x=>x.to===b.dataset.to);
  const w=b.querySelector(".co-when");
- if(w&&it)w.innerHTML=(on?"もういちど おしてね":it.when).split(' ').map(x=>"<span class='co-phrase'>"+x+"</span>").join(' ');
+ if(w&&it)w.innerHTML=(ready?"もういちど おしてね":it.when).split(' ').map(x=>"<span class='co-phrase'>"+x+"</span>").join(' ');
 }
 function coInviteHighlight(q,b){
  if(!q)return;
  [...q.box.children].forEach(e=>e.classList.toggle("speaking",e===b));
 }
+function coInviteClearTimers(q){
+ clearTimeout(q.timer);clearInterval(q.watch);q.timer=0;q.watch=0;
+}
 function coInviteCancel(){
  const q=coInvite;coInvite=null;
  if(!q)return;
- clearTimeout(q.timer);
+ coInviteClearTimers(q);
  [...q.box.children].forEach(e=>{e.classList.remove("speaking");coInviteSet(e,false);});
 }
 function coInviteValid(q){
@@ -2173,21 +2192,43 @@ function coInviteValid(q){
 }
 function coInviteSpeak(q,text,done){
  if(!coInviteValid(q))return;
- let finished=false;
+ coInviteClearTimers(q);
+ let finished=false,fallbackMode=false;
+ const token=q.token={};
+ const active=()=>!finished&&coInvite===q&&q.token===token;
  const finish=()=>{
-   if(finished||coInvite!==q)return;
-   finished=true;clearTimeout(q.timer);
+   if(!active())return;
+   finished=true;coInviteClearTimers(q);q.fail=null;
    if(!coInviteValid(q)){coInviteCancel();return;}
    if(done)done();
  };
- if(voiceGuideOn()){
+ const fallback=()=>{
+   if(!active()||fallbackMode)return;
+   fallbackMode=true;coInviteClearTimers(q);q.fail=null;
+   q.timer=setTimeout(finish,1500);
+ };
+ if(voiceGuideOn()&&("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window)){
    guideLead=null;lastGuide={t:text,at:Date.now()};
    const hm=$(q.id)&&$(q.id).firstChild;
-   q.internal=true;try{say(text,finish,hm||null);}finally{q.internal=false;}
+   q.fail=fallback;
+   q.internal=true;try{say(text,()=>{if(!fallbackMode)finish();},hm||null);}finally{q.internal=false;}
    q.speech=say.no;
-   q.timer=setTimeout(finish,2500+text.length*320);
- }else if(done){
-   q.timer=setTimeout(finish,1600);
+   if(active()&&!fallbackMode){
+     /* おわりの しらせが こない スマホでも、ずっと まちに ならないように */
+     q.timer=setTimeout(()=>{
+       if(!active())return;
+       if(q.selected){try{if(say.no===q.speech){speechSynthesis.cancel();stopMouth();}}catch(e){}}
+       finish();
+     },2500+text.length*320);
+     q.watch=setInterval(()=>{
+       if(!active())return;
+       if(!coInviteValid(q)){coInviteCancel();return;}
+       if(!voiceGuideOn())fallback();
+     },100);
+   }
+ }else{
+   fallbackMode=true;
+   q.timer=setTimeout(finish,1500);
  }
 }
 function coInviteSay(id){
@@ -2275,7 +2316,7 @@ function coTake(g,o){const k=o.k,r=coRec();o.first=!r.got[k];r.got[k]=1;r.c=Math
 function coGot(g,o){const k=g.k=o.k;g.run=false;g.cur=o;if(!o.fx)coDropFx(g,o);coTake(g,o);clearTimeout(g.dt);coKeep(g);
   g.t=setTimeout(()=>{if(co!==g)return;const w=WORDS[k][0],n=[...w].length;coNum("z",o.first,CO_GET.cap);setTimeout(()=>{if(co===g)coFly("box",CO_GET.cap);},380);/* カードが ひらいてから（カードの 場所を よける） *//* リボンの カーブに あわせて 字を ならべる */const rb=[...w+" ゲット！"],rm=(rb.length-1)/2,rs=Math.min(56,372/(n+4));$("coRb").innerHTML=rb.map((c,i)=>{const d=(i-rm)*rs;return `<span style="transform:translateY(calc(var(--u)*${(d*d/2160).toFixed(1)})) rotate(${(d/19).toFixed(1)}deg)">${c===" "?"&nbsp;":c}</span>`;}).join("");$("coRb").style.setProperty("--rs",rs);setPic($("coPic"),k);$("coBig").textContent="「"+k+"」";$("coWd").innerHTML=wordHTML(k);$("coWd").style.setProperty("--ws",Math.min(104,500/n));
     $("coF1").textContent=w+"！";$("coF1").style.setProperty("--fs",Math.min(42,165/(n+1)));$("coF2").textContent="「"+k+"」！";$("coF1").classList.add("on");$("coF2").classList.add("on");["coUs","coKu"].forEach(e=>{e=$(e);e.classList.remove("hop");void e.offsetWidth;e.classList.add("hop");});
-    $("coCard").hidden=false;g.at=performance.now();reward("small","ok",true);coTalk("コイン "+CO_GET.cap+"まい！");},Math.max(150,1050-o.fx.t*1000));}
+    $("coCard").hidden=false;g.at=performance.now();reward("small","ok",true);coTalk("コインが "+CO_GET.cap+"まい もらえたよ");},Math.max(150,1050-o.fx.t*1000));}
 /* 「み。みかんの、み」と 読む（を・ん などは いまの よみかたの とおり）。よみおわるまで カードは とじない＝つぎの こえと かさならない */
 function coTalk(add){const g=co;if(!g||!g.k)return;const id=g.talk=(g.tn=(g.tn||0)+1),end=()=>{if(co===g&&g.talk===id){g.talk=0;coMark(g);}};coMark(g);say(quizTalk(g.k)+(add?"。"+add:""),end);setTimeout(end,save.sound?7000:900);}
 function coNext(){const g=co;if(!g||$("coCard").hidden||g.talk||performance.now()-g.at<900)return;sfx.tap();stopSpeech();$("coCard").hidden=true;$("coF1").classList.remove("on");$("coF2").classList.remove("on");g.last=performance.now();for(const f of g.fx)if(f.cap===g.cur)f.end=f.t+.35;coFill(g);coSpin(g,g.k,()=>{g.idle=0;g.run=true;/* 2こ いっしょに 落ちた 時は、つぎの カードへ */if(g.q.length){coGot(g,g.q.shift());return;}coMark(g);if(!coN())coDry(g,1200);});}
@@ -2384,7 +2425,7 @@ function caAnnounce(g,initial=false,replay=false){
   if(!speechIdle()){pending.timer=setTimeout(finish,120);return;}
   caBonusClear();
   if(initial&&!voiceGuideOn())return;
-  const bonus=kk(od)+(initial||replay?"を とったら、コインが 6まい もらえるよ":"を とったら、コイン 6まい！");
+  const bonus=kk(od)+"を とったら、コインが 6まい もらえるよ";
   say(bonus);
  };
  if(!save.sound){if(initial)guideSay(text);else say(text);return;}
@@ -3328,8 +3369,8 @@ if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pick
 /* 1218-18: onEnd を わたすと、よみおわった あとに よぶ（こえが ない ときは すぐ） */
 function say(text,onEnd,talker){
   if(typeof coInvite!=="undefined"&&coInvite&&!coInvite.internal){
-    if(!coInvite.selected)coInviteCancel();
-    else{clearTimeout(coInvite.timer);}
+    if(!coInvite.selected||!coInvite.ready)coInviteCancel();
+    else{coInviteClearTimers(coInvite);coInvite.token=null;coInvite.fail=null;}
   }
   const done=typeof onEnd==="function"?onEnd:null;
   text=takeGuideLead()+String(text);
@@ -3339,8 +3380,9 @@ function say(text,onEnd,talker){
     /* 1218-24 ひ32: talker（ひまりちゃん）が いれば、こえの あいだ 口 ぱくぱく */
     const mine=talker?{}:null;if(mine)say.cur=mine;
     const no=say.no=(say.no||0)+1;const fin=()=>{if(say.no===no&&window.unduckBgm)window.unduckBgm();if(mine&&say.cur===mine)stopMouth();};
-    u.onend=()=>{fin();if(done)setTimeout(done,350);};u.onerror=()=>{fin();if(done)setTimeout(done,350);};
-    say.at=Date.now();if(say.hook){u.onstart=say.hook;say.hook=null;}speechSynthesis.speak(u);if(talker)startMouth(talker,text);}catch(e){if(done)setTimeout(done,500);}
+    const inviteFail=(typeof coInvite!=="undefined"&&coInvite&&coInvite.internal)?coInvite.fail:null;
+    u.onend=()=>{fin();if(done)setTimeout(done,350);};u.onerror=()=>{fin();if(inviteFail)inviteFail();else if(done)setTimeout(done,350);};
+    say.at=Date.now();if(say.hook){u.onstart=say.hook;say.hook=null;}speechSynthesis.speak(u);if(talker)startMouth(talker,text);}catch(e){if(typeof coInvite!=="undefined"&&coInvite&&coInvite.internal&&coInvite.fail)coInvite.fail();else if(done)setTimeout(done,500);}
 }
 
 
@@ -4934,8 +4976,8 @@ function answer(btn,o){
       quiz.coins=(quiz.coins||0)+gotCoin;
       if(gotCoin)listenChime();
     }
-    const coinVoice=gotCoin?"。コイン "+gotCoin+"まい！":"";
-    if(sm){say(sm.voice+(gotCoin?(sm.voice.endsWith("！")?"":"。")+"コイン "+gotCoin+"まい！":""));reward(sm.fx,sm.sound,true);cheer([["h",sm.himari],["p",sm.chick]],2300,"happy",quizStreak>=5);}
+    const coinVoice=gotCoin?"！ コインが "+gotCoin+"まい もらえたよ":"";
+    if(sm){say(sm.voice+(gotCoin?(sm.voice.endsWith("！")?"":"！")+" コインが "+gotCoin+"まい もらえたよ":""));reward(sm.fx,sm.sound,true);cheer([["h",sm.himari],["p",sm.chick]],2300,"happy",quizStreak>=5);}
     else{say("せいかい"+coinVoice);reward("small","ok");cheer([["h","やったー！ だいせいかい！"],["p","さすがだピヨ！"]],1500);}
     let hold=0;/* 1218-25 ひ33: シールの おしらせが おわって から つぎの もんだいへ */
     if(!quiz.miss){const stk=stickerComingNext(),grad=noteSuccess(k);hold=grad?(stk?6300:4300):(stk?3200:0);quiz.score++;addStamp(1);if(grad)graduateWeak(k,stk?3400:1400);}
@@ -4956,7 +4998,7 @@ function endQuiz(){
   $("rText").innerHTML+='<span class="quiz-coin-total">'+'<span class="quiz-coin-icons">'+coCoin().repeat(Math.min(coins,10))+'</span><b>コイン '+coins+'まい</b></span>';
   $("ov2").classList.add("on");if(s===QN)reward("super","fanfare");else if(s>=6)reward("big","sparkle");else reward("small","ok");
   const resultVoice=s===QN?nameSay(s+"もん せいかい"):s+"もん せいかい";
-  say(resultVoice+(coins?"。コインを "+coins+"まい もらえたよ！":""));
+  say(resultVoice+(coins?"。コインが "+coins+"まい もらえたよ":""));
   if(coins&&typeof learnBack!=="undefined"&&learnBack)learnBackEarn();
   if(s===QN)cheer([["h",nameLine("{name}、 ぜんぶ できたね！ すごーーい！ てんさい！","ぜんぶ できたね！ すごーーい！ てんさい！")],["p","ピヨピヨ！ ぜんぶ だいせいかい！"]],2800,"happy",true);
   else cheer([["h","さいごまで できたね！"],["p","がんばったピヨ！"]],2600);
@@ -5625,7 +5667,7 @@ $("installBtn").onclick=async()=>{sfx.tap();const ev=installEvt;if(!ev)return;in
 function updateOfflineState(){const el=$("offlineState");if(!el)return;
   const set=(t,ok)=>{el.textContent="電波なしの じゅんび："+t;el.classList.toggle("is-ready",!!ok);};
   if(!("serviceWorker" in navigator)||!window.caches){set("この ブラウザでは できません",false);return;}
-  caches.keys().then(ks=>{const k=ks.indexOf("preview-hiraland-1218-66c")>=0;
+  caches.keys().then(ks=>{const k=ks.indexOf("preview-hiraland-1218-66d")>=0;
     set(k?"できたよ（ネットが なくても ひらけます）":"まだ（ネットが ある ときに いちど ひらいてね）",k);}).catch(()=>set("かくにん できませんでした",false));}
 function closeAdult(){closeReset();const m=$("adultModal");if(m&&!m.hidden){m.hidden=true;stopSpeech();}}
 /* 1218-09 ひ17: なぞりの ふとさ と スタンプを けす（2かい かくにん） */
@@ -5930,9 +5972,10 @@ window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==
    const game=screen==="catch"||screen==="coin";
    const overlay=screen==="catch"?!$("caNone").hidden:screen==="coin"?$("coNone").hidden===false:false;
    zero.hidden=!game||overlay;
-   listen.hidden=screen!=="table";
+   const detail=screen==="table"&&$("ov").classList.contains("on");
+   listen.hidden=screen!=="table"||detail;
    listen.textContent=previewListen?"ためしを さいしょから":"ためしに：みる・きくの5まい";
-   end.hidden=!(screen==="table"&&previewListen);
+   end.hidden=!(screen==="table"&&previewListen)||detail;
  }
  zero.onclick=()=>{
    const screen=current;
@@ -5997,6 +6040,7 @@ window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==
  const observer=new MutationObserver(refresh);
  for(const id of ["caNone","coNone"])observer.observe($(id),{attributes:true,attributeFilter:["hidden"]});
  observer.observe(document.body,{attributes:true,attributeFilter:["data-scr"]});
+ observer.observe($("ov"),{attributes:true,attributeFilter:["class"]});
  setInterval(refresh,400);
  refresh();
 })();
@@ -6015,7 +6059,7 @@ window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();
 })();
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-66c">しさくばん 1218-66c</div>
+<div id="previewBadge" aria-label="しさくばん 1218-66d">しさくばん 1218-66d</div>
 <style>
 
 #previewTests{position:fixed;z-index:2147483646;right:0;top:calc(50% + 80px);display:flex;flex-direction:column;align-items:flex-end;transform:translateY(-50%);gap:4px;pointer-events:none;max-width:calc(100vw - 16px)}
