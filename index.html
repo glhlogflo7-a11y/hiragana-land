@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-65">
+<meta name="app-version" content="1218-66">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1155,6 +1155,178 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
 /* 1218-60: ゲーム画面の長押しで文字選択やメニューが出ないようにする */
 html,body,body *,body *::before,body *::after{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 body input,body textarea,body [contenteditable]:not([contenteditable="false"]),body [contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;-moz-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* 1218-66: コインを あつめる さそい */
+:is(#coNone,#caNone) .co-c{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;max-height:calc(100% - 4px)}
+:is(#coNone,#caNone) .co-hm{display:block;width:76px;height:auto}
+:is(#coNone,#caNone) .co-end-t{text-align:left;background:#fff;border:2px solid #f5d7a7;border-radius:18px;padding:9px 8px;font-size:min(19px,4.8vw);line-height:1.4}
+:is(#coNone,#caNone) .co-end-t br{display:block}
+:is(#coNone,#caNone) .co-sub{grid-column:1/-1;font-size:16px;font-weight:700;text-align:center;line-height:1.35}
+:is(#coNone,#caNone) .co-go{grid-column:1/-1;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+:is(#coNone,#caNone) .co-go button{min-width:0;padding:5px 4px 6px;border:2px solid #f1d7ae;border-radius:18px;background:#fffdf5;gap:3px}
+:is(#coNone,#caNone) .co-go button:first-child{grid-column:1;display:grid}
+:is(#coNone,#caNone) .co-go button:first-child img.b,:is(#coNone,#caNone) .co-go img.b{width:100%;height:min(30vw,150px,calc(var(--vh,1vh)*17));object-fit:contain;box-shadow:none;border-radius:12px}
+:is(#coNone,#caNone) .co-go button:last-child{grid-column:1/-1;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:10px;padding:5px 10px}
+:is(#coNone,#caNone) .co-go button:last-child img.b{grid-row:1/3;width:min(100%,150px);height:min(18vw,78px,calc(var(--vh,1vh)*10))}
+:is(#coNone,#caNone) .co-go button:last-child .co-g{align-self:end}
+:is(#coNone,#caNone) .co-go button:last-child .co-when{align-self:start}
+.co-g b{font-size:17px;margin-left:5px;line-height:24px;white-space:nowrap}
+.co-when{font-size:12px;line-height:1.25;text-align:center;font-weight:500;color:#704a30}
+:is(#coNone,#caNone) .co-row{grid-column:1/-1}
+:is(#coNone,#caNone) .co-row button{min-height:46px;font-size:18px}
+:is(#coNone,#caNone) .co-row button svg{width:28px;height:28px}
+#learnBack{position:fixed;z-index:45;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:6px;min-height:50px;max-width:calc(100vw - 20px);padding:6px 15px;border:3px solid #c98545;border-radius:999px;background:#fff7dc;color:#5a321c;box-shadow:0 4px 0 rgba(90,50,0,.25);font-size:19px;font-weight:700;white-space:nowrap;animation:popin .3s ease-out}
+#learnBack[hidden],.zero-hint[hidden],.zero-home-hint[hidden]{display:none}
+#learnBack img,#learnBack svg{width:29px;height:29px;flex:none;object-fit:contain}
+#wnWho button{position:relative}
+.zero-hint{position:absolute;right:4px;top:4px;display:flex;align-items:center;gap:2px;background:rgba(255,248,225,.94);border-radius:999px;padding:2px 5px;font-size:11px;line-height:1.2;color:#805a3c;pointer-events:none;white-space:nowrap}
+.zero-hint img,.zero-hint svg{width:15px;height:15px;object-fit:contain}
+.zero-home-hint{position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:3px;width:max-content;max-width:none;background:rgba(255,248,228,.95);border:1px solid #efd7a8;border-radius:999px;padding:3px 8px;font:700 12px/1.25 var(--ui);color:#795637;pointer-events:none;white-space:nowrap;z-index:3}
+.zero-home-hint img,.zero-home-hint svg{width:17px;height:17px;object-fit:contain}
+@media (orientation:portrait) and (max-height:620px){
+ :is(#coNone,#caNone){padding:4px 8px;place-items:center}
+ :is(#coNone,#caNone) .co-c{padding:7px 9px;gap:5px;border-width:5px;border-radius:24px}
+ :is(#coNone,#caNone) .co-hm{display:block;width:52px}
+ :is(#coNone,#caNone) .co-end-t{font-size:15px;padding:5px 6px;line-height:1.3}
+ :is(#coNone,#caNone) .co-sub{font-size:13px}
+ :is(#coNone,#caNone) .co-go{gap:5px}
+ :is(#coNone,#caNone) .co-go button:first-child img.b,:is(#coNone,#caNone) .co-go img.b{height:112px}
+ :is(#coNone,#caNone) .co-go button:last-child img.b{height:57px}
+ .co-g svg,.co-g img{width:20px;height:20px}
+ .co-g b{font-size:14px;line-height:20px}
+ .co-when{font-size:10.5px}
+ :is(#coNone,#caNone) .co-row button{min-height:38px;font-size:16px}
+ #learnBack{font-size:16px;min-height:44px;bottom:6px;padding:4px 11px}
+ #learnBack img,#learnBack svg{width:24px;height:24px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ :is(#coNone,#caNone) .co-c{width:min(100%,640px);grid-template-columns:auto minmax(0,1fr)}
+ :is(#coNone,#caNone) .co-hm{display:block;width:48px}
+ :is(#coNone,#caNone) .co-end-t{grid-column:auto;font-size:16px}
+ :is(#coNone,#caNone) .co-go{grid-template-columns:repeat(3,1fr)}
+ :is(#coNone,#caNone) .co-go button:last-child{grid-column:auto;display:grid;grid-template-columns:1fr}
+ :is(#coNone,#caNone) .co-go button:first-child img.b,:is(#coNone,#caNone) .co-go img.b,:is(#coNone,#caNone) .co-go button:last-child img.b{grid-row:auto;height:27vh;width:100%!important}
+}
+
+
+@keyframes coInviteReady{0%,100%{box-shadow:0 0 0 3px #ffcf4d,0 0 6px 3px rgba(255,190,40,.35)}50%{box-shadow:0 0 0 4px #f2a51e,0 0 16px 7px rgba(255,190,40,.75)}}
+:is(#coNone,#caNone) .co-go button.ready{background:#fff3bd;border-color:#e88b12;animation:coInviteReady 1.4s ease-in-out infinite}
+:is(#coNone,#caNone) .co-go button.chosen:not(.ready) .co-when{color:#704a30;font-weight:500}
+@media(prefers-reduced-motion:reduce){:is(#coNone,#caNone) .co-go button.ready{animation:none;box-shadow:0 0 0 4px #f2a51e}}
+.co-desc{display:block;font-size:14px;font-weight:700;line-height:1.25;text-align:center;color:#5a321c}
+:is(#coNone,#caNone) .co-go button{position:relative;transition:background .15s,box-shadow .15s}
+:is(#coNone,#caNone) .co-go button.speaking,:is(#coNone,#caNone) .co-go button.chosen{background:#fff0b8;border-color:#ef9d24;box-shadow:0 0 0 3px #ffd45e,0 3px 8px rgba(120,70,20,.18);z-index:1}
+:is(#coNone,#caNone) .co-go button.chosen .co-when{color:#9b4310;font-weight:700}
+:is(#coNone,#caNone) .co-go button:last-child{grid-template-rows:auto auto auto}
+:is(#coNone,#caNone) .co-go button:last-child img.b{grid-row:1/4}
+:is(#coNone,#caNone) .co-sub{display:none}
+@media (orientation:portrait) and (max-height:620px){
+ .co-desc{font-size:12px}
+ :is(#coNone,#caNone) .co-go button:first-child img.b,:is(#coNone,#caNone) .co-go img.b{height:94px}
+ :is(#coNone,#caNone) .co-go button:last-child img.b{height:61px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ :is(#coNone,#caNone) .co-go button:last-child{grid-template-rows:auto}
+ :is(#coNone,#caNone) .co-go button:last-child img.b{grid-row:auto}
+}
+
+
+.co-phrase{display:inline-block;max-width:100%}
+:is(#coNone,#caNone) .co-hm{width:64px}
+@media (max-width:360px){
+ :is(#coNone,#caNone) .co-end-t{font-size:14px;padding:5px 4px}
+ :is(#coNone,#caNone) .co-hm{width:46px}
+ :is(#coNone,#caNone) .co-go button:last-child{padding:5px 6px;column-gap:5px}
+}
+.zero-home-hint{left:50%;top:100%;transform:translate(-50%,0);margin-top:-1px;font-size:10px;padding:0 6px;line-height:1.2;z-index:5}
+.zero-home-hint img,.zero-home-hint svg{width:13px;height:13px}
+:is(#coNone,#caNone) .co-hm{margin-right:4px;max-width:70px}
+@media (max-width:400px){
+ :is(#coNone,#caNone) .co-go button{padding-left:2px;padding-right:2px}
+ .co-desc{font-size:13px}
+ .co-when{font-size:11px}
+ :is(#coNone,#caNone) .co-go button:last-child{padding-left:6px;padding-right:6px}
+}
+.hz .hz-b.m4:has(.zero-home-hint:not([hidden])){z-index:5}
+
+#s-catch:has(#caNone:not([hidden])) #caMsg{visibility:hidden}
+.zero-home-hint{top:100%;left:50%;transform:translate(-50%,-40%);margin-top:0}
+@media (orientation:portrait) and (max-height:620px){
+ :is(#coNone,#caNone) .co-desc{font-size:11.5px;letter-spacing:-.06em;white-space:nowrap}
+ :is(#coNone,#caNone) .co-when{font-size:10px;letter-spacing:-.03em}
+}
+
+/* 1218-66 additions: four invitation options and listening coins */
+:is(#coNone,#caNone) .co-c{grid-template-columns:auto minmax(0,1fr);column-gap:18px}
+:is(#coNone,#caNone) .co-hm .himari-wrap,:is(#coNone,#caNone) .co-hm>.himari-wrap{display:block;width:100%;height:auto;line-height:0}
+:is(#coNone,#caNone) .co-hm svg{display:block;width:100%;height:auto;overflow:visible}
+:is(#coNone,#caNone) .co-go{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+:is(#coNone,#caNone) .co-go button,:is(#coNone,#caNone) .co-go button:first-child,:is(#coNone,#caNone) .co-go button:last-child{
+ display:flex;flex-direction:column;align-items:center;justify-content:flex-start;grid-column:auto;gap:3px;padding:5px 3px 6px;min-width:0;box-sizing:border-box}
+:is(#coNone,#caNone) .co-go button img.b,:is(#coNone,#caNone) .co-go button:first-child img.b,:is(#coNone,#caNone) .co-go button:last-child img.b{
+ display:block;width:100%;height:min(34vw,140px,calc(var(--vh,1vh)*15));margin:0;align-self:center;object-fit:contain;box-shadow:none;border-radius:12px}
+:is(#coNone,#caNone) .co-desc{font-size:14px;white-space:normal;letter-spacing:normal}
+:is(#coNone,#caNone) .co-when{font-size:12px}
+@media (orientation:portrait) and (max-height:700px){
+ :is(#coNone,#caNone){padding:4px 8px}
+ :is(#coNone,#caNone) .co-c{padding:7px 10px;gap:5px;column-gap:16px;border-width:5px;border-radius:24px}
+ :is(#coNone,#caNone) .co-hm{width:46px;margin-right:2px}
+ :is(#coNone,#caNone) .co-end-t{font-size:14px;padding:5px 5px;line-height:1.3}
+ :is(#coNone,#caNone) .co-go{gap:5px}
+ :is(#coNone,#caNone) .co-go button,:is(#coNone,#caNone) .co-go button:first-child,:is(#coNone,#caNone) .co-go button:last-child{padding:4px 2px;gap:2px;border-radius:14px}
+ :is(#coNone,#caNone) .co-go button img.b,:is(#coNone,#caNone) .co-go button:first-child img.b,:is(#coNone,#caNone) .co-go button:last-child img.b{height:calc(var(--vh,1vh)*13)}
+ :is(#coNone,#caNone) .co-desc{font-size:12.5px;letter-spacing:-.02em}
+ :is(#coNone,#caNone) .co-when{font-size:10.5px;letter-spacing:-.03em}
+ :is(#coNone,#caNone) .co-g svg,:is(#coNone,#caNone) .co-g img{width:20px;height:20px}
+ :is(#coNone,#caNone) .co-g b{font-size:14px;line-height:20px}
+ :is(#coNone,#caNone) .co-row button{min-height:38px;font-size:16px}
+}
+@media (orientation:landscape) and (max-height:520px){
+ :is(#coNone,#caNone) .co-go{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ :is(#coNone,#caNone) .co-go button img.b,:is(#coNone,#caNone) .co-go button:first-child img.b,:is(#coNone,#caNone) .co-go button:last-child img.b{height:30vh;width:100%!important}
+}
+.listen-coins{position:relative;flex:none;display:flex;align-items:center;justify-content:center;gap:8px;box-sizing:border-box;width:100%;max-width:480px;margin:0 auto 7px;padding:4px 10px;min-height:46px;background:#fff9e9;border:2px solid #f1d7ae;border-radius:18px;color:#70452e}
+.listen-slots{display:flex;align-items:center;justify-content:center;gap:clamp(5px,2vw,12px)}
+.listen-slot{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:34px;height:34px;box-sizing:border-box;border:2.5px dashed #c9b79d;border-radius:50%;background:#fffdf7}
+.listen-slot.full{border:2.5px solid #dca51f;background:radial-gradient(circle at 35% 30%,#fff4a8,#ffd23f 55%,#f0ac16);box-shadow:0 2px 0 #c58b12}
+.listen-slot svg{width:100%;height:100%;display:block}
+.listen-slot.just{animation:listenFill .55s ease-out}
+.listen-plus{position:static;display:inline-block;font-size:17px;line-height:1;color:#a24b08;text-shadow:0 0 3px #fff,0 0 3px #fff,1px 1px 0 #fff,-1px -1px 0 #fff;z-index:2;pointer-events:none;animation:listenPlus 1.3s ease-out forwards}
+@keyframes listenFill{0%{transform:scale(.65)}60%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes listenPlus{0%{opacity:0;transform:translateY(4px)}15%{opacity:1;transform:translateY(0)}85%{opacity:1}100%{opacity:1}}
+.listen-status{font-size:12px;font-weight:700;white-space:nowrap}
+.listen-hm{display:none;width:36px;height:36px;flex:none}
+.listen-coins.complete .listen-hm{display:block}
+.listen-hm .himari-wrap{width:36px;height:36px;display:block}
+#popListenCoins{display:none;margin:0 auto;max-width:none}
+#ov.listen-table #popListenCoins{display:flex}
+#ov.listen-table .pop{grid-template-rows:auto auto minmax(0,1fr) minmax(0,1.45fr) auto auto auto}
+@media (max-width:400px){
+ .listen-coins{gap:5px;padding:3px 6px;min-height:38px;margin-bottom:5px}
+ .listen-slot{width:28px;height:28px;border-width:2px}
+ .listen-status{font-size:10px;white-space:nowrap;line-height:1.2}
+ .listen-hm,.listen-hm .himari-wrap{width:29px;height:29px}
+ #popListenCoins{margin:0 auto}
+}
+@media (orientation:landscape){
+ #ov.listen-table .pop{grid-template-rows:auto auto minmax(0,1fr) auto auto}
+ #ov #popListenCoins{grid-column:2;grid-row:1;margin:0;min-height:30px;padding:1px 6px}
+ #popListenCoins .listen-slot{width:23px;height:23px}
+ #ov.listen-table .pop .pop-talk{grid-row:2}
+ #ov.listen-table .pop .big{grid-row:3}
+ #ov.listen-table .pop .word{grid-row:4}
+ #ov.listen-table .pop .row{grid-row:5}
+ #ov.listen-table .pop .pic{grid-row:1/6}
+ #listenCoins{min-height:28px;margin-bottom:3px;padding:1px 6px}
+ #listenCoins .listen-slot{width:22px;height:22px}
+ #listenCoins .listen-hm,#listenCoins .listen-hm .himari-wrap{display:none}
+}
+body.is-table.table-back #s-table{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+body.table-back #ov.listen-table .pop{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+.quiz-coin-total{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:12px;font-size:24px;color:#8b5415}
+.quiz-coin-icons{display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.quiz-coin-icons svg,.quiz-coin-icons img{width:25px;height:25px}
+@media (prefers-reduced-motion:reduce){.listen-slot.just{animation:none}.listen-plus{animation:listenPlus 1.3s ease-out forwards}}
 </style>
 </head>
 <body>
@@ -1249,6 +1421,7 @@ body input,body textarea,body [contenteditable]:not([contenteditable="false"]),b
 
   <!-- table -->
   <section class="screen" id="s-table">
+    <div class="listen-coins" id="listenCoins" role="img" aria-label="きょうの コイン"><span class="listen-hm" aria-hidden="true"></span><span class="listen-slots"></span><span class="listen-status"></span></div>
     <p class="hint">もじを おしてね。こえで よむよ。⭐は なぞれた もじ。</p>
     <div class="grid" id="kanaGrid"></div>
   </section>
@@ -1344,8 +1517,8 @@ body input,body textarea,body [contenteditable]:not([contenteditable="false"]),b
     <button type="button" id="coTapB" aria-label="ここを おして コインを おとす"></button>
     <div id="coSt" aria-hidden="true"><b>💮</b>スタンプ +1</div>
     <div id="coNone" hidden><div class="co-c">
-      <div class="co-hm" id="coHm2" aria-hidden="true"></div><div class="co-end-t">べんきょうすると <br>コインが もらえるよ！</div>
-      <div class="co-go" id="coGo"></div>
+      <div class="co-hm" id="coHm2" aria-hidden="true"></div><div class="co-end-t"><span class="co-phrase">コインが なくなったね。</span><br><span class="co-phrase">いっしょに コインを</span> <span class="co-phrase">あつめよう！</span></div>
+      <div class="co-sub">なぞったり クイズを すると<br class="co-subbr"> コインが もらえるよ！ どれに する？</div><div class="co-go" id="coGo"></div>
       <div class="co-row" style="grid-template-columns:1fr"><button type="button" class="w" id="coBack2"></button></div>
     </div></div>
   </section>
@@ -1408,8 +1581,8 @@ body input,body textarea,body [contenteditable]:not([contenteditable="false"]),b
     <button type="button" id="caTap" aria-label="ここを おして つかまえる"></button>
     <div id="caSt" aria-hidden="true"><b>💮</b>スタンプ +1</div>
     <div id="caNone" hidden><div class="co-c">
-      <div class="co-hm" id="caHm2" aria-hidden="true"></div><div class="co-end-t">べんきょうすると <br>コインが もらえるよ！</div>
-      <div class="co-go" id="caGo"></div>
+      <div class="co-hm" id="caHm2" aria-hidden="true"></div><div class="co-end-t"><span class="co-phrase">コインが なくなったね。</span><br><span class="co-phrase">いっしょに コインを</span> <span class="co-phrase">あつめよう！</span></div>
+      <div class="co-sub">なぞったり クイズを すると<br class="co-subbr"> コインが もらえるよ！ どれに する？</div><div class="co-go" id="caGo"></div>
       <div class="co-row" style="grid-template-columns:1fr"><button type="button" class="w" id="caBack2"></button></div>
     </div></div>
   </section>
@@ -1435,6 +1608,7 @@ body input,body textarea,body [contenteditable]:not([contenteditable="false"]),b
 
 <div class="overlay" id="ov">
   <div class="pop">
+    <div class="listen-coins" id="popListenCoins" role="img" aria-label="きょうの コイン"><span class="listen-hm" aria-hidden="true"></span><span class="listen-slots"></span><span class="listen-status"></span></div>
     <div class="pop-talk"><span class="pop-talker" id="popTalker" aria-hidden="true"></span><div class="pop-bubble" id="pBubble" aria-live="polite"></div></div>
     <div class="big" id="pBig"></div>
     <div class="pic" id="pPic"></div>
@@ -1539,7 +1713,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-65";
+const VERSION="1218-66";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1779,7 +1953,7 @@ const CO_SLOT={p:1/6,coin:10,ms:[1000,1500,2000]};
 /* 3つ ならべない 字の 番号（ngwords と おなじ 考え） */
 const CO_ZN=[11,16,25];
 /* cap＝カプセルが 落ちた 時の コイン（2026-12-31 オーナー「メダル10枚に」） */
-const CO_GET={gift:10,trace:2,quiz:5,whack:3,cap:10,max:9999};
+const CO_GET={gift:10,trace:2,quiz:1,whack:3,listen:1,listenDay:5,cap:10,max:9999};
 /* きろくは save.coin={c:コイン,got:{あ:1,…},n:カプセル 3こで スタンプを もらった 回数,box:[つぎの スタンプまでに とった 字（2こまで）],caps:[台の 上の カプセル {k,x,y}]}。前からの きろくは さわらない */
 function coRec(){let r=save.coin;if(!r||typeof r!=="object"||Array.isArray(r))r=save.coin={};if(!r.got||typeof r.got!=="object"||Array.isArray(r.got))r.got={};
   r.c=typeof r.c==="number"&&isFinite(r.c)?Math.min(CO_GET.max,Math.max(0,Math.floor(r.c))):CO_GET.gift;r.n=Math.max(0,Math.floor(+r.n||0));
@@ -1788,8 +1962,9 @@ function coN(){return coRec().c;}
 function coCoin(){return CO_PIC.star?"<img alt='' src='"+CO_PIC.star+"'>":CO_ART.coin;}
 /* べんきょうで コインを もらう: コインの えを もらった 数だけ 見せる（字が よめなくても わかる）。こえは ふやさない（ほめる こえの じゃまを しない） */
 let coGetT=0;
-function coEarn(n){n=Math.floor(n);if(!(n>0))return 0;const r=coRec(),b=r.c;r.c=Math.min(CO_GET.max,r.c+n);store();const g=r.c-b;if(!g)return 0;if(current==="coin"){coNum("n",0,g);coFly("coB",g);return g;}let e=$("coGet");if(!e){e=document.createElement("div");e.id="coGet";document.body.appendChild(e);}
-  e.innerHTML=coCoin().repeat(g)+"<b>+"+g+"</b>";e.style.top=current==="trace"?Math.max(6,Math.round(pad.getBoundingClientRect().top)+3)+"px":"";e.classList.toggle("sm",current==="trace");e.style.left=current==="trace"?Math.round(pad.getBoundingClientRect().left+pad.getBoundingClientRect().width*.51)+"px":"";e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(coGetT);coGetT=setTimeout(()=>e.classList.remove("on"),2600);return g;}
+function coEarn(n){n=Math.floor(n);if(!(n>0))return 0;const r=coRec(),b=r.c;r.c=Math.min(CO_GET.max,r.c+n);store();const g=r.c-b;if(!g)return 0;if(current==="coin"){coNum("n",0,g);coFly("coB",g);return g;}if(current==="table"){if(typeof learnBack!=="undefined"&&learnBack)learnBackEarn();return g;}
+   let e=$("coGet");if(!e){e=document.createElement("div");e.id="coGet";document.body.appendChild(e);}
+  e.innerHTML=coCoin().repeat(g)+"<b>+"+g+"</b>";e.style.top=current==="trace"?Math.max(6,Math.round(pad.getBoundingClientRect().top)+3)+"px":"";e.classList.toggle("sm",current==="trace");e.style.left=current==="trace"?Math.round(pad.getBoundingClientRect().left+pad.getBoundingClientRect().width*.51)+"px":"";e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(coGetT);coGetT=setTimeout(()=>e.classList.remove("on"),2600);if(typeof learnBack!=="undefined"&&learnBack&&["trow","trace","quiz","whack","table"].includes(current)){if(current==="quiz"&&quiz&&!quiz.ended)learnBack.earned=true;else learnBackEarn();}return g;}
 const CO_ART={
  coin:'<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="26" fill="#c98a1a"/><circle cx="32" cy="31" r="26" fill="#ffd23f"/><circle cx="32" cy="31" r="20" fill="#ffe680"/><path d="M32 16l4.6 9.6 10.4 1.4-7.6 7.2 1.9 10.4L32 39.5l-9.3 5.1 1.9-10.4-7.6-7.2 10.4-1.4z" fill="#ff9f1c" stroke="#ff9f1c" stroke-width="2.5" stroke-linejoin="round"/></svg>',
  say:'<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 18h9l12-10v32L15 30H6z" fill="#38220F"/><path d="M33 16q7 8 0 16M38 10q13 14 0 28" fill="none" stroke="#38220F" stroke-width="4" stroke-linecap="round"/></svg>',
@@ -1847,11 +2022,230 @@ function coSpin(g,k,then){const L=g.sl=coSlotPick(coCaps(g.w).map(o=>o.k),k),B=$
     if(win){B.classList.add("win");coEarn(CO_SLOT.coin);reward("small","sparkle",true);}
     if(three&&!gift)coStamp(g);/* シールの 時は こえの あとで。とちゅうで やめても coStop が わすれず おす */
     g.owe=gift;const end=()=>{if(co!==g||ok)return;if(!g.owe){go();return;}g.owe=false;clearTimeout(g.t);coStamp(g);g.t=setTimeout(go,save.sound?4200:3000);};
-    say(t+(win?"。そろったね！ コイン "+CO_SLOT.coin+"まい！":""),gift||win?end:null);g.t=setTimeout(end,gift||win?(save.sound?7000:1500):500);},CO_SLOT.ms[2]+250);}
+    say(t+(win?"。そろったね！ コインが "+CO_SLOT.coin+"まい もらえたよ":""),gift||win?end:null);g.t=setTimeout(end,gift||win?(save.sound?7000:1500):500);},CO_SLOT.ms[2]+250);}
 function coOto(){$("coOto").innerHTML='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 18h9l12-10v32L14 30H5z" fill="#7a4a30"/>'+(save.sound?'<path d="M32 16q7 8 0 16M37 10q13 14 0 28" fill="none" stroke="#7a4a30" stroke-width="4" stroke-linecap="round"/>':'<path d="M32 18l12 12M44 18L32 30" fill="none" stroke="#d9365e" stroke-width="5" stroke-linecap="round"/>')+'</svg>';$("coOto").setAttribute("aria-label",save.sound?"おとを けす":"おとを だす");}
 /* 「べんきょうすると コインが もらえるよ」の 3つの 絵の ボタン（コインおとし・キャッチャー） */
-function coGoBtns(box){[["trace","trow","なぞる",CO_GET.trace],["quiz","quiz","クイズ",CO_GET.quiz],["whack","whack","もじあそび",CO_GET.whack]].forEach(([p,to,nm,n])=>{const b=document.createElement("button");b.type="button";b.dataset.to=to;b.setAttribute("aria-label",nm+"で コインを もらう");
-      b.innerHTML="<img class='b' alt='' src='img/tp-"+(p==="whack"?"asobi":p)+"-60.webp'><span class='co-g'>"+coCoin().repeat(n)+"</span>";b.onclick=()=>{sfx.tap();if(to==="whack"&&(wnWho==="coin"||wnWho==="catch"))wnWho=wnPl;guideGo(to);go(to);guideGoAfter(to);};box.appendChild(b);});}
+/* 1218-66: みる・きく は 1にち 5まいまで（端末の 日付で 0じに リセット） */
+function listenDay(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function listenRec(){
+ const r=coRec(),day=listenDay();
+ if(!r.listen||typeof r.listen!=="object"||r.listen.day!==day)r.listen={day:day,n:0,told:false};
+ r.listen.n=Math.max(0,Math.min(CO_GET.listenDay,Math.floor(+r.listen.n||0)));
+ return r.listen;
+}
+function listenItem(){
+ const full=typeof save!=="undefined"&&save&&listenRec().n>=CO_GET.listenDay;
+ return {p:"table",to:"table",nm:"みる・きく",n:CO_GET.listen,
+  desc:"もじを みて おとを きくよ",
+  when:full?"きょうは いっぱい":"1もじ きくと 1まい",
+  say:full?"みる・きく は、もじを みて おとを きくよ。きょうの コインは いっぱい！ また あした きいてね。":
+   "みる・きく は、もじを みて おとを きくよ。1もじ きくと、コインが "+CO_GET.listen+"まい もらえるよ。1にちには、コインが "+CO_GET.listenDay+"まいまで もらえるよ。"};
+}
+let listenLast={},listenTimer=0,listenRendered="";
+let listenStatusTimer=0;
+function listenRender(gained=0){
+ if(!$("listenCoins"))return;
+ const d=listenRec(),key=d.day+":"+d.n;
+ if(!gained&&key===listenRendered)return;
+ listenRendered=key;
+ for(const id of ["listenCoins","popListenCoins"]){
+  const el=$(id);if(!el)continue;
+  let html="";
+  for(let i=0;i<CO_GET.listenDay;i++){
+   const full=i<d.n,now=gained&&i===d.n-1;
+   html+='<span class="listen-slot'+(full?' full':'')+(now?' just':'')+'">'+(full?CO_ART.coin:'')+''+'</span>';
+  }
+  el.querySelector(".listen-slots").innerHTML=html;
+  el.classList.toggle("complete",d.n>=CO_GET.listenDay);
+  el.setAttribute("aria-label","きょうの コイン "+d.n+"まい。1にち "+CO_GET.listenDay+"まいまで");
+  const status=el.querySelector(".listen-status");
+  if(gained)status.innerHTML='<b class="listen-plus">+1</b>';
+  else status.textContent=d.n>=CO_GET.listenDay?"きょうは いっぱい！":"きょうの コイン";
+ }
+ clearTimeout(listenStatusTimer);
+ if(gained)listenStatusTimer=setTimeout(()=>{listenRendered="";listenRender();},1300);
+}
+function listenChime(){tone([1568,2093],.32,"sine",.10);}
+function listenPending(){
+ if(typeof save==="undefined"||!save)return false;
+ const d=listenRec();return d.n>=CO_GET.listenDay&&!d.told;
+}
+function listenAnnounce(){
+ clearTimeout(listenTimer);
+ if(!listenPending()||current!=="table")return;
+ const d=listenRec();
+ if(!save.sound||!("speechSynthesis" in window)){
+   d.told=true;store();return;
+ }
+ if(!speechIdle()){
+   listenTimer=setTimeout(listenAnnounce,250);return;
+ }
+ const day=d.day;
+ const popup=$("ov").classList.contains("on");
+ let talker=null;
+ if(popup)talker=popTalker();
+ else{
+   const box=$("listenCoins").querySelector(".listen-hm");
+   if(!box.firstChild)box.appendChild(himariClone());
+   talker=box.firstChild;
+ }
+ d.told=true;store();
+ say("きょうの コインは いっぱい！ また あした きいてね",null,talker);
+}
+function listenTap(k){
+ if(current!=="table")return;
+ const d=listenRec(),now=Date.now();
+ const prev=listenLast[k];
+ let got=0;
+ const duplicate=prev&&prev.day===d.day&&now>=prev.at&&now-prev.at<2000;
+ if(!duplicate&&d.n<CO_GET.listenDay){
+   d.n+=CO_GET.listen;
+   got=coEarn(CO_GET.listen);
+   if(got){
+     listenLast[k]={at:now,day:d.day};
+     listenChime();
+     listenRender(got);
+   }else{
+     d.n-=CO_GET.listen;
+   }
+   store();
+ }
+ if(!got)listenRender();
+ const talker=popTalker();
+ say(popTalkVoice(k),()=>{
+   if(listenPending())listenAnnounce();
+ },talker);
+ if(d.n>=CO_GET.listenDay){
+   clearTimeout(listenTimer);
+   if(!d.told)listenTimer=setTimeout(listenAnnounce,1200);
+ }
+}
+function coInviteItems(){
+ return [
+  {p:"trace",to:"trow",nm:"なぞる",n:CO_GET.trace,desc:"ゆびで もじを なぞるよ",when:"1もじ なぞれたら",say:"なぞる は、ゆびで もじを なぞるよ。1もじ なぞれたら、コインが "+CO_GET.trace+"まい もらえるよ。"},
+  {p:"quiz",to:"quiz",nm:"クイズ",n:CO_GET.quiz,desc:"きいた もじを えらぶよ",when:"せいかい 1もんで 1まい",say:"クイズ は、きいた もじを えらぶよ。せいかい すると、コインが "+CO_GET.quiz+"まい もらえるよ。10もん ぜんぶ せいかい すると、コインが "+(CO_GET.quiz*10)+"まい もらえるよ。"},
+     listenItem(),
+   {p:"whack",to:"whack",nm:"もじあそび",n:CO_GET.whack,desc:"きいた もじを たたこう",when:"もぐら 30てん・わに 3ひきから",say:"もじあそび は、きいた もじを もっている もぐらさんや わにさんを たたくよ。もぐらさんで 30てん、または わにさんを 3ひき たたくと、さいごに、コインが "+CO_GET.whack+"まい もらえるよ。"}
+ ];
+}
+setInterval(()=>{if(typeof current!=="undefined"&&current==="table")listenRender();},1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&typeof current!=="undefined"&&current==="table")listenRender();});
+function coGoBtns(box){coInviteItems().forEach(it=>{const b=document.createElement("button");b.type="button";b.dataset.to=it.to;b.setAttribute("aria-label",it.nm+"。"+it.desc+"。コイン "+it.n+"まい");
+      const phrase=t=>t.split(' ').map(w=>"<span class='co-phrase'>"+w+"</span>").join(' ');
+      b.innerHTML="<img class='b' alt='' src='img/tp-"+(it.p==="whack"?"asobi":it.p)+"-60.webp'><span class='co-g'>"+coCoin().repeat(it.n)+"<b>+"+it.n+"</b></span><span class='co-desc'>"+phrase(it.desc)+"</span><small class='co-when'>"+phrase(it.when)+"</small>";
+      b.onclick=()=>{
+        if(coInvite&&coInvite.box===box&&coInvite.selected===b){
+          if(!coInvite.ready)return;
+          coInviteCancel();
+          const to=it.to;
+          if(to==="whack"&&(wnWho==="coin"||wnWho==="catch"))wnWho=wnPl;
+          const from=current;guideGo(to);go(to);learnBack={to:from==="coin"?"coin":"catch",earned:false,timer:0};learnBackShow();guideGoAfter(to);
+          return;
+        }
+        sfx.tap();
+        if(coInvite&&coInvite.box===box&&coInvite.selected)coInviteSet(coInvite.selected,false);
+        const screen=box.id==="coGo"?"coin":"catch";
+        coInviteCancel();
+        try{if("speechSynthesis" in window)speechSynthesis.cancel();if(typeof stopMouth==="function")stopMouth();}catch(e){}
+        say.no=(say.no||0)+1;
+        const q=coInvite={screen,box,id:screen==="coin"?"coHm2":"caHm2",selected:b,selectedAt:Date.now(),timer:0,speech:0,ready:false};
+        coInviteSet(b,true);
+        coInviteHighlight(q,b);
+        const currentItem=coInviteItems().find(x=>x.to===it.to)||it;
+        coInviteSpeak(q,currentItem.say,()=>{
+          if(!coInviteValid(q))return;
+          q.ready=true;
+          coInviteSet(b,true);
+          if(voiceGuideOn()&&("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window))
+            coInviteSpeak(q,"これに する？ もういちど おしてね。",null);
+        });
+      };
+      box.appendChild(b);});}
+let coInvite=null;
+function coInviteSet(b,on){
+ const ready=!!(on&&coInvite&&coInvite.selected===b&&coInvite.ready);
+ b.classList.toggle("chosen",on);
+ b.classList.toggle("ready",ready);
+ b.setAttribute("aria-pressed",on?"true":"false");
+ b.setAttribute("aria-busy",on&&!ready?"true":"false");
+ const it=coInviteItems().find(x=>x.to===b.dataset.to);
+ const w=b.querySelector(".co-when");
+ if(w&&it)w.innerHTML=(ready?"もういちど おしてね":it.when).split(' ').map(x=>"<span class='co-phrase'>"+x+"</span>").join(' ');
+}
+function coInviteHighlight(q,b){
+ if(!q)return;
+ [...q.box.children].forEach(e=>e.classList.toggle("speaking",e===b));
+}
+function coInviteClearTimers(q){
+ clearTimeout(q.timer);clearInterval(q.watch);q.timer=0;q.watch=0;
+}
+function coInviteCancel(){
+ const q=coInvite;coInvite=null;
+ if(!q)return;
+ coInviteClearTimers(q);
+ [...q.box.children].forEach(e=>{e.classList.remove("speaking");coInviteSet(e,false);});
+}
+function coInviteValid(q){
+ return coInvite===q&&current===q.screen&&!$(q.screen==="coin"?"coNone":"caNone").hidden;
+}
+function coInviteSpeak(q,text,done){
+ if(!coInviteValid(q))return;
+ coInviteClearTimers(q);
+ let finished=false,fallbackMode=false;
+ const token=q.token={};
+ const active=()=>!finished&&coInvite===q&&q.token===token;
+ const finish=()=>{
+   if(!active())return;
+   finished=true;coInviteClearTimers(q);q.fail=null;
+   if(!coInviteValid(q)){coInviteCancel();return;}
+   if(done)done();
+ };
+ const fallback=()=>{
+   if(!active()||fallbackMode)return;
+   fallbackMode=true;coInviteClearTimers(q);q.fail=null;
+   q.timer=setTimeout(finish,1500);
+ };
+ if(voiceGuideOn()&&("speechSynthesis" in window)&&("SpeechSynthesisUtterance" in window)){
+   guideLead=null;lastGuide={t:text,at:Date.now()};
+   const hm=$(q.id)&&$(q.id).firstChild;
+   q.fail=fallback;
+   q.internal=true;try{say(text,()=>{if(!fallbackMode)finish();},hm||null);}finally{q.internal=false;}
+   q.speech=say.no;
+   if(active()&&!fallbackMode){
+     /* おわりの しらせが こない スマホでも、ずっと まちに ならないように */
+     q.timer=setTimeout(()=>{
+       if(!active())return;
+       if(q.selected){try{if(say.no===q.speech){speechSynthesis.cancel();stopMouth();}}catch(e){}}
+       finish();
+     },2500+text.length*320);
+     q.watch=setInterval(()=>{
+       if(!active())return;
+       if(!coInviteValid(q)){coInviteCancel();return;}
+       if(!voiceGuideOn())fallback();
+     },100);
+   }
+ }else{
+   fallbackMode=true;
+   q.timer=setTimeout(finish,1500);
+ }
+}
+function coInviteSay(id){
+ coInviteCancel();
+ const screen=id==="coHm2"?"coin":"catch";
+ const q=coInvite={screen,box:$(screen==="coin"?"coGo":"caGo"),id,selected:null,selectedAt:0,timer:0,speech:0};
+ const items=coInviteItems();
+ const step=i=>{
+   if(!coInviteValid(q)){if(coInvite===q)coInviteCancel();return;}
+   if(i>=items.length){
+     coInviteHighlight(q,null);
+     coInviteSpeak(q,"どれに する？ すきな えを おしてね。",null);
+     return;
+   }
+   coInviteHighlight(q,q.box.children[i]);
+   coInviteSpeak(q,items[i].say,()=>{q.timer=setTimeout(()=>step(i+1),250);});
+ };
+ coInviteSpeak(q,"コインが なくなったね。なぞったり クイズを すると コインが もらえるよ！",()=>{q.timer=setTimeout(()=>step(0),250);});
+}
 let coZu=0;
 function coOpen(){coStop();$("coCard").hidden=$("coNone").hidden=true;$("coSt").classList.remove("on");$("coF1").classList.remove("on");$("coF2").classList.remove("on");
   const T=$("coTapB"),S=$("s-coin");if(!T.firstChild){const im=(c,n)=>"<img alt='' class='"+c+"' src='"+(CO_PIC[n]||"")+"'>";
@@ -1881,7 +2275,11 @@ function coBox(g,n){if(!(n>0))return;const r=coRec(),b=r.c;r.c=Math.min(CO_GET.m
 /* 数だけ 書きかえる（出ている「+10」は けさない） */
 function coNumN(){const n=coN(),e=$("coN"),q=e.querySelector("b");if(!q){coNum("n");return;}q.firstChild.nodeValue=n;e.classList.toggle("lg",n>999);e.setAttribute("aria-label","コイン "+n+"まい");$("coTapB").classList.toggle("zero",!n);e.classList.remove("up");void e.offsetWidth;e.classList.add("up");}
 /* コインが なくなった: 台の うごきが おちつくのを まってから、べんきょうの えの ボタンを 見せる（まけ・ざんねん とは いわない） */
-function coDry(g,ms){clearTimeout(g.dt);g.dt=setTimeout(()=>{if(co!==g||coN()||!g.run)return;g.run=false;resLock();$("coNone").hidden=false;guideSay("べんきょうすると コインが もらえるよ。どれに する？");},ms);}
+function coDry(g,ms){clearTimeout(g.dt);const began=Date.now();const show=()=>{if(co!==g||current!=="coin"||coN()||!g.run)return;
+  const busy=g.spin||g.q.length||g.fx.length||g.bt||g.miss>0||g.w.go>0||!$("coCard").hidden||g.w.b.some(o=>o.z>0);
+  if(busy||(save.sound&&!speechIdle()&&Date.now()-began<ms+7000)){g.dt=setTimeout(show,200);return;}
+  g.run=false;if(!$("coNone").hidden)return;resLock();$("coNone").hidden=false;coInviteSay("coHm2");};
+  g.dt=setTimeout(show,ms);}
 function coStop(){if(!co)return;const g=co;if(g.owe){g.owe=false;const r=coRec();r.n++;r.box=[];addStamp(1);}for(const o of g.q)coTake(g,o);if(g.q.length){while(g.done.length>=3){const r=coRec();r.n++;g.done=g.done.slice(3);addStamp(1);}coRec().box=g.done.slice(0,2);store();}clearTimeout(g.bt);clearTimeout(g.st);cancelAnimationFrame(co.raf);clearTimeout(co.t);clearTimeout(co.dt);co=null;}
 function coMark(g){$("coTapB").classList.toggle("wait",!!g.spin||(!$("coCard").hidden&&!!g.talk));$("coTapB").classList.toggle("hand",(g.run&&coN()>0&&g.idle>3)||(!$("coCard").hidden&&!g.talk));}
 /* 大きい ボタン: 1回で 1まい つかう。0.8びょう いないの れんだは うけつけない（コインも へらない）。カードが 出ている 時は カードを とじるだけ */
@@ -1916,7 +2314,7 @@ function coTake(g,o){const k=o.k,r=coRec();o.first=!r.got[k];r.got[k]=1;r.c=Math
 function coGot(g,o){const k=g.k=o.k;g.run=false;g.cur=o;if(!o.fx)coDropFx(g,o);coTake(g,o);clearTimeout(g.dt);coKeep(g);
   g.t=setTimeout(()=>{if(co!==g)return;const w=WORDS[k][0],n=[...w].length;coNum("z",o.first,CO_GET.cap);setTimeout(()=>{if(co===g)coFly("box",CO_GET.cap);},380);/* カードが ひらいてから（カードの 場所を よける） *//* リボンの カーブに あわせて 字を ならべる */const rb=[...w+" ゲット！"],rm=(rb.length-1)/2,rs=Math.min(56,372/(n+4));$("coRb").innerHTML=rb.map((c,i)=>{const d=(i-rm)*rs;return `<span style="transform:translateY(calc(var(--u)*${(d*d/2160).toFixed(1)})) rotate(${(d/19).toFixed(1)}deg)">${c===" "?"&nbsp;":c}</span>`;}).join("");$("coRb").style.setProperty("--rs",rs);setPic($("coPic"),k);$("coBig").textContent="「"+k+"」";$("coWd").innerHTML=wordHTML(k);$("coWd").style.setProperty("--ws",Math.min(104,500/n));
     $("coF1").textContent=w+"！";$("coF1").style.setProperty("--fs",Math.min(42,165/(n+1)));$("coF2").textContent="「"+k+"」！";$("coF1").classList.add("on");$("coF2").classList.add("on");["coUs","coKu"].forEach(e=>{e=$(e);e.classList.remove("hop");void e.offsetWidth;e.classList.add("hop");});
-    $("coCard").hidden=false;g.at=performance.now();reward("small","ok",true);coTalk("コイン "+CO_GET.cap+"まい！");},Math.max(150,1050-o.fx.t*1000));}
+    $("coCard").hidden=false;g.at=performance.now();reward("small","ok",true);coTalk("コインが "+CO_GET.cap+"まい もらえたよ");},Math.max(150,1050-o.fx.t*1000));}
 /* 「み。みかんの、み」と 読む（を・ん などは いまの よみかたの とおり）。よみおわるまで カードは とじない＝つぎの こえと かさならない */
 function coTalk(add){const g=co;if(!g||!g.k)return;const id=g.talk=(g.tn=(g.tn||0)+1),end=()=>{if(co===g&&g.talk===id){g.talk=0;coMark(g);}};coMark(g);say(quizTalk(g.k)+(add?"。"+add:""),end);setTimeout(end,save.sound?7000:900);}
 function coNext(){const g=co;if(!g||$("coCard").hidden||g.talk||performance.now()-g.at<900)return;sfx.tap();stopSpeech();$("coCard").hidden=true;$("coF1").classList.remove("on");$("coF2").classList.remove("on");g.last=performance.now();for(const f of g.fx)if(f.cap===g.cur)f.end=f.t+.35;coFill(g);coSpin(g,g.k,()=>{g.idle=0;g.run=true;/* 2こ いっしょに 落ちた 時は、つぎの カードへ */if(g.q.length){coGot(g,g.q.shift());return;}coMark(g);if(!coN())coDry(g,1200);});}
@@ -2025,7 +2423,7 @@ function caAnnounce(g,initial=false,replay=false){
   if(!speechIdle()){pending.timer=setTimeout(finish,120);return;}
   caBonusClear();
   if(initial&&!voiceGuideOn())return;
-  const bonus=kk(od)+(initial||replay?"を とったら、コインが 6まい もらえるよ":"を とったら、コイン 6まい！");
+  const bonus=kk(od)+"を とったら、コインが 6まい もらえるよ";
   say(bonus);
  };
  if(!save.sound){if(initial)guideSay(text);else say(text);return;}
@@ -2906,7 +3304,11 @@ function caNext(){const g=ca;if(!g||$("caCard").hidden||g.talk||performance.now(
   let ms=0;if(caRec().s>=CA.STAMP)ms=caStamp(g);caOdai(g);caFront(g);caOdShow();/* もういちど こえに 出すので おぼえる */caNum();caBtn();caDraw(g);/* つぎに うごきだす 場所と むきは 毎回 かわる（いつも おなじ 1こばかりに ならない） */g.i=caStart();const go=()=>{if(ca!==g)return;g.st="move";g.t=0;g.p=CA.DW*.2;caBtn();if(coN()<CA.COST){caDry(g,400);return;}caAnnounce(g);};g.nt=setTimeout(go,Math.max(420,ms));}
 /* おだい 3こで スタンプ。シールが もらえる 時だけ、お祝いが すむまで まつ */
 function caStamp(g){const gift=coStampGift();save.cat.s=0;addStamp(1);sfx.stamp();const e=$("caSt");e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(g.sq);g.sq=setTimeout(()=>e.classList.remove("on"),2000);return gift?3600:1500;}
-function caDry(g,ms){clearTimeout(g.dt);g.dt=setTimeout(()=>{if(ca!==g||coN()>=CA.COST)return;resLock();$("caNone").hidden=false;guideSay("べんきょうすると コインが もらえるよ。どれに する？");},ms);}
+function caDry(g,ms){clearTimeout(g.dt);const began=Date.now();const show=()=>{if(ca!==g||current!=="catch"||coN()>=CA.COST)return;
+  const moving=g.is3d?(!!ca3&&!["ready"].includes(ca3.state.st)):g.st!=="move";
+  if(moving||!$("caCard").hidden||(save.sound&&!speechIdle()&&Date.now()-began<ms+7000)){g.dt=setTimeout(show,200);return;}
+  if(!$("caNone").hidden)return;$("caMsg").classList.remove("on");resLock();$("caNone").hidden=false;coInviteSay("caHm2");};
+  g.dt=setTimeout(show,ms);}
 window.addEventListener("resize",()=>{if(ca)requestAnimationFrame(()=>{if(!ca)return;caPlacePraise();if(ca.is3d){caLay3D();ca3UI();return;}$("caTap").dataset.m="";caLay();caBtn();});});
 /* スタンプちょう: コインおとしで あつめた もじの ずかん（入口は もじあそび。ひ53 オーナー「入口は1つだけ」） */
 function buildCoinBook(){const s=$("s-book");if(!$("coZg")){const z=document.createElement("div");z.className="co-zk";z.innerHTML='<h3>もじの ずかん <span id="coZn"></span></h3><div class="co-zg" id="coZg"></div>';s.insertBefore(z,$("verLabel"));}
@@ -2921,7 +3323,8 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s)save=Object.assig
 /* 1218-22 ひ30: にがての きろくが こわれて いても うごく ように なおす */
 if(!save.weak||typeof save.weak!=="object"||Array.isArray(save.weak))save.weak={};
 save.ganbari=Math.max(0,Math.floor(+save.ganbari||0));
-function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}}
+function store(){try{localStorage.setItem(KEY,JSON.stringify(save));}catch(e){}if(typeof coHomeHints==="function"&&typeof learnBack!=="undefined")coHomeHints();}
+
 /* 1218-09 ひ17: なぞりの ふとさ（みための 線だけ。はんていは かえない） */
 const TRACE_WIDTH_KEY="hiragana_land_trace_width";let traceWidth="normal",draftWidth="normal";
 try{traceWidth=localStorage.getItem(TRACE_WIDTH_KEY)==="thick"?"thick":"normal";}catch(e){}
@@ -2963,6 +3366,10 @@ function pickVoice(){try{const vs=speechSynthesis.getVoices();jaVoice=vs.find(v=
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
 /* 1218-18: onEnd を わたすと、よみおわった あとに よぶ（こえが ない ときは すぐ） */
 function say(text,onEnd,talker){
+  if(typeof coInvite!=="undefined"&&coInvite&&!coInvite.internal){
+    if(!coInvite.selected||!coInvite.ready)coInviteCancel();
+    else{coInviteClearTimers(coInvite);coInvite.token=null;coInvite.fail=null;}
+  }
   const done=typeof onEnd==="function"?onEnd:null;
   text=takeGuideLead()+String(text);
   if(typeof stopMouth==="function")stopMouth();
@@ -2971,8 +3378,9 @@ function say(text,onEnd,talker){
     /* 1218-24 ひ32: talker（ひまりちゃん）が いれば、こえの あいだ 口 ぱくぱく */
     const mine=talker?{}:null;if(mine)say.cur=mine;
     const no=say.no=(say.no||0)+1;const fin=()=>{if(say.no===no&&window.unduckBgm)window.unduckBgm();if(mine&&say.cur===mine)stopMouth();};
-    u.onend=()=>{fin();if(done)setTimeout(done,350);};u.onerror=()=>{fin();if(done)setTimeout(done,350);};
-    say.at=Date.now();if(say.hook){u.onstart=say.hook;say.hook=null;}speechSynthesis.speak(u);if(talker)startMouth(talker,text);}catch(e){if(done)setTimeout(done,500);}
+    const inviteFail=(typeof coInvite!=="undefined"&&coInvite&&coInvite.internal)?coInvite.fail:null;
+    u.onend=()=>{fin();if(done)setTimeout(done,350);};u.onerror=()=>{fin();if(inviteFail)inviteFail();else if(done)setTimeout(done,350);};
+    say.at=Date.now();if(say.hook){u.onstart=say.hook;say.hook=null;}speechSynthesis.speak(u);if(talker)startMouth(talker,text);}catch(e){if(typeof coInvite!=="undefined"&&coInvite&&coInvite.internal&&coInvite.fail)coInvite.fail();else if(done)setTimeout(done,500);}
 }
 
 
@@ -3039,7 +3447,7 @@ function kanaTalk(k){return kk(k)+"。"+sw(k)+(POS[k]?"。"+POS[k].short+"の "+
 function quizTalk(k){return kk(k)+"。"+sw(k)+"の、"+(POS[k]?POS[k].short+"の ":"")+kk(k);}
 /* 1218-17 ひ25: ことばの えカードの こえ「あめの、ア！」。1もじは カタカナで（は→わ に ならない） */
 function wordTalk(k){return sw(k)+"の、"+(POS[k]?POS[k].short+"の ":"")+kk(k)+"！";}
-function stopSpeech(){trPraiseToken++;if(typeof caBonus!=="undefined"&&caBonus)caBonusClear();try{if(typeof stopMouth==="function")stopMouth();if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}}
+function stopSpeech(){if(typeof coInvite!=="undefined"&&coInvite)coInviteCancel();trPraiseToken++;if(typeof caBonus!=="undefined"&&caBonus)caBonusClear();try{if(typeof stopMouth==="function")stopMouth();if("speechSynthesis" in window)speechSynthesis.cancel();}catch(e){}}
 const fanfareOld=()=>{if(!save.sound)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();let t=actx.currentTime;
   [[784,.12],[784,.12],[784,.12],[1047,.42],[880,.14],[1047,.5]].forEach(([f,d])=>{const o=actx.createOscillator(),g=actx.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+d);t+=d*.85;});}catch(e){}};
 
@@ -3216,7 +3624,88 @@ function placeTop(name){const slot=$("homeTopSlot");if(!slot||!topBar)return;
 /* いま 見えている がめんの たかさ（アドレスの ぼうを のぞく）。CSS の --vh */
 function setVh(){document.documentElement.style.setProperty("--vh",(window.innerHeight/100)+"px");}
 setVh();window.addEventListener("resize",setVh);
+
+/* 1218-66: コインが なくなったら、ひまりが やさしく べんきょうへ さそう */
+let learnBack=null;
+
+for(const id of ["coNone","caNone"]){
+ new MutationObserver(()=>{
+   if($(id).hidden&&coInvite&&coInvite.screen===(id==="coNone"?"coin":"catch"))coInviteCancel();
+ }).observe($(id),{attributes:true,attributeFilter:["hidden"]});
+}
+function learnBackClear(){
+ if(learnBack)clearTimeout(learnBack.timer);
+ learnBack=null;
+ const b=$("learnBack");if(b)b.hidden=true;
+}
+function learnBackEarn(){
+ const l=learnBack;if(!l)return;
+ l.earned=true;
+ if(l.spoken){learnBackShow();return;}
+ clearTimeout(l.timer);
+ const began=Date.now();
+ const show=()=>{
+   if(learnBack!==l)return;
+   const cheering=$("cheer")&&$("cheer").classList.contains("on");
+   if(current==="quiz"&&quiz&&!quiz.ended){
+     l.timer=setTimeout(show,300);return;
+   }
+   if(current==="table"&&listenPending()){
+     l.timer=setTimeout(show,300);return;
+   }
+   if(Date.now()-began<1200 || ((celebrating||cheering||(save.sound&&!speechIdle()))&&Date.now()-began<9000)){
+     l.timer=setTimeout(show,200);return;
+   }
+   l.shown=true;learnBackShow();
+   if(!l.spoken){
+     l.spoken=true;
+     guideSay(l.to==="coin"?"コインが もらえたね！ コインおとしで あそぶ？":"コインが もらえたね！ キャッチャーで あそぶ？");
+   }
+ };
+ l.timer=setTimeout(show,1200);
+}
+function learnBackShow(){
+ let b=$("learnBack");
+ if(!b){
+   b=document.createElement("button");b.type="button";b.id="learnBack";b.hidden=true;
+   document.body.appendChild(b);
+   b.onclick=()=>{
+     if(!learnBack)return;
+     const to=learnBack.to;sfx.tap();closeAll();learnBackClear();
+     guideGo(to);go(to);guideGoAfter(to);
+   };
+ }
+ const l=learnBack,visible=!!(l&&l.shown&&coN()>0&&["trow","trace","quiz","whack","table"].includes(current));
+ b.hidden=!visible;document.body.classList.toggle('table-back',visible);
+ if(!visible)return;
+ const txt=l.to==="coin"?"コインおとしで あそぶ？":"キャッチャーで あそぶ？";
+ const html=coCoin()+"<span>"+txt+"</span>"+CO_ART.next.replace("<svg ","<svg class='lb-next' ");
+ if(b.innerHTML!==html)b.innerHTML=html;
+ b.setAttribute("aria-label",txt);
+ document.body.dataset.learnback="1";
+}
+function coHomeHints(){
+ if(typeof save==="undefined"||!save)return;
+ const zero=coN()<CA.COST;
+ const put=(el,cls,text)=>{
+   if(!el)return;
+   let h=el.querySelector("."+cls);
+   if(!h){h=document.createElement("span");h.className=cls;h.setAttribute("aria-hidden","true");el.appendChild(h);}
+   h.hidden=!zero;
+   const html=coCoin()+"<span>"+text+"</span>";
+   if(h.innerHTML!==html)h.innerHTML=html;
+ };
+ put(document.querySelector('#wnWho [data-v="catch"]'),"zero-hint","コイン 0まい");
+ put(document.querySelector('#wnWho [data-v="coin"]'),"zero-hint","コイン 0まい");
+ put(document.querySelector(".hz-b.m4"),"zero-home-hint","コイン 0まい");
+}
+try{const early=document.querySelector('#ov2 .pop');if(early)new MutationObserver(()=>{if(typeof learnBack!=="undefined")learnBackShow();}).observe($("ov2"),{attributes:true,attributeFilter:["class"]});}catch(_){}
+
 function go(name){
+  if(typeof coInvite!=="undefined"&&coInvite)coInviteCancel();
+  if(typeof learnBack!=="undefined"&&learnBack){
+    if(!["trow","trace","quiz","whack","table"].includes(name))learnBackClear();
+  }
   if(typeof trManualPending!=="undefined"&&typeof current!=="undefined"&&current==="trace"){trResetExtras();}
   endCelebration(false);stopWhack(false);wnStop();coStop();caStop();stopQuiz();stopTraceDemo(true);hideCheer();stopSpeech();navGo(name);
   if(!weakEntering)traceWeak=null;updateWeakBar();
@@ -3236,6 +3725,7 @@ function go(name){
   if(name==="coin")coOpen();
   if(name==="catch")caOpen();
   window.scrollTo(0,0);
+  if(typeof learnBack!=="undefined"){learnBackShow();coHomeHints();}
 }
 /* ===== 1218-35 ひ43: スマホの もどるボタン。1回で 1つ前の 画面へ（ひらいている カード・小さい板が あれば さきに とじる） =====
    ・navSt＝とおってきた 画面。おうちに かえったら からに する。おなじ 画面へ また 行ったら、そこまで まきもどす（行ったり来たり しない）
@@ -3422,6 +3912,7 @@ window.addEventListener("orientationchange",()=>{[120,350,700].forEach(t=>setTim
 let popKana="あ";
 const ROW_COLORS=[["#F472B6","#BE185D"],["#F59E0B","#92400E"],["#22C55E","#166534"],["#38BDF8","#075985"],["#A78BFA","#5B21B6"]];
 function buildTable(){
+  listenRender();
   const g=$("kanaGrid");g.innerHTML="";
   ROWS.flat().forEach((k,i)=>{const b=document.createElement("button");b.className="cell"+(k?"":" blank");b.textContent=k;
     /* 1218-30 ひ38: ぎょうごとの いろ＋いまの 絵 */
@@ -3433,13 +3924,15 @@ function buildTable(){
 /* 1218-24 ひ32: カードの上の ひまりちゃんが ふきだしで はなす（「ひ」は「わたしの『ひ』！」） */
 function popTalkText(k){return "『"+k+"』だね！ "+(k==="ひ"?"わたしの":sw(k)+"の "+(POS[k]?POS[k].short+"の ":""))+"『"+k+"』！";}
 function popTalker(){const box=$("popTalker");if(!box.firstChild)box.appendChild(himariClone());return box.firstChild;}
-function popSpeak(){say(kanaTalk(popKana),null,popTalker());}
-function closePop(){$("ov").classList.remove("on");stopSpeech();}
+function popTalkVoice(k){return "『"+kk(k)+"』だね！ "+(k==="ひ"?"わたしの":sw(k)+"の "+(POS[k]?POS[k].short+"の ":""))+"『"+kk(k)+"』！";}
+function popSpeak(){say(popTalkVoice(popKana),null,popTalker());}
+function closePop(){$("ov").classList.remove("on");stopSpeech();if(current==="table"&&listenPending()){clearTimeout(listenTimer);listenTimer=setTimeout(listenAnnounce,400);}}
 function openPop(k){popKana=k;$("pBig").textContent=k;setPic($("pPic"),k);$("pWord").innerHTML=wordHTML(k);if(k==="ひ")$("pPic").querySelectorAll("image").forEach(i=>i.setAttribute("href","img/himari-60-512.webp"));
   $("pTagBox").innerHTML=POS[k]?"<span class='postag'>"+POS[k].tag+"</span>":"";
   $("pBubble").textContent=popTalkText(k);
-  hideCheer();$("ov").classList.add("on");popSpeak();}
-$("pSay").onclick=()=>popSpeak();
+  hideCheer();$("ov").classList.add("on");$("ov").classList.toggle("listen-table",current==="table");listenRender();if(current==="table")listenTap(k);else popSpeak();}
+$("pBubble").onclick=()=>$("pSay").click();
+$("pSay").onclick=()=>{if(current==="table")listenTap(popKana);else popSpeak();};
 $("pClose").onclick=()=>{sfx.tap();closePop();guideSay("とじるよ");};
 $("pTrace").onclick=()=>{sfx.tap();$("ov").classList.remove("on");trIndex=KANA.indexOf(popKana);guideGo("trace");go("trace");};
 $("ov").addEventListener("click",e=>{if(e.target.id==="ov")closePop();});
@@ -3775,7 +4268,7 @@ function trCancelPraise(){trPraiseToken++;}
 function trCelebrateVoice(k,great){
  trCancelPraise();
  const token=trPraiseToken;
- if(!great){trQueueVoice("できたね！ じょうずに かけたね！",false,()=>judged&&KANA[trIndex]===k);return;}
+ if(!great){trQueueVoice("じょうずに かけたね！ もういっかい かいてみる？",false,()=>judged&&KANA[trIndex]===k);return;}
  let finished=false;
  const valid=()=>current==="trace"&&judged&&KANA[trIndex]===k&&save.sound&&token===trPraiseToken;
  const firstEnd=()=>{
@@ -3859,14 +4352,14 @@ function trStartRetry(k,text){
      trRetry=null;
      trFades=[];drawPad();
      if(hasTraceGuide(k)){trRetryLaunch=true;startTraceDemo();trRetryLaunch=false;}
-     else {$("trMsg").textContent="さあ、なぞってみよう！";trCue("ready");}
+     else {$("trMsg").textContent="さあ、なぞってみよう！";trCue("ready");const readyK=KANA[trIndex];trQueueVoice("さあ、なぞってみよう！",true,()=>!trLocked()&&!drawing&&!judged&&KANA[trIndex]===readyK);}
      return;
    }
    if(!rt.idleSince)rt.idleSince=now;
    if(now-rt.idleSince>3000){
      trRetry=null;trFades=[];drawPad();
      if(hasTraceGuide(k)){trRetryLaunch=true;startTraceDemo();trRetryLaunch=false;}
-     else {$("trMsg").textContent="さあ、なぞってみよう！";trCue("ready");}
+     else {$("trMsg").textContent="さあ、なぞってみよう！";trCue("ready");const readyK=KANA[trIndex];trQueueVoice("さあ、なぞってみよう！",true,()=>!trLocked()&&!drawing&&!judged&&KANA[trIndex]===readyK);}
      return;
    }
   }
@@ -4069,14 +4562,16 @@ function fitTraceCard(){
   const sc=$("s-trace");if(!sc||current!=="trace")return;
   try{const min=matchMedia("(orientation:landscape) and (max-height:520px)").matches?(window.innerHeight<300?48:58):66;
     sc.style.setProperty("--wc",min+"px");
-    const free=window.innerHeight-(document.querySelector("#s-trace .tr-btns").getBoundingClientRect().bottom+window.scrollY)-10;
+    const backSpace=typeof learnBack!=="undefined"&&learnBack&&matchMedia("(orientation:portrait) and (max-height:760px)").matches?56:0;
+    const free=window.innerHeight-(document.querySelector("#s-trace .tr-btns").getBoundingClientRect().bottom+window.scrollY)-10-backSpace;
     sc.style.setProperty("--wc",Math.round(Math.max(min,Math.min(170,min+free)))+"px");
   }catch(_){}
   fitWordCard();
 }
 function sizeTracePad(){
   const w=Math.min(document.getElementById("app").clientWidth-28,420);
-  const h=window.innerHeight-TRACE_RESERVE-(traceWeak?48:0);
+  const backSpace=typeof learnBack!=="undefined"&&learnBack&&matchMedia("(orientation:portrait) and (max-height:760px)").matches?56:0;
+   const h=window.innerHeight-TRACE_RESERVE-(traceWeak?48:0)-backSpace;
   padSize=Math.max(220,Math.min(Math.max(Math.round(w*.9),Math.min(w,window.innerHeight-TRACE_CARD_MAX)),h));
   /* 1218-25 ひ33: よこむき（ひくい がめん）は ひだりに なぞる ばしょ。CSSの @media と おなじ じょうけん */
   let side=false;try{side=matchMedia("(orientation:landscape)").matches;}catch(_){}
@@ -4442,7 +4937,7 @@ function startQuiz(){
   const at=shuffle(Array.from({length:QN},(_,i)=>i)).slice(0,wl.length),qlist=[];let owe=0;
   for(let i=0;i<QN;i++){if(at.includes(i))owe++;const w=wl.filter(x=>!qlist.includes(x)),rest=others.filter(x=>!qlist.includes(x)&&!isWeak(x)),h=qlist.slice(-2);
     const wk1=owe>0&&w.length?ngPick(w,h):null;if(wk1)owe--;qlist.push(wk1||ngPick(rest,h)||ngPick(KANA.filter(x=>!qlist.includes(x)),h.slice(-1))||rest[0]);}
-  quiz={list:qlist,i:0,score:0,miss:false,res:[],timers:[]};
+  quiz={list:qlist,i:0,score:0,miss:false,res:[],timers:[],coins:0,ended:false};
   showQ();
 }
 function stopQuiz(){if(quiz&&quiz.timers){quiz.timers.forEach(clearTimeout);quiz.timers=[];}}
@@ -4465,6 +4960,7 @@ $("qSpeak").onclick=()=>{const k=quiz.list[quiz.i];say(quizTalk(k));};
 function answer(btn,o){
   const k=quiz.list[quiz.i];
   if(btn.classList.contains("ok")||btn.classList.contains("ng"))return;
+  if(quiz.res[quiz.i]!==undefined)return;
   if(o===k){
     btn.classList.add("ok");
     let sm=null;
@@ -4472,25 +4968,36 @@ function answer(btn,o){
       /* シールが もらえる ときと、さいごの 10もんめ（けっかの おいわい）は いままでの おいわいを さきに */
       const sticker=stickerComingNext();
       if(!sticker&&quiz.i<QN-1)sm=getStreakMessage(quizStreak);}
-    if(sm){say(sm.voice);reward(sm.fx,sm.sound,true);cheer([["h",sm.himari],["p",sm.chick]],2300,"happy",quizStreak>=5);}
-    else{say("せいかい");reward("small","ok");cheer([["h","やったー！ だいせいかい！"],["p","さすがだピヨ！"]],1500);}
+    let gotCoin=0;
+    if(!quiz.miss){
+      gotCoin=coEarn(CO_GET.quiz);
+      quiz.coins=(quiz.coins||0)+gotCoin;
+      if(gotCoin)listenChime();
+    }
+    const coinVoice=gotCoin?"！ コインが "+gotCoin+"まい もらえたよ":"";
+    if(sm){say(sm.voice+(gotCoin?(sm.voice.endsWith("！")?"":"！")+" コインが "+gotCoin+"まい もらえたよ":""));reward(sm.fx,sm.sound,true);cheer([["h",sm.himari],["p",sm.chick]],2300,"happy",quizStreak>=5);}
+    else{say("せいかい"+coinVoice);reward("small","ok");cheer([["h","やったー！ だいせいかい！"],["p","さすがだピヨ！"]],1500);}
     let hold=0;/* 1218-25 ひ33: シールの おしらせが おわって から つぎの もんだいへ */
     if(!quiz.miss){const stk=stickerComingNext(),grad=noteSuccess(k);hold=grad?(stk?6300:4300):(stk?3200:0);quiz.score++;addStamp(1);if(grad)graduateWeak(k,stk?3400:1400);}
     quiz.res[quiz.i]=!quiz.miss;
     document.querySelectorAll(".choice").forEach(b=>b.disabled=true);
-    qLater(()=>{quiz.i++;if(quiz.i<QN)showQ();else endQuiz();},Math.max(hold,sm?2400:1100));
-  }else{btn.classList.add("ng");sfx.ng();if(!quiz.miss)noteMiss(k);quiz.miss=true;quizStreak=0;say("おしい");
+    qLater(()=>{quiz.i++;if(quiz.i<QN)showQ();else endQuiz();},Math.max(hold,sm?2400+(gotCoin?800:0):gotCoin?2000:1100));
+  }else{btn.classList.add("ng");sfx.ng();if(!quiz.miss)noteMiss(k);quiz.miss=true;quizStreak=0;say("おしい！ つぎは できるよ！",null,$("himariCheer"));
     cheer([["h","おしい！ つぎは できるよ！"],["p","こっちかな？ ピヨ！"]],2000,"cheer");
     document.querySelectorAll(".choice").forEach(b=>{if(b.textContent===k){b.classList.remove("hintme");void b.offsetWidth;b.classList.add("hintme");}});}
 }
 function endQuiz(){
+  if(quiz.ended)return;quiz.ended=true;
   const s=quiz.score;
+  const coins=quiz.coins||0;
   $("rPic").textContent=s>=9?"🏆":s>=6?"🌟":"😊";
   /* 1218-08 ひ12: 「中」を なくし、ことばの とちゅうで きれない ように */
   $("rText").innerHTML=(s===QN?"<b>"+QN+"</b>もん せいかい！":QN+"もんの うち<br><b>"+s+"</b>もん せいかい！")+"<br><span style='font-size:20px'>"+(s>=9?"すごい！ めいじんだね":s>=6?"よく できました":"また やってみよう")+"</span>";
-  if(s>0)coEarn(CO_GET.quiz);
+  $("rText").innerHTML+='<span class="quiz-coin-total">'+'<span class="quiz-coin-icons">'+coCoin().repeat(Math.min(coins,10))+'</span><b>コイン '+coins+'まい</b></span>';
   $("ov2").classList.add("on");if(s===QN)reward("super","fanfare");else if(s>=6)reward("big","sparkle");else reward("small","ok");
-  say(s===QN?nameSay(s+"もん せいかい"):s+"もん せいかい");
+  const resultVoice=s===QN?nameSay(s+"もん せいかい"):s+"もん せいかい";
+  say(resultVoice+(coins?"。コインが "+coins+"まい もらえたよ":""));
+  if(coins&&typeof learnBack!=="undefined"&&learnBack)learnBackEarn();
   if(s===QN)cheer([["h",nameLine("{name}、 ぜんぶ できたね！ すごーーい！ てんさい！","ぜんぶ できたね！ すごーーい！ てんさい！")],["p","ピヨピヨ！ ぜんぶ だいせいかい！"]],2800,"happy",true);
   else cheer([["h","さいごまで できたね！"],["p","がんばったピヨ！"]],2600);
   $("rAgain").onclick=()=>{sfx.tap();$("ov2").classList.remove("on");guideLeadSet("もういちど");startQuiz();};
@@ -5285,7 +5792,9 @@ function wnShowPick(){
   const t=document.querySelector(".top").getBoundingClientRect();s.style.setProperty("--pt",Math.round(t.bottom+4)+"px");
 }
 /* もじあそび ひ53: えらんだ 遊びに あわせる。wnPl＝さいごに えらんだ もぐら／わに（コインが なくなって ここへ 来た 時に つかう） */
-function wnWhoShow(){wnSeg("wnWho",wnWho);const c=wnWho==="coin"||wnWho==="catch",e=$("wnCoin");if(!c)wnPl=wnWho;$("wnSpd").classList.toggle("hid",c);e.hidden=!c;if(c){const n=coN();e.innerHTML=coCoin()+"<span>コイン <b>"+n+"</b> まい</span>";e.setAttribute("aria-label","コイン "+n+"まい");}}
+function wnWhoShow(){
+ if(typeof coHomeHints==="function")setTimeout(coHomeHints,0);
+wnSeg("wnWho",wnWho);const c=wnWho==="coin"||wnWho==="catch",e=$("wnCoin");if(!c)wnPl=wnWho;$("wnSpd").classList.toggle("hid",c);e.hidden=!c;if(c){const n=coN();e.innerHTML=coCoin()+"<span>コイン <b>"+n+"</b> まい</span>";e.setAttribute("aria-label","コイン "+n+"まい");}}
 function wnOpen(){wnPreload();wnSp="slow";wnShowPick();}
 function wnStop(){wn=null;const s=$("s-whack");s.classList.remove("wani","all","find","rush","ang","pick");}
 $("wnWho").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;wnWho=b.dataset.v;try{localStorage.setItem(WN_KEY,wnWho);}catch(_){}sfx.tap();guideSay(wnWho==="wani"?"わにさんと もじさがし":wnWho==="coin"?"コインおとしで あそぶ":wnWho==="catch"?"ひらがなキャッチャーで あそぶ":"もぐらさんと あそぶ");wnWhoShow();});
