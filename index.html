@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-48">
+<meta name="app-version" content="1218-49">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -971,6 +971,85 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
 #caTap{border:0;padding:0;border-radius:.9em;background:linear-gradient(#ff9db1,#ec6283);color:#fff;font-weight:700;line-height:1.2;box-shadow:0 0 0 .1em #fff1c9,0 0 0 .19em #7a4a30,0 .3em 0 .19em #b23a5a;display:flex;align-items:center;justify-content:center;gap:.3em}#caTap span{-webkit-text-stroke:.2em #96304c;paint-order:stroke fill;text-align:center}#caTap span{white-space:nowrap}#caTap img{height:1.7em;width:auto;margin-left:-.2em}#caTap svg{height:1.1em;width:1.1em;flex:none}
 #caTap:active,#caTap.dn{transform:translateY(4px);filter:brightness(.95)}#caTap.wait{filter:saturate(.45) brightness(1.04)}#caTap.hand{animation:coPu 1s ease-in-out infinite}#caTap.nx{background:linear-gradient(#7fdc92,#3fae63);box-shadow:0 0 0 .1em #fff1c9,0 0 0 .19em #7a4a30,0 .3em 0 .19em #2a7a45}#caTap.nx span{-webkit-text-stroke-color:#1f5f35}#s-catch.land #caTap{flex-direction:column;gap:.1em}
 #s-catch .ca-bt{padding:0;border:0;background:center/100% 100% no-repeat}.ca-bt::before{content:"";position:absolute;inset:-5px}.ca-bt:active{transform:scale(.94)}#caOto{border-radius:24%!important;background:#fdf4df!important;border:3px solid #b9793f!important}#caOto svg{width:86%;display:block;margin:auto}
+
+/* ===== 1218-49: ひらがなキャッチャーの なおし ===== */
+#caFloor{position:absolute;pointer-events:none;z-index:0;overflow:visible}
+#caFloor svg{display:block;width:100%;height:100%}
+.ca-sh,.ca-ps{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse,rgba(92,48,62,.34),rgba(92,48,62,.16) 55%,rgba(92,48,62,0) 74%)}
+.ca-sh{z-index:-1}
+.ca-ps{z-index:0}
+#caClawSh{position:absolute;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(ellipse,rgba(80,50,70,.28),rgba(80,50,70,0) 72%)}
+#caPad{box-sizing:border-box}#s-catch.land #caPad{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr)}#caPad button{white-space:nowrap}#caCue{z-index:7}
+/* ===== 1218-49: 3D キャッチャー UI ===== */
+#ca3Wrap{display:none}
+#s-catch.is3d #caV,#s-catch.is3d #caPad,#s-catch.is3d #caCue,#s-catch.is3d #caTap{display:none!important}
+#s-catch.is3d #ca3Wrap{display:flex;position:absolute;inset:0;flex-direction:column;padding:64px 10px 10px;gap:6px;box-sizing:border-box;z-index:2}
+#s-catch.is3d.land #ca3Wrap{flex-direction:row;padding:8px 10px;gap:10px}
+#s-catch.is3d .ca-c,#s-catch.is3d .ca-bt,#s-catch.is3d #caOd{z-index:10}
+#ca3Stage{position:relative;flex:1 1 auto;min-height:220px;border-radius:18px;overflow:hidden;border:3px solid #d49580;box-shadow:0 4px 16px rgba(120,70,40,.18);background:#fef3df;touch-action:none}
+#ca3Canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#ca3Canvas:active{cursor:grabbing}
+#ca3Badge{position:absolute;left:10px;top:10px;padding:4px 11px;border-radius:999px;background:rgba(255,250,240,.92);border:2px solid #e6a96c;color:#7a4a30;font:700 13px/1.2 var(--ui);pointer-events:none;box-shadow:0 2px 6px rgba(90,50,0,.12)}
+#ca3Badge.s1{background:#e6f6ff;border-color:#5baee6;color:#1c62a0}
+#ca3Badge.s2{background:#ffeaf2;border-color:#f07aa6;color:#b82860}
+#ca3Badge.busy{background:#fff4cc;border-color:#ebb026;color:#8a5200}
+#ca3Cams{position:absolute;right:8px;top:10px;display:flex;flex-direction:column;gap:5px;z-index:4}
+#ca3Cams button{min-width:60px;min-height:38px;padding:4px 7px;border-radius:12px;border:2px solid #b9793f;background:rgba(255,250,240,.92);color:#5c3522;font:700 12px/1.15 var(--ui);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(90,50,0,.16);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#ca3Cams button small{font-size:10px;opacity:.8;font-weight:700}
+#ca3Cams button.on{background:linear-gradient(#ff9dc0,#f06999);border-color:#8c3252;color:#fff}
+#ca3Cams button.spin{box-shadow:0 0 0 3px #fff,0 0 0 6px #f06999,0 2px 6px rgba(90,50,0,.16)}
+#ca3Hint{position:absolute;left:10px;bottom:8px;padding:4px 10px;border-radius:999px;background:rgba(68,42,26,.64);color:#fffaf0;font:700 11px/1.2 var(--ui);pointer-events:none}
+#ca3Deck{flex:0 0 auto;background:#fffaf0;border:3px solid #c98963;border-radius:18px;padding:8px 9px 9px;box-shadow:0 4px 12px rgba(90,50,0,.14);display:flex;flex-direction:column;gap:7px}
+#ca3Head{display:flex;flex-direction:column;gap:5px}
+#ca3Prog{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;height:7px}
+#ca3Prog i{border-radius:99px;background:#ebd9c5;transition:background .2s}
+#ca3Prog i.on{background:#f2729f}
+#ca3Prog i.done{background:#4ec27a}
+#ca3StepMsg{text-align:center;color:#5c3522;font:700 13px/1.25 var(--ui);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ca3Ctrl{display:grid;grid-template-columns:1fr 1.12fr 1fr;gap:7px;align-items:stretch}
+.ca3-grp{background:#fdf2df;border:2px solid #dfc19f;border-radius:14px;padding:5px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:border-color .2s,background .2s,opacity .2s}
+.ca3-grp.act{background:#fff8e6;border-color:#f07aa6;box-shadow:0 0 0 2px rgba(240,122,166,.22)}
+.ca3-grp.dim{opacity:.48}
+.ca3-gl{font:700 12px/1 var(--ui);color:#7a4a30}
+.ca3-btns{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;flex:1}
+.ca3-btns button{min-height:54px;border-radius:11px;border:2.5px solid #8c5533;background:linear-gradient(#fffdf5,#f8e3be);color:#7a4a30;font:900 22px/1 var(--ui);box-shadow:0 3px 0 #b87e4b;cursor:pointer;display:grid;place-items:center;padding:0;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none}
+.ca3-grp.act .ca3-btns button{background:linear-gradient(#fff7fa,#ffd8e6);border-color:#b83868;color:#b82860;box-shadow:0 3px 0 #b83868}
+.ca3-btns button.dn,.ca3-btns button:active{transform:translateY(2px);box-shadow:0 1px 0 #8c5533}
+.ca3-sub{font:700 10px/1 var(--ui);color:#966847}
+#ca3Start{border-radius:15px;border:3px solid #7a4a30;background:linear-gradient(#ff8bb2,#ee5588);color:#fff;font-family:var(--ui);font-weight:900;box-shadow:0 4px 0 #a32c57;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;min-height:84px;padding:6px 4px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#ca3Start b{font-size:20px;line-height:1.1;-webkit-text-stroke:3px #8c2248;paint-order:stroke fill}
+#ca3Start small{font-size:11px;line-height:1.1;opacity:.95}
+#ca3Start.wait{opacity:.48;filter:saturate(.5)}
+#ca3Start.pulse{animation:coPu 1.1s ease-in-out infinite}
+#ca3Start.nx{background:linear-gradient(#7fdc92,#3fae63);border-color:#26693c;box-shadow:0 4px 0 #26693c}
+#ca3Start.nx b{-webkit-text-stroke-color:#1f5f35}
+#ca3Start:active{transform:translateY(2px)}
+#caMsg,#caCard{position:absolute}#s-catch.is3d #caMsg{z-index:45;left:50%!important;top:44%!important;width:auto!important;height:auto!important;transform:translate(-50%,-50%);padding:12px 24px;font-size:20px;border-width:4px;border-radius:26px}
+#s-catch.is3d #caCard{z-index:42;left:50%!important;top:46%!important;transform:translate(-50%,-50%);width:min(290px,74vw,54vh)!important;height:calc(min(290px,74vw,54vh)*1.11)!important;--u:calc(min(290px,74vw,54vh)/592)}
+/* よこむき 3D */
+#s-catch.is3d.land #ca3Stage{order:2;margin-left:204px;min-height:0}
+#s-catch.is3d.land #ca3Deck{order:3;width:258px;margin-top:58px;justify-content:center;gap:12px;padding:10px 8px}
+#s-catch.is3d.land #ca3Ctrl{grid-template-columns:1fr 1fr;grid-template-rows:auto auto}
+#s-catch.is3d.land #ca3Start{grid-column:1 / -1;grid-row:1;min-height:62px;flex-direction:row;gap:8px}
+#s-catch.is3d.land .ca3-btns button{min-height:48px;font-size:19px}
+#s-catch.is3d.land #ca3Cams button{min-width:54px;min-height:34px;font-size:11px}
+
+
+#caPad{position:absolute;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:6}
+#caPad button{border:3px solid #7a4a30;border-radius:18px;background:linear-gradient(#fffdf6,#ffe7b0);color:#5a321c;font-weight:700;line-height:1.05;padding:2px;box-shadow:0 4px 0 #c98a4b;touch-action:none;-webkit-tap-highlight-color:transparent;min-width:56px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#caPad button:active,#caPad button.dn{transform:translateY(3px);box-shadow:0 1px 0 #c98a4b}
+#caPad button b{font-size:1.15em;line-height:1}
+#caPad button small{font-size:.62em;font-weight:700;color:#8a5a32}
+#caPad button i{font-style:normal;font-size:1.25em;line-height:1;color:#d45b7a}
+#caGoal{position:absolute;z-index:16;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:#fff;font-weight:700;text-align:center}
+#caGoal b{background:#ff7a9a;border:calc(var(--u)*5) solid #fff;border-radius:999px;padding:.12em .45em;font-size:calc(var(--u)*40);line-height:1.15;box-shadow:0 calc(var(--u)*4) 0 #c94b6c;white-space:nowrap}
+#caGoal span{font-size:calc(var(--u)*54);line-height:.8;color:#ff5d86;-webkit-text-stroke:calc(var(--u)*6) #fff;paint-order:stroke fill}
+#caCue{position:absolute;z-index:17;pointer-events:none;display:none;align-items:center;justify-content:center;font-weight:700;color:#fff;background:#ffb703;border:calc(var(--u)*6) solid #fff;border-radius:999px;font-size:calc(var(--u)*46);box-shadow:0 calc(var(--u)*5) 0 #d4890a;white-space:nowrap}
+#caCue.on{display:flex;animation:coPu 0.8s ease-in-out infinite}
+.ca-i b{z-index:4}
+.ca-i.nui img{transform:scale(.78);transform-origin:50% 8%}
+.ca-i.nui b.t{z-index:5;align-self:end;margin-bottom:-.02em;font-size:calc(var(--u)*78)!important;background:#fffdf4;box-shadow:0 0 0 calc(var(--u)*3) #fff}
+#caTap .ca-arr{font-size:.8em;margin-right:.1em}
 /* えらぶ 画面: 4つ（たて 2×2、よこ 4つ） */
 .wn-pi .cc{position:relative;height:100%;aspect-ratio:.95;display:block}.wn-pi .cc::before,.wn-pi .cc::after{content:"";position:absolute;inset:0;background:center/contain no-repeat}.wn-pi .cc::before{background-image:url(img/g-catch-cap-1.webp);inset:44% 14% 0}.wn-pi .cc::after{background-image:url(img/g-catch-arm-b.webp);inset:0 0 14%}
 #wnWho [data-v=coin]{grid-column:auto;flex-direction:column;gap:2px}#wnWho [data-v=coin] .wn-pi{width:100%}
@@ -1268,13 +1347,58 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
   <section class="screen" id="s-catch">
     <i class="ca-bk"></i>
     <div class="ca-v" id="caV">
-      <i id="caBg"></i><b id="caTi" aria-hidden="true">ひらがなキャッチャー</b><div id="caIn"><i id="caRope"></i><div id="caArm" class="ca-arm"></div><div id="caArmF" class="ca-arm"></div><img id="caHk" alt=""></div>
-      <div id="caMsg" aria-hidden="true"></div>
-      <div id="caCard" class="co-card" role="button" aria-label="もういちど きく" hidden><b class="rb" id="caRb"></b><div class="pc" id="caPic"></div><div class="wd" id="caWd"></div><b class="kj" id="caBig"></b></div>
+      <i id="caBg"></i><b id="caTi" aria-hidden="true">ひらがなキャッチャー</b><div id="caIn"><i id="caFloor" aria-hidden="true"><svg viewBox="0 0 1080 1920" preserveAspectRatio="none">
+<defs><linearGradient id="caFl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d2bc" stop-opacity=".55"/><stop offset="1" stop-color="#e8b49a" stop-opacity=".78"/></linearGradient>
+<linearGradient id="caWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8f1" stop-opacity="0"/><stop offset="1" stop-color="#f7e2d4" stop-opacity=".35"/></linearGradient></defs>
+<rect x="150" y="700" width="780" height="230" fill="url(#caWall)"/>
+<polygon points="300,930 780,930 928,1454 152,1454" fill="url(#caFl)"/>
+<polygon points="300,930 780,930 928,1454 152,1454" fill="none" stroke="#c98972" stroke-width="5" opacity=".55"/>
+<rect x="168" y="900" width="744" height="30" fill="#efd0bc" opacity=".55"/>
+<line x1="300" y1="930" x2="780" y2="930" stroke="#b87560" stroke-width="8" stroke-linecap="round"/>
+<g stroke="#c9927c" stroke-width="3.5" opacity=".62" fill="none">
+<line x1="372" y1="930" x2="268" y2="1454"/><line x1="444" y1="930" x2="400" y2="1454"/><line x1="516" y1="930" x2="532" y2="1454"/><line x1="588" y1="930" x2="664" y2="1454"/><line x1="660" y1="930" x2="796" y2="1454"/><line x1="732" y1="930" x2="900" y2="1454"/>
+<line x1="286" y1="1036" x2="804" y2="1036"/><line x1="256" y1="1162" x2="846" y2="1162"/><line x1="220" y1="1300" x2="890" y2="1300"/><line x1="176" y1="1438" x2="916" y2="1438"/>
+</g>
+<line x1="152" y1="1454" x2="928" y2="1454" stroke="#b87560" stroke-width="9" stroke-linecap="round"/>
+</svg></i><i id="caClawSh" aria-hidden="true"></i><i id="caRope"></i><div id="caArm" class="ca-arm"></div><div id="caArmF" class="ca-arm"></div><img id="caHk" alt=""></div>
+      <div id="caGoal" aria-hidden="true"><b>ここにおとす</b><span>▼</span></div>
     </div>
+    <div id="ca3Wrap" aria-label="3D ひらがなキャッチャー">
+      <div id="ca3Stage">
+        <canvas id="ca3Canvas"></canvas>
+        <div id="ca3Badge">じゅんびOK</div>
+        <div id="ca3Cams" role="group" aria-label="カメラの むき">
+          <button type="button" data-cam="front">しょうめん</button>
+          <button type="button" data-cam="side">よこ</button>
+          <button type="button" data-cam="close">ちかく</button>
+          <button type="button" data-cam="orbit" aria-pressed="false">ぐるっと<small>360°</small></button>
+        </div>
+        <div id="ca3Hint">ゆびで うごかして みる</div>
+      </div>
+      <div id="ca3Deck">
+        <div id="ca3Head">
+          <div id="ca3Prog" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div id="ca3StepMsg">スタートを おして はじめよう！</div>
+        </div>
+        <div id="ca3Ctrl">
+          <div class="ca3-grp g1 dim" id="ca3G1"><div class="ca3-gl">① よこ</div><div class="ca3-btns"><button type="button" id="ca3L" aria-label="ひだり">◀</button><button type="button" id="ca3R" aria-label="みぎ">▶</button></div><div class="ca3-sub">ながおし</div></div>
+          <button type="button" id="ca3Start" class="pulse"><b>スタート</b><small>あそぶ（1まい）</small></button>
+          <div class="ca3-grp g2 dim" id="ca3G2"><div class="ca3-gl">② おく</div><div class="ca3-btns"><button type="button" id="ca3U" aria-label="おくへ">▲</button><button type="button" id="ca3D" aria-label="てまえへ">▼</button></div><div class="ca3-sub">ながおし</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="caMsg" aria-hidden="true"></div>
+    <div id="caCard" class="co-card" role="button" aria-label="もういちど きく" hidden><b class="rb" id="caRb"></b><div class="pc" id="caPic"></div><div class="wd" id="caWd"></div><b class="kj" id="caBig"></b></div>
     <span class="ca-c" id="caN" role="img"></span><span class="ca-c" id="caS" role="img"></span>
     <button type="button" id="caOd" aria-label="もういちど きく"></button>
     <button type="button" class="ca-bt" id="caHome" aria-label="もどる"></button><button type="button" class="ca-bt" id="caZk" aria-label="ずかん"></button><button type="button" class="ca-bt" id="caOto" aria-label="おと"></button>
+    <div id="caPad" role="group" aria-label="アームを うごかす">
+      <button type="button" id="caLeft" aria-label="ひだり"><i>◀</i><b>ひだり</b></button>
+      <button type="button" id="caUp" aria-label="うえ、おくへ"><i>▲</i><b>うえ</b><small>おく</small></button>
+      <button type="button" id="caDown" aria-label="した、てまえへ"><i>▼</i><b>した</b><small>てまえ</small></button>
+      <button type="button" id="caRight" aria-label="みぎ"><i>▶</i><b>みぎ</b></button>
+    </div>
+    <div id="caCue" aria-hidden="true">↓ いまだ！</div>
     <button type="button" id="caTap" aria-label="ここを おして つかまえる"></button>
     <div id="caSt" aria-hidden="true"><b>💮</b>スタンプ +1</div>
     <div id="caNone" hidden><div class="co-c">
@@ -1409,7 +1533,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-48";
+const VERSION="1218-49";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -1879,9 +2003,19 @@ const CA_COL=["#c2255c","#1c62a0","#835300","#1c7046","#6a3fa6","#b8430c"];
 /* 場所の 表（背景の えの 点 1080×1920）。glass＝ガラスの 中、rail＝上の 棒、x0＝1つめの けいひん（SP ずつ 右へ）、iy＝けいひんの 高さ [手まえ, まん中, おく の 列]（じゅんばんに）、r＝カプセルの 半分、
    arm＝[はば,高さ,つかむ 物の まん中が えの 上から なん点か,いつもの 高さ]、box＝左の とうめいな 箱（まん中・そこに ついた 時の 高さ）、hako＝箱の 手まえに かさねる え、pile＝字の ない かざりの カプセル [x,y,色]、
    tb＝上の ボタンの 列の 高さ（sg＝かんばんの 上。すきまに 入れる。y は 0 から）、land＝よこ向きの 時に 見せる ところ [左,上,右,下] */
-const CA_FIT={W:1080,H:1920,glass:[133,453,947,1473],rail:516,x0:526,iy:[1362,1211,1060],r:82,arm:[270,400,304,534],box:[284,1365],hako:[136,1140,448,1466],pile:[[910,1140,0],[735,1130,4],[825,1112,2],[640,1185,5],[765,1210,1],[865,1200,3],[560,1262,2],[660,1290,0],[905,1290,1],[800,1300,5],[498,1345,4],[600,1360,3],[720,1385,2],[900,1390,0],[810,1405,4],[640,1410,1]],
- ti:[250,100,830,164],od:[176,172,904,300],tb:122,sg:50,home:[30,6,146,122],n:[168,14,512,116],s:[530,14,792,116],zk:[812,6,928,122],oto:[946,10,1054,118],tap:[118,1654,962,1836],msg:[140,944,476,1106],card:[230,500,850,1189],land:[48,396,1032,1530]};
-const caIY=i=>CA_FIT.iy[i%3],caPX=n=>CA_FIT.x0+n*CA.SP;
+const CA_FIT={W:1080,H:1920,glass:[133,453,947,1473],rail:516,x0:526,iy:[1362,1211,1060],r:82,arm:[270,400,304,534],box:[284,1365],hako:[136,1140,448,1466],
+ pile:[[500,0.02,2,0],[790,0.01,4,0],[800,0.14,1,1],[790,0.92,5,0]],
+ ti:[250,100,830,164],od:[176,172,904,300],tb:122,sg:50,home:[30,6,146,122],n:[168,14,512,116],s:[530,14,792,116],zk:[812,6,928,122],oto:[946,10,1054,118],tap:[150,1736,930,1898],pad:[28,1548,1052,1718],msg:[470,620,980,760],card:[230,500,850,1189],land:[48,396,1032,1530],
+ goal:[148,980,430,1136],floor:[0,0,1080,1920],
+ xmin:510,xmax:840,yBack:740,yFront:1280,sBack:.70,sFront:1.02,armBack:400,armFront:880,armSBack:.46,armSFront:.64,hit:100,depth:300,floorBack:930,floorFront:1452,contactBack:1010,contactFront:1424};
+/* 1218-49: けいひんの 場所 [x, おくゆき 0=おく 1=てまえ]。左の とりだし口の よこから 右はしまで */
+const CA_SLOT=[[545,0.08],[690,0.16],[820,0.06],[560,0.84],[700,0.94],[820,0.82]];
+const caContact=d=>CA_FIT.contactBack+(CA_FIT.contactFront-CA_FIT.contactBack)*d;
+const caDepY=(d,nui)=>caContact(d)-CA_FIT.r*caDepS(d);
+const caDepS=d=>CA_FIT.sBack+(CA_FIT.sFront-CA_FIT.sBack)*d;
+const caArmY=d=>CA_FIT.armBack+(CA_FIT.armFront-CA_FIT.armBack)*d;
+const caArmS=d=>CA_FIT.armSBack+(CA_FIT.armSFront-CA_FIT.armSBack)*d;
+const caIY=i=>caDepY(CA_SLOT[i][1],false),caPX=n=>CA_SLOT[Math.max(0,Math.min(CA.N-1,Math.round(n)))][0];
 let ca=null;const caImg={};
 function caRec(){let r=save.cat;if(!r||typeof r!=="object"||Array.isArray(r))r=save.cat={};r.s=Math.min(CA.STAMP,Math.max(0,Math.floor(+r.s||0)));r.n=Math.max(0,Math.floor(+r.n||0));return r;}
 /* けいひんの 字: まえに 見えている 字・すぐ前に こえに 出した 字と、よくない 組に ならない 字だけ。を と お は おなじ 音なので いっしょに 出さない */
@@ -1889,7 +2023,7 @@ function caPick(vis,nui){const no=k=>!vis.includes(k)&&!(k==="を"&&vis.includes
   if(nui){const N=Object.keys(CA_PIC.nui).filter(no);return (Math.random()<CA.HIMA&&N.includes("ひ")&&ngPick(["ひ"],h))||ngPick(N,h);}const got=coRec().got,F=KANA.filter(no),w=Math.random()<.3?weakList().filter(no):[],n=Math.random()<.6?F.filter(k=>!got[k]):[];
   return (w.length&&ngPick(w,h,ngLast))||(n.length&&ngPick(n,h,ngLast))||ngPick(F,h,ngLast)||ngPick(F,vis);}
 function caNew(g,i,last){const vis=g.it.filter((o,j)=>o&&j!==i).map(o=>o.k).concat(last||[]);let k=null,nui=false;if(g.it.filter((o,j)=>o&&j!==i&&o.nui).length<CA.NUI){k=caPick(vis,true);nui=!!k;}if(!k)k=caPick(vis);
-  const u=g.it.filter((o,j)=>o&&j!==i&&!o.nui).map(o=>o.c),c=shuffle([0,1,2,3,4,5].filter(x=>!u.includes(x)))[0];return g.it[i]={k,nui,c,i,x:caPX(i),y:caIY(i),s:1,a:0,in:0,e:null};}
+  const u=g.it.filter((o,j)=>o&&j!==i&&!o.nui).map(o=>o.c),c=shuffle([0,1,2,3,4,5].filter(x=>!u.includes(x)))[0];const sl=CA_SLOT[i],d=sl[1],yy=caDepY(d,nui);return g.it[i]={k,nui,c,i,x:sl[0],y:yy,hx:sl[0],hy:yy,d,s:caDepS(d),a:0,in:0,e:null};}
 /* おだい: いま 見えている 中から。すぐ前の こえと よくない 組に ならない 字（見えている 字は もう しらべて ある）。まだ とって いない 字・にがてな 字を さきに */
 function caOdai(g){const L=g.it.map(o=>o.k),ok=L.filter(k=>!ngBad(k,ngTg.filter(x=>x!==k))),P=ok.length?ok:L,got=coRec().got,q=P.filter(k=>!got[k]||isWeak(k)),t=(q.length&&Math.random()<.7?shuffle(q.slice()):shuffle(P.slice()))[0];g.od=t;g.miss=0;ngSeen(ngTarget(t));return t;}
 function caAsk(){return ca&&ca.od?wordTalk(ca.od)+"どこかな？":"";}
@@ -1897,46 +2031,52 @@ function caAsk(){return ca&&ca.od?wordTalk(ca.od)+"どこかな？":"";}
 function caPath(g){const S=CA.N*2-2,q=n=>{n%=S;return n<CA.N?n:S-n;},a=q(g.i),b=q(g.i+1),t=Math.max(0,(g.p-CA.DW)/CA.TR);return a+(b-a)*t*t*(3-2*t);}
 function caStart(){return Math.floor(Math.random()*(CA.N*2-2));}
 /* うごき（え は さわらない）。もどす 言葉: "shut" つかんだ・"slip" すべった・"take" もち上げた・"land" とりだし口に ついた・"back" すべって もとに もどった。g.rel＝はなす ところ（1まで＝もち上げる とちゅう、1から＝はこび はじめ） */
-function caStep(g,dt){const F=CA_FIT,T=CA.T,o=g.cur,iy=o?caIY(o.i):0,y0=F.arm[3],y1=iy-F.arm[2],es=t=>t*t*(3-2*t),px=caPX;let ev="";g.t+=dt;
+function caStep(g,dt){const F=CA_FIT,T=CA.T,o=g.cur,iy=o?o.hy:caDepY(g.d),y0=caArmY(g.d),y1=iy-F.arm[2],es=t=>t*t*(3-2*t);let ev="";g.t+=dt;
   for(const q of g.it)if(q&&q.in>0)q.in=Math.max(0,q.in-dt);
-  if(g.st==="move"){g.p+=dt;const c=CA.DW+CA.TR;while(g.p>=c){g.p-=c;g.i=(g.i+1)%(CA.N*2-2);}g.n=caPath(g);g.x=px(g.n);g.y=y0;}
-  else if(g.st==="down"){const t=Math.min(1,g.t/T.down);g.y=y0+(y1-y0)*es(t);g.x=g.x0+(o.x+g.off-g.x0)*es(Math.min(1,t*1.6));if(t>=1){g.st="grab";g.t=0;g.shut=true;ev="shut";}}
-  else if(g.st==="grab"){if(g.t>=T.grab){g.st="up";g.t=0;g.dx=o.x-g.x;}}
-  else if(g.st==="up"){const t=Math.min(1,g.t/T.up);g.y=y1+(y0-y1)*es(t);if(g.slip){if(!g.fell){const w=Math.min(1,t/g.rel);o.x=g.x+g.dx*(1+w*.5);o.y=iy+(g.y-y1)+16*w*w;o.a=Math.sign(g.dx||1)*g.tilt*w;if(g.rel<1&&t>=g.rel){caRel(g);ev="slip";}}}
+  if(g.st==="move"){const h=g.hold||{};g.x+=((h.r?1:0)-(h.l?1:0))*280*dt;g.d+=((h.dn?1:0)-(h.u?1:0))*.72*dt;g.x=Math.max(F.xmin,Math.min(F.xmax,g.x));g.d=Math.max(0,Math.min(1,g.d));g.y=caArmY(g.d);}
+  else if(g.st==="down"){const t=Math.min(1,g.t/T.down),tx=o?o.x+g.off:g.x;g.y=g.y0+(y1-g.y0)*es(t);g.x=g.x0+(tx-g.x0)*es(Math.min(1,t*1.6));if(t>=1){g.st="grab";g.t=0;g.shut=true;ev="shut";}}
+  else if(g.st==="grab"){if(g.t>=T.grab){g.st="up";g.t=0;if(o)g.dx=o.x-g.x;else{g.slip=true;g.fell=2;}}}
+  else if(g.st==="up"){const t=Math.min(1,g.t/T.up);g.y=y1+(g.y0-y1)*es(t);
+    if(!o){if(t>=1){g.st="move";g.shut=false;g.t=0;ev="miss";}}
+    else{if(g.slip){if(!g.fell){const w=Math.min(1,t/g.rel);o.x=g.x+g.dx*(1+w*.5);o.y=iy+(g.y-y1)+16*w*w;o.a=Math.sign(g.dx||1)*g.tilt*w;if(g.rel<1&&t>=g.rel){caRel(g);ev="slip";}}}
       else{if(!g.took){g.took=1;ev="take";}o.x=g.x+g.dx*(1-es(t));o.y=iy+(g.y-y1);}
-    if(t>=1&&(!g.slip||g.fell!==1)){g.t=0;g.x0=g.x;g.st=g.fell===2?"back":"carry";}}
-  else if(g.st==="carry"&&g.slip){/* はこび はじめて すぐ ころり */if(!g.fell){const t=Math.min(1,g.t/T.carry);g.x=g.x0+(F.box[0]-g.x0)*es(t);o.x=g.x+g.dx*1.5;o.a+=Math.sin(g.t*26)*dt*3;if(t>=g.rel-1){caRel(g);ev="slip";}}else if(g.fell===2){g.t=0;g.x0=g.x;g.st="back";}}
-  else if(g.st==="carry"){const t=Math.min(1,g.t/T.carry);g.x=g.x0+(F.box[0]-g.x0)*es(t);o.x=g.x;o.a=Math.sin(t*Math.PI)*.12*Math.sign(g.x0-F.box[0]);if(t>=1){g.st="open";g.t=0;g.shut=false;g.vy=0;o.a=0;}}
+    if(t>=1&&(!g.slip||g.fell!==1)){g.t=0;g.x0=g.x;g.d0=g.d;g.st=g.fell===2?"back":"carry";}}}
+  else if(g.st==="carry"&&g.slip){if(!g.fell){const t=Math.min(1,g.t/T.carry);g.x=g.x0+(F.box[0]-g.x0)*es(t);g.d=g.d0+(1-g.d0)*es(t);o.x=g.x+g.dx*1.5;o.a+=Math.sin(g.t*26)*dt*3;if(t>=g.rel-1){caRel(g);ev="slip";}}else if(g.fell===2){g.t=0;g.x0=g.x;g.st="back";}}
+  else if(g.st==="carry"){const t=Math.min(1,g.t/T.carry);g.x=g.x0+(F.box[0]-g.x0)*es(t);g.d=(g.d0||0)+(1-(g.d0||0))*es(t);g.y=caArmY(g.d);o.x=g.x;o.y=g.y+F.arm[2];o.s=caDepS(o.d)+(caDepS(g.d)-caDepS(o.d))*es(t);o.a=Math.sin(t*Math.PI)*.12*Math.sign(g.x0-F.box[0]);if(t>=1){g.st="open";g.t=0;g.shut=false;g.vy=0;o.a=0;}}
   else if(g.st==="open"){if(g.t>T.open){g.vy+=3000*dt;o.y+=g.vy*dt;o.a-=dt*.16;if(o.y>=F.box[1]){o.y=F.box[1];if(g.vy>500){g.vy*=-.32;ev=g.hit?"":"pop";g.hit=1;}else{g.st="card";g.t=0;ev="land";}}}}
-  else if(g.st==="wait"){const q=g.i<CA.N?g.i:CA.N*2-2-g.i;g.y=y0;g.x+=(px(q)-g.x)*Math.min(1,dt*9);}
-  else if(g.st==="back"){const t=Math.min(1,g.t/.3);g.x=g.x0+(px(o.i)-g.x0)*es(t);if(t>=1){g.st="move";g.i=o.i;g.p=.15;g.cur=null;g.t=0;ev="back";}}
-  /* すべって もとの 場所へ: 小さく はずむ */
-  if(g.fell===1){g.vy+=2600*dt;o.y+=g.vy*dt;const X=px(o.i);o.x+=(X-o.x)*Math.min(1,dt*7);o.a*=1-Math.min(1,dt*6);if(o.y>=iy){o.y=iy;if(g.vy>260)g.vy*=-.35;else{g.fell=2;o.x=X;o.a=0;}}}
+  else if(g.st==="wait"){g.y=caArmY(g.d);}
+  else if(g.st==="back"){const t=Math.min(1,g.t/.3);g.x=g.x0+(g.ax-g.x0)*es(t);if(t>=1){g.st="move";g.x=g.ax;g.cur=null;g.t=0;g.shut=false;ev="back";}}
+  if(o&&g.fell===1){g.vy+=2600*dt;o.y+=g.vy*dt;o.x+=(o.hx-o.x)*Math.min(1,dt*7);o.a*=1-Math.min(1,dt*6);if(o.y>=o.hy){o.y=o.hy;if(g.vy>260)g.vy*=-.35;else{g.fell=2;o.x=o.hx;o.y=o.hy;o.a=0;o.s=caDepS(o.d);}}}
   return ev;}
 function caRel(g){g.fell=1;g.vy=0;g.shut=false;}
 /* ボタンを おした: いちばん 近い 1こへ。とれるかは ここで くじ（CA.P）。つかむ 所と はなす 所は 毎回 すこし ちがう */
-function caGrab(g){const n=Math.max(0,Math.min(CA.N-1,Math.round(g.n))),R=Math.random;g.cur=g.it[n];g.slip=R()>=CA.P[g.cur.nui?"nui":"cap"];g.off=(R()<.5?-1:1)*(8+R()*20);{const k=R();g.rel=k<.3?.12+R()*.15:k<.72?.4+R()*.4:1.12+R()*.2;}g.tilt=.2+R()*.4;g.st="down";g.t=0;g.x0=g.x;g.fell=g.took=g.hit=0;g.idle=0;}
-/* とれた しゅんかんに きろくする（とちゅうで やめても、とった 字も コインも なくならない） */
+function caUnder(g){let best=null,bd=1e9;for(const o of g.it){if(!o)continue;const dx=g.x-o.x,dd=(g.d-o.d)*CA_FIT.depth,dist=Math.hypot(dx,dd);if(dist<bd){bd=dist;best=o;}}return best&&bd<=CA_FIT.hit?best:null;}
+function caGrab(g){const R=Math.random,hit=caUnder(g);g.ax=g.x;g.ad=g.d;g.d0=g.d;g.y0=caArmY(g.d);g.x0=g.x;g.t=0;g.fell=g.took=g.hit=0;g.idle=0;g.st="down";
+  if(!hit){g.cur=null;g.slip=true;g.off=0;g.rel=1;g.tilt=0;return;}
+  g.cur=hit;g.slip=false;g.off=0;g.rel=1;g.tilt=.2+R()*.2;}
 function caTake(g){const k=g.cur.k,r=coRec(),c=caRec();r.got[k]=1;g.win=k===g.od;if(g.win){r.c=Math.min(CO_GET.max,r.c+CA.HIT);c.s++;g.pend=1;/* 見せるのは カードが ひらいてから */}else g.miss++;c.n++;store();ngSeen(ngTarget(k));}
 /* ---- 画面 ---- */
-function caEl(o){const F=CA_FIT,d=document.createElement("div"),g=document.createElement("div"),b=document.createElement("b"),im=document.createElement("img");d.className="ca-i";g.className="g";im.alt="";im.draggable=false;im.src=o.nui?CA_PIC.nui[o.k]:CA_PIC.cap[o.c];im.onerror=()=>{im.style.visibility="hidden";};
-  const w=F.r*2,h=o.nui?w*1.12:w;g.style.cssText=`left:calc(var(--u)*${-w/2});top:calc(var(--u)*${F.r-h});width:calc(var(--u)*${w});height:calc(var(--u)*${h})`;b.textContent=o.k;b.style.fontSize=`calc(var(--u)*${o.nui?68:94})`;b.style.color=o.nui?"#38220F":CA_COL[o.c];if(o.nui)b.className="t";g.append(im,b);d.appendChild(g);d.setAttribute("role","button");d.setAttribute("aria-label",o.k);
+function caEl(o){const F=CA_FIT,d=document.createElement("div"),g=document.createElement("div"),b=document.createElement("b"),im=document.createElement("img");d.className="ca-i"+(o.nui?" nui":"");g.className="g";im.alt="";im.draggable=false;im.src=o.nui?CA_PIC.nui[o.k]:CA_PIC.cap[o.c];im.onerror=()=>{im.style.visibility="hidden";};
+  const w=F.r*2,h=o.nui?w*1.12:w;g.style.cssText=`left:calc(var(--u)*${-w/2});top:calc(var(--u)*${F.r-h});width:calc(var(--u)*${w});height:calc(var(--u)*${h})`;b.textContent=o.k;b.style.fontSize=`calc(var(--u)*${o.nui?68:94})`;b.style.color=o.nui?"#38220F":CA_COL[o.c];if(o.nui)b.className="t";g.append(im,b);const sh=document.createElement("i");sh.className="ca-sh";const sw=F.r*1.7,shh=F.r*.42,bot=F.r;sh.style.cssText="left:calc(var(--u)*"+(-sw/2)+");top:calc(var(--u)*"+(bot-shh*.55)+");width:calc(var(--u)*"+sw+");height:calc(var(--u)*"+shh+")";d.append(sh,g);d.setAttribute("role","button");d.setAttribute("aria-label",o.k);
   d.addEventListener("pointerdown",e=>{e.preventDefault();const g=ca;if(!g||g.st!=="move"||!$("caNone").hidden)return;g.idle=0;sfx.tap();say(quizTalk(o.k));});o.e=d;return d;}
-function caDraw(g){const u=g.u,F=CA_FIT,tr=(e,x,y,s,a)=>{e.style.transform=`translate(${(x*u).toFixed(2)}px,${(y*u).toFixed(2)}px)`+(s!==1||a?` rotate(${(a||0).toFixed(3)}rad) scale(${s.toFixed(3)})`:"");};if(!u)return;
-  const near=g.st==="move"?Math.round(g.n):-1,c=g.cur,far=g.st==="carry"||g.st==="open"||g.st==="card",rz=i=>9-(i%3)*3/* 手まえ9・まん中6・おく3 */,z=far?12:c?rz(c.i)-1:2;
-  /* かさなり: 手まえの 列ほど 上。アームは つかむ 物の すぐ うしろと すぐ 手まえ（つめ）に かさねる */
-  g.it.forEach((o,i)=>{if(!o||!o.e)return;tr(o.e,o.x,o.y-(o.in>0?2800*o.in*o.in:0),o.s,o.a);const q=o===c&&far?13:rz(o.i);if(o.e.z!==q){o.e.z=q;o.e.style.zIndex=q;}o.e.classList.toggle("on",i===near);o.e.classList.toggle("glow",g.st==="move"&&o.k===g.od&&(g.miss>0||g.idle>CA.GLOW));});
-  for(const [n,d] of [["caArm",0],["caArmF",2]]){const A=$(n);tr(A,g.x,g.y,1,g.st==="carry"?-.04*Math.sin(g.t*8):0);A.classList.toggle("shut",!!g.shut);A.style.zIndex=z+d;}
-  const R=$("caRope").style;R.zIndex=z;R.left=(g.x-7)*u+"px";R.top=F.rail*u+"px";R.width=14*u+"px";R.height=Math.max(0,g.y-F.rail+10)*u+"px";}
+function caDraw(g){const u=g.u,F=CA_FIT,tr=(e,x,y,sc,a)=>{e.style.transform="translate("+(x*u).toFixed(2)+"px,"+(y*u).toFixed(2)+"px)"+(sc!==1||a?" rotate("+(a||0).toFixed(3)+"rad) scale("+sc.toFixed(3)+")":"");};if(!u)return;
+  const hit=g.st==="move"?caUnder(g):null,c=g.cur,far=g.st==="carry"||g.st==="open"||g.st==="card",rz=o=>3+Math.round((o.d||0)*6),z=far?12:c?rz(c)+1:1;
+  g.it.forEach(o=>{if(!o||!o.e)return;tr(o.e,o.x,o.y-(o.in>0?2800*o.in*o.in:0),o.s,o.a);const sh=o.e.querySelector(".ca-sh");if(sh)sh.style.opacity=(o.in>0||(o===c&&(g.st==="down"||g.st==="grab"||g.st==="up"||far)))?"0":"1";const q=o===c&&far?13:rz(o);if(o.e.z!==q){o.e.z=q;o.e.style.zIndex=q;}o.e.classList.toggle("on",o===hit);o.e.classList.toggle("glow",g.st==="move"&&o.k===g.od&&(g.miss>0||g.idle>CA.GLOW));});
+  const sc=caArmS(g.d);
+  for(const [n,d] of [["caArm",0],["caArmF",2]]){const A=$(n);tr(A,g.x,g.y,sc,g.st==="carry"?-.04*Math.sin(g.t*8):0);A.classList.toggle("shut",!!g.shut);A.style.zIndex=z+d;}
+  const R=$("caRope").style;R.zIndex=z;R.left=(g.x-7*sc)*u+"px";R.top=F.rail*u+"px";R.width=14*sc*u+"px";R.height=Math.max(0,g.y-F.rail+10)*u+"px";
+  const cs=$("caClawSh");if(cs){const fy=caContact(g.d),sw=150*sc,shh=42*sc;cs.style.left=((g.x-sw/2)*u)+"px";cs.style.top=((fy-shh*.5)*u)+"px";cs.style.width=(sw*u)+"px";cs.style.height=(shh*u)+"px";cs.style.opacity=g.st==="move"||g.st==="wait"?"0.9":"0.45";}
+  const cue=$("caCue");if(cue)cue.classList.toggle("on",!!hit&&$("caCard").hidden);}
 function caLay(){const S=$("s-catch"),q=S.getBoundingClientRect(),W=q.width,H=q.height;if(!W||!H||!ca)return;const F=CA_FIT,land=W>H*1.12,L=land?F.land:[0,0,F.W,F.H],x0=L[0],y0=L[1],u=land?Math.min((H-8)/(L[3]-y0),W*.56/(L[2]-x0)):Math.min(W/F.W,H/(F.H+F.tb-F.sg)),vw=(L[2]-x0)*u,vh=(L[3]-y0)*u,ox=(W-vw)/2,top=land?(H-vh)/2:H-vh;
   const P=(e,x,y,w,h,f)=>{e=typeof e==="string"?$(e):e;e.style.left=x+"px";e.style.top=y+"px";e.style.width=w+"px";e.style.height=h+"px";if(f)e.style.fontSize=f+"px";},v=(e,R,f)=>P(e,(R[0]-x0)*u,(R[1]-y0)*u,(R[2]-R[0])*u,(R[3]-R[1])*u,f),o=(e,R,f,dy)=>P(e,ox+R[0]*u,(dy===undefined?top:dy)+R[1]*u,(R[2]-R[0])*u,(R[3]-R[1])*u,f);
   S.classList.toggle("land",land);S.style.setProperty("--u",u+"px");$("caV").classList.toggle("l",land);ca.u=u;P("caV",ox,top,vw,vh);P("caBg",-x0*u,-y0*u,F.W*u,F.H*u);P("caIn",-x0*u,-y0*u,F.W*u,F.H*u);$("caIn").style.clipPath=`inset(${F.glass[1]*u}px ${(F.W-F.glass[2])*u}px ${(F.H-F.glass[3])*u}px ${F.glass[0]*u}px round ${34*u}px)`;P("caHk",F.hako[0]*u,F.hako[1]*u,(F.hako[2]-F.hako[0])*u,(F.hako[3]-F.hako[1])*u);
-  v("caMsg",F.msg);v("caTi",F.ti,54*u);v("caCard",F.card);$("caCard").style.setProperty("--u",(F.card[2]-F.card[0])*u/592+"px");
-  [...$("caIn").querySelectorAll(".ca-p")].forEach((e,i)=>{const p=F.pile[i],w=F.r*2*.9;P(e,(p[0]-w/2)*u,(p[1]-w/2)*u,w*u,w*u);});
+  o("caMsg",F.msg);v("caGoal",F.goal);P("caFloor",F.floor[0]*u,F.floor[1]*u,(F.floor[2]-F.floor[0])*u,(F.floor[3]-F.floor[1])*u);v("caTi",F.ti,54*u);o("caCard",F.card);$("caCard").style.setProperty("--u",(F.card[2]-F.card[0])*u/592+"px");
+  [...$("caIn").querySelectorAll(".ca-p")].forEach((e,i)=>{const p=F.pile[i],sc=caDepS(p[1])*.92,w=F.r*2*sc,bot=caContact(p[1])-(p[3]?w*.62:0);P(e,(p[0]-w/2)*u,(bot-w)*u,w*u,w*u);e.style.zIndex=p[3]?2:1;});
+  [...$("caIn").querySelectorAll(".ca-ps")].forEach((e,i)=>{const p=F.pile[i],sc=caDepS(p[1])*.92,w=F.r*2*sc,bot=caContact(p[1])-(p[3]?w*.62:0);const sw=w*.78,shh=w*.22;P(e,(p[0]-sw/2)*u,(bot-shh*.45)*u,sw*u,shh*u);});
   const [aw,ah]=F.arm;[...$("caArm").children,...$("caArmF").children].forEach(e=>P(e,-aw/2*u,0,aw*u,ah*u));
-  if(!land){/* 上の ボタンは かんばんの 上の すきまに。すきまが 広い 時は まん中へ */const b=(F.tb-F.sg)*u,dy=(top-b)*.5;o("caN",F.n,56*u,dy);o("caS",F.s,58*u,dy);o("caHome",F.home,0,dy);o("caZk",F.zk,0,dy);o("caOto",F.oto,0,dy);o("caOd",F.od,82*u);o("caTap",F.tap,76*u);}
+  if(!land){/* 上の ボタンは かんばんの 上の すきまに。すきまが 広い 時は まん中へ */const b=(F.tb-F.sg)*u,dy=(top-b)*.5;o("caN",F.n,56*u,dy);o("caS",F.s,58*u,dy);o("caHome",F.home,0,dy);o("caZk",F.zk,0,dy);o("caOto",F.oto,0,dy);o("caOd",F.od,82*u);o("caTap",F.tap,68*u);o("caPad",F.pad);{const c=F.tap;P("caCue",ox+(c[2]-250)*u,top+(c[1]-18)*u,210*u,62*u,36*u);}[...$("caPad").children].forEach(b=>b.style.fontSize=Math.max(15,28*u)+"px");}
   else{const g=Math.min(12,ox*.06),w=Math.min(ox-g*2,300),X=ox-g-w,R=ox+vw+g,ch=Math.min(H*.17,w*.27),b=Math.min((w-g*2)/3.1,H*.22);P("caN",X,g,w,ch,Math.min(ch*.58,w*.13));P("caS",X,g*2+ch,w,ch,ch*.6);const oh=Math.min(H-ch*2-g*4,w*.95),oy=g*3+ch*2;P("caOd",X,oy+(H-g-oy-oh)/2,w,oh,Math.min(oh*.38,w*.27));
-    P("caHome",R,g,b,b);P("caZk",R+b+g,g,b,b);P("caOto",R+w-b*.86,g+b*.07,b*.86,b*.86);const th=Math.min(H-b-g*4-8,w);P("caTap",R+6,b+g*2+(H-b-g*3-th)/2,w-12,th-8,Math.min(th*.17,w*.135));}
+    P("caHome",R,g,b,b);P("caZk",R+b+g,g,b,b);P("caOto",R+w-b*.86,g+b*.07,b*.86,b*.86);const th=Math.min(H-b-g*4-8,w);const ph=Math.min(H*.32,Math.max(118,w*.78));P("caPad",R,H-ph-g,w,ph);[...$("caPad").children].forEach(bt=>bt.style.fontSize=Math.max(12,Math.min(17,w*.085))+"px");const th2=Math.max(56,H-b-g*4-ph-8);P("caTap",R+4,b+g*2,w-8,th2,Math.min(th2*.16,w*.13));P("caCue",R+w*0.18,b+g*2-6,w*0.64,Math.min(40,H*.09),Math.min(18,w*.1));}
   caDraw(ca);}
 const CA_SLIP=["つるん","ころりん","おっとっと"];
 const CA_STAR=f=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5l5.800 11.900 13 1.800-9.500 9.100 2.300 12.900L24 34.500l-11.600 6.200 2.300-12.900-9.500-9.100 13-1.800z" fill="${f?"#ffc928":"#fff"}" stroke="${f?"#a65b22":"#c9b79f"}" stroke-width="3.500" stroke-linejoin="round"/></svg>`;
@@ -1945,19 +2085,174 @@ function caOdShow(){const e=$("caOd");e.innerHTML=CO_ART.say+"<b>"+ca.od+"</b><s
 function caBtn(){const g=ca,T=$("caTap"),c=!$("caCard").hidden,m=c?"nx":"go";if(T.dataset.m!==m){T.dataset.m=m;T.classList.toggle("nx",c);T.innerHTML=c?"<span>つぎへ</span>"+CO_ART.next.replaceAll("#38220F","#fff"):"<img alt='' src='"+CA_PIC.armA+"'><span>おして キャッチ！</span>";T.setAttribute("aria-label",c?"つぎへ":"ここを おして つかまえる");if(!c&&$("s-catch").classList.contains("land"))T.querySelector("span").innerHTML="おして<br>キャッチ！";}
   T.classList.toggle("wait",c?!!g.talk:g.st!=="move");T.classList.toggle("hand",c?!g.talk:g.st==="move"&&g.idle>4);}
 function caMsg(t){const e=$("caMsg");e.innerHTML=t;e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(caMsg.t);caMsg.t=setTimeout(()=>e.classList.remove("on"),1500);}
-function caOpen(){caStop();const S=$("s-catch"),T=$("caTap");$("caCard").hidden=$("caNone").hidden=true;$("caSt").classList.remove("on");$("caMsg").classList.remove("on");
-  if(!$("caArm").firstChild){S.style.setProperty("--bg","url("+CA_PIC.bg+")");S.style.setProperty("--card-img","url("+CO_PIC.card+")");$("caArmF").innerHTML=$("caArm").innerHTML="<img alt='' src='"+CA_PIC.armA+"'><img alt='' src='"+CA_PIC.armB+"'>";
-    $("caIn").insertAdjacentHTML("afterbegin",CA_FIT.pile.map(p=>"<img class='ca-p' alt='' src='"+CA_PIC.cap[p[2]]+"'>").join(""));$("caHk").src=CA_PIC.hako;$("caHome").style.backgroundImage="url("+CO_PIC.home+")";$("caZk").style.backgroundImage="url("+CO_PIC.zukan2+")";Object.values(CA_PIC.nui).forEach(s=>{const i=new Image();i.src=s;caImg[s]=i;});
+let ca3=null,ca3Mod=null,ca3Bound=0;
+function caCan3D(){if(window.__CA_FORCE_2D__)return false;try{const c=document.createElement("canvas");const gl=c.getContext("webgl2")||c.getContext("webgl");if(!gl)return false;const ext=gl.getExtension("WEBGL_lose_context");if(ext)ext.loseContext();return true;}catch(_){return false;}}
+function ca3UI(){
+  const g=ca;if(!g||!g.is3d)return;
+  const st=ca3?ca3.state.st:"ready",card=!$("caCard").hidden;
+  const b=$("ca3Badge"),m=$("ca3StepMsg"),sb=$("ca3Start"),g1=$("ca3G1"),g2=$("ca3G2");
+  const segs=[...$("ca3Prog").children];
+  segs.forEach(e=>e.className="");
+  b.className="";
+  if(card){
+    segs.forEach(e=>e.className="done");
+    b.textContent="ゲット！";b.classList.add("busy");
+    m.textContent="やったね！ つぎへ を おしてね";
+    g1.className="ca3-grp g1 dim";g2.className="ca3-grp g2 dim";
+    sb.className="nx"+(g.talk?" wait":" pulse");
+    sb.innerHTML="<b>つぎへ ▶</b><small>つぎの もんだい</small>";
+    sb.setAttribute("aria-label","つぎへ");
+  }else if(st==="ready"){
+    b.textContent="じゅんびOK";
+    m.textContent="スタートを おして はじめよう！";
+    g1.className="ca3-grp g1 dim";g2.className="ca3-grp g2 dim";
+    sb.className=coN()<CA.COST?"wait":"pulse";
+    sb.innerHTML="<b>スタート</b><small>あそぶ（1まい）</small>";
+    sb.setAttribute("aria-label","スタート");
+  }else if(st==="step1"){
+    segs[0].className="on";
+    b.textContent="STEP 1";b.classList.add("s1");
+    m.textContent="① よこへ ながおし → はなすと きまる";
+    g1.className="ca3-grp g1 act";g2.className="ca3-grp g2 dim";
+    sb.className="wait";
+    sb.innerHTML="<b>よこ いどう</b><small>はなすと きまる</small>";
+  }else if(st==="step2"){
+    segs[0].className="done";segs[1].className="on";
+    b.textContent="STEP 2";b.classList.add("s2");
+    m.textContent="② おくへ ながおし → はなすと きまる";
+    g1.className="ca3-grp g1 dim";g2.className="ca3-grp g2 act";
+    sb.className="wait";
+    sb.innerHTML="<b>おく いどう</b><small>はなすと きまる</small>";
+  }else{
+    segs[0].className="done";segs[1].className="done";segs[2].className="on";
+    b.textContent="キャッチ中";b.classList.add("busy");
+    m.textContent=st==="carry"||st==="open"?"はこんで いるよ！":"つかみに いくよ！";
+    g1.className="ca3-grp g1 dim";g2.className="ca3-grp g2 dim";
+    sb.className="wait";
+    sb.innerHTML="<b>キャッチ中</b><small>まってね</small>";
+  }
+}
+function caLay3D(){
+  const S=$("s-catch"),q=S.getBoundingClientRect(),W=q.width,H=q.height;if(!W||!H||!ca||!ca.is3d)return;
+  const P=(e,x,y,w,h,f)=>{e=typeof e==="string"?$(e):e;const st=e.style;st.left=x+"px";st.top=y+"px";st.width=w+"px";st.height=h+"px";if(f)st.fontSize=f+"px";};
+  const land=W>H*1.12;S.classList.toggle("land",land);
+  if(!land){
+    const pad=8,y=8,bh=46,bw=46;
+    const coinW=Math.min(138,Math.max(106,W*.31)),starW=Math.min(104,Math.max(82,W*.23));
+    P("caHome",pad,y,bw,bh);
+    P("caN",pad+bw+6,y+2,coinW,bh-4,18);
+    P("caS",pad+bw+6+coinW+6,y+2,starW,bh-4,19);
+    P("caOto",W-pad-bh,y+2,bh-2,bh-2);
+    P("caZk",W-pad-bh*2-6,y,bw,bh);
+    const odY=y+bh+6,odH=52;
+    P("caOd",12,odY,W-24,odH,25);
+    $("ca3Wrap").style.paddingTop=(odY+odH+6)+"px";
+  }else{
+    const g=8,lw=192,ch=Math.min(54,H*.14);
+    P("caN",g,g,lw,ch,18);
+    P("caS",g,g*2+ch,lw,ch,20);
+    const oy=g*3+ch*2,oh=H-oy-g;
+    P("caOd",g,oy,lw,oh,Math.min(oh*.32,50));
+    const rw=258,rx=W-rw-g,bh=46;
+    P("caHome",rx,g,bh,bh);
+    P("caZk",rx+bh+8,g,bh,bh);
+    P("caOto",W-g-bh,g,bh,bh);
+    $("ca3Wrap").style.paddingTop=g+"px";
+  }
+  if(ca3)ca3.resize();
+}
+function caBind3D(){
+  if(ca3Bound)return;ca3Bound=1;
+  $("ca3Start").addEventListener("pointerdown",e=>{
+    e.preventDefault();
+    const g=ca;if(!g||!g.is3d||!$("caNone").hidden)return;
+    if(!$("caCard").hidden){caNext();return;}
+    if(!ca3||ca3.state.st!=="ready")return;
+    if(coN()<CA.COST){caDry(g,0);return;}
+    sfx.tap();stopSpeech();
+    const r=coRec();r.c-=CA.COST;store();caNum();
+    ca3.pressStart();ca3UI();
+  });
+  const bindHold=(id,dir)=>{
+    const el=$(id);
+    const dn=e=>{e.preventDefault();if(!ca||!ca.is3d||!ca3||!$("caNone").hidden||!$("caCard").hidden)return;el.classList.add("dn");try{el.setPointerCapture(e.pointerId);}catch(_){}ca3.holdDir(dir,true);};
+    const up=()=>{el.classList.remove("dn");if(ca3)ca3.holdDir(dir,false);};
+    el.addEventListener("pointerdown",dn);el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);el.addEventListener("lostpointercapture",up);
+  };
+  bindHold("ca3L","l");bindHold("ca3R","r");bindHold("ca3U","u");bindHold("ca3D","d");
+  $("ca3Cams").querySelectorAll("button").forEach(bt=>{
+    bt.addEventListener("click",()=>{sfx.tap();if(!ca3)return;if(bt.dataset.cam==="orbit")ca3.toggleOrbit();else ca3.setCam(bt.dataset.cam);});
+  });
+}
+function caInitShared(){
+  if(!$("caArm").firstChild){
+    const S=$("s-catch"),T=$("caTap");
+    S.style.setProperty("--bg","url("+CA_PIC.bg+")");S.style.setProperty("--card-img","url("+CO_PIC.card+")");$("caArmF").innerHTML=$("caArm").innerHTML="<img alt='' src='"+CA_PIC.armA+"'><img alt='' src='"+CA_PIC.armB+"'>";
+    $("caIn").insertAdjacentHTML("afterbegin",CA_FIT.pile.map(p=>"<i class='ca-ps'></i><img class='ca-p' alt='' src='"+CA_PIC.cap[p[2]]+"'>").join(""));$("caHk").src=CA_PIC.hako;$("caHome").style.backgroundImage="url("+CO_PIC.home+")";$("caZk").style.backgroundImage="url("+CO_PIC.zukan2+")";Object.values(CA_PIC.nui).forEach(s=>{const i=new Image();i.src=s;caImg[s]=i;});
     T.addEventListener("pointerdown",e=>{e.preventDefault();caPush();});T.addEventListener("click",e=>{if(e.detail===0)caPush();});
-    const back=()=>{sfx.tap();if(!navBack())go("whack");};$("caHome").onclick=$("caBack2").onclick=back;$("caZk").onclick=()=>{coZu=1;sfx.tap();go("book");guideGoAfter("book");};$("caOto").onclick=()=>{$("soundBtn").onclick();caSnd();};$("caOd").onclick=()=>{if(ca&&ca.st==="move"){ca.idle=0;say(caAsk());}};$("caCard").onclick=()=>caTalk();
-    $("caBack2").innerHTML=CO_ART.back+"もどる";coGoBtns($("caGo"));$("caHm2").appendChild(himariClone());}
-  caSnd();const g=ca={it:Array(CA.N).fill(null),st:"move",i:caStart(),p:0,n:0,x:0,y:0,t:0,idle:0,said:0,miss:0,cur:null,raf:0,u:0,top:0,talk:0,tn:0};if(caRec().s>=CA.STAMP)caStamp(g);
+    const hold=(id,key)=>{const b=$(id);const on=e=>{e.preventDefault();if(!ca||ca.is3d||ca.st!=="move"||!$("caNone").hidden||!$("caCard").hidden)return;ca.hold=ca.hold||{};ca.hold[key]=1;ca.idle=0;b.classList.add("dn");try{b.setPointerCapture(e.pointerId);}catch(_){}};
+      const off=()=>{if(ca&&ca.hold)ca.hold[key]=0;b.classList.remove("dn");};
+      b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);b.addEventListener("pointercancel",off);b.addEventListener("lostpointercapture",off);};
+    hold("caLeft","l");hold("caRight","r");hold("caUp","u");hold("caDown","dn");
+    const back=()=>{sfx.tap();if(!navBack())go("whack");};$("caHome").onclick=$("caBack2").onclick=back;$("caZk").onclick=()=>{coZu=1;sfx.tap();go("book");guideGoAfter("book");};$("caOto").onclick=()=>{$("soundBtn").onclick();caSnd();};$("caOd").onclick=()=>{if(ca){ca.idle=0;say(caAsk());}};$("caCard").onclick=()=>caTalk();
+    $("caBack2").innerHTML=CO_ART.back+"もどる";coGoBtns($("caGo"));$("caHm2").appendChild(himariClone());
+  }
+}
+function caOpen3D(g){
+  const S=$("s-catch");S.classList.add("is3d");g.is3d=true;
+  caBind3D();caSnd();
+  if(caRec().s>=CA.STAMP)caStamp(g);
+  shuffle([...Array(CA.N).keys()]).forEach(i=>caNew(g,i));
+  caOdai(g);caOdShow();caNum();caLay3D();ca3UI();
+  if(coN()<CA.COST)caDry(g,300);
+  const startMod=(mod)=>{
+    if(ca!==g)return;
+    try{
+      if(!ca3){
+        ca3=mod.createCatcher3D($("ca3Canvas"),{
+          getTarget:()=>ca?ca.od:"",
+          onCamChange:(m,auto)=>$("ca3Cams").querySelectorAll("button").forEach(b=>{const orbit=b.dataset.cam==="orbit";b.classList.toggle("on",orbit?!!auto:b.dataset.cam===m);b.classList.toggle("spin",orbit&&!!auto);b.setAttribute("aria-pressed",orbit&&auto?"true":"false");}),
+          onStateChange:st=>{if(ca){ca.st=st==="ready"?"move":st;ca3UI();}},
+          onLock:()=>sfx.tap(),
+          onShut:()=>sfx.pop(),
+          onTake:item=>{if(!ca)return;ca.cur=item;caTake(ca);},
+          onLand:item=>{if(!ca)return;ca.cur=item;sfx.pop();caGot(ca);ca3UI();},
+          onMiss:()=>{const m=coN()>=CA.COST;caMsg("からっぽ！"+(m?"<br>もういちど！":""));say("からっぽ！"+(m?" もういちど！":""));},
+          onWrong:item=>{const m=coN()>=CA.COST,od=ca?ca.od:"";caMsg("「"+item.k+"」だったよ！<br>「"+od+"」を さがそう！");say("それは "+item.k+" だよ。"+od+" を さがそう！");},
+          onBack:()=>{if(ca&&coN()<CA.COST)caDry(ca,400);ca3UI();}
+        });
+      }
+      ca3.syncPrizes(g.it);
+      ca3.resetRound(true);
+      ca3.setCam("orbit");
+      ca3.resize();
+      ca3.start();
+      ca3UI();
+    }catch(_e){
+      S.classList.remove("is3d");g.is3d=false;caOpen2D();
+    }
+  };
+  if(ca3Mod)startMod(ca3Mod);
+  else import("./lib/catcher3d.js").then(m=>{ca3Mod=m;startMod(m);}).catch(()=>{if(ca===g){S.classList.remove("is3d");g.is3d=false;caOpen2D();}});
+}
+function caOpen(){
+  caStop();const S=$("s-catch");$("caCard").hidden=$("caNone").hidden=true;$("caSt").classList.remove("on");$("caMsg").classList.remove("on");
+  caInitShared();
+  if(caCan3D()){
+    const g=ca={it:Array(CA.N).fill(null),st:"ready",is3d:true,i:0,p:0,n:0,x:700,y:0,d:.55,t:0,idle:0,said:0,miss:0,cur:null,raf:0,u:0,top:0,talk:0,tn:0,hold:{}};
+    caOpen3D(g);return;
+  }
+  S.classList.remove("is3d");caOpen2D();
+}
+function caOpen2D(){caStop();const S=$("s-catch"),T=$("caTap");S.classList.remove("is3d");$("caCard").hidden=$("caNone").hidden=true;$("caSt").classList.remove("on");$("caMsg").classList.remove("on");caInitShared();
+
+  caSnd();const g=ca={it:Array(CA.N).fill(null),st:"move",i:caStart(),p:0,n:0,x:700,y:0,d:.55,t:0,idle:0,said:0,miss:0,cur:null,raf:0,u:0,top:0,talk:0,tn:0,hold:{}};if(caRec().s>=CA.STAMP)caStamp(g);
   shuffle([...Array(CA.N).keys()]).forEach(i=>$("caIn").appendChild(caEl(caNew(g,i))));caOdai(g);T.dataset.m="";caOdShow();caNum();caStep(g,0);caLay();caBtn();if(coN()<CA.COST)caDry(g,300);
   let a=performance.now();const lp=n=>{if(ca!==g)return;g.raf=requestAnimationFrame(lp);if(document.hidden){a=n;return;}const dt=Math.min(.05,(n-a)/1000);if(dt<1/70)return;a=n;caTick(g,dt);};g.raf=requestAnimationFrame(lp);}
 function caSnd(){coOto();$("caOto").innerHTML=$("coOto").innerHTML;$("caOto").setAttribute("aria-label",$("coOto").getAttribute("aria-label"));}
-function caStop(){if(!ca)return;const g=ca;ca=null;cancelAnimationFrame(g.raf);clearTimeout(g.dt);clearTimeout(g.nt);clearTimeout(caMsg.t);clearTimeout(g.sq);g.it.forEach(o=>o&&o.e&&o.e.remove());if(caRec().s>=CA.STAMP){save.cat.s=0;addStamp(1);}}
+function caStop(){if(ca3)ca3.stop();if(!ca)return;const g=ca;ca=null;cancelAnimationFrame(g.raf);clearTimeout(g.dt);clearTimeout(g.nt);clearTimeout(caMsg.t);clearTimeout(g.sq);g.it.forEach(o=>o&&o.e&&o.e.remove());if(caRec().s>=CA.STAMP){save.cat.s=0;addStamp(1);}}
 function caTick(g,dt){if(!$("caNone").hidden)return;const was=g.idle;if(g.st==="move")g.idle+=dt;const ev=caStep(g,dt);
-  if(ev==="shut")sfx.pop();else if(ev==="take")caTake(g);else if(ev==="pop")sfx.pop();else if(ev==="slip"){const w=CA_SLIP[Math.floor(Math.random()*CA_SLIP.length)],m=coN()>=CA.COST;caMsg(w+"！"+(m?"<br>もういちど！":""));say(w+"！"+(m?" もういちど！":""));}else if(ev==="back"){if(coN()<CA.COST)caDry(g,500);}else if(ev==="land")caGot(g);
+  if(ev==="shut")sfx.pop();else if(ev==="take")caTake(g);else if(ev==="pop")sfx.pop();else if(ev==="miss"){const m=coN()>=CA.COST;caMsg("からっぽ！"+(m?"<br>もういちど！":""));say("からっぽ！"+(m?" もういちど！":""));if(coN()<CA.COST)caDry(g,500);}else if(ev==="slip"){const w=CA_SLIP[Math.floor(Math.random()*CA_SLIP.length)],m=coN()>=CA.COST;caMsg(w+"！"+(m?"<br>もういちど！":""));say(w+"！"+(m?" もういちど！":""));}else if(ev==="back"){if(coN()<CA.COST)caDry(g,500);}else if(ev==="land")caGot(g);
   if(g.st==="move"&&g.idle>CA.IDLE&&!g.said){g.said=1;guideSay(caAsk()+" したの ボタンを おしてね");}
   caDraw(g);if(ev||(was<=4&&g.idle>4)||g.st!==g.ls){g.ls=g.st;caBtn();}}
 /* 「かに ゲット！」の カード（コインおとしと おなじ わく） */
@@ -1965,15 +2260,17 @@ function caGot(g){const o=g.cur,k=o.k,w=WORDS[k][0],n=[...w].length,rb=[...w+" �
   $("caRb").innerHTML=rb.map((c,i)=>{const d=(i-rm)*rs;return `<span style="transform:translateY(calc(var(--u)*${(d*d/2160).toFixed(1)})) rotate(${(d/19).toFixed(1)}deg)">${c===" "?"&nbsp;":c}</span>`;}).join("");$("caRb").style.setProperty("--rs",rs);
   if(o.nui){$("caPic").innerHTML="<img class='pic-img' alt='' src='"+CA_PIC.nui[k]+"'>";}else setPic($("caPic"),k);$("caBig").textContent="「"+k+"」";$("caWd").innerHTML=wordHTML(k);$("caWd").style.setProperty("--ws",Math.min(104,500/n));
   $("caCard").hidden=false;g.at=performance.now();g.pend=0;if(g.win)caNum(CA.HIT);reward(g.win||o.nui?"big":"small",g.win?"sparkle":"ok",true);caTalk(g.win?"みつけたね！ コイン "+CA.HIT+"まい！":"");}
-function caTalk(add){const g=ca;if(!g||$("caCard").hidden)return;const id=g.talk=++g.tn,end=()=>{if(ca===g&&g.talk===id){g.talk=0;caBtn();}};caBtn();say(quizTalk(g.cur.k)+(add?"。"+add:""),end);setTimeout(end,save.sound?7000:900);}
+function caTalk(add){const g=ca;if(!g||$("caCard").hidden)return;const id=g.talk=++g.tn,end=()=>{if(ca===g&&g.talk===id){g.talk=0;caBtn();ca3UI();}};caBtn();ca3UI();say(quizTalk(g.cur.k)+(add?"。"+add:""),end);setTimeout(end,save.sound?7000:900);}
 function caPush(){const g=ca;if(!g||!$("caNone").hidden)return;if(!$("caCard").hidden){caNext();return;}if(g.st!=="move")return;if(coN()<CA.COST){caDry(g,0);return;}sfx.tap();stopSpeech();/* 1回 1まい */const r=coRec();r.c-=CA.COST;store();caGrab(g);caNum();caBtn();}
 /* カードを とじる → スタンプ（3こ めの 時）→ あたらしい 1こが 上から 来る → つぎの おだい（とって いない 時は おなじ おだい） */
-function caNext(){const g=ca;if(!g||$("caCard").hidden||g.talk||performance.now()-g.at<900)return;sfx.tap();stopSpeech();$("caCard").hidden=true;const o=g.cur,i=o.i;o.e.remove();const q=caNew(g,i,[o.k]);q.in=.5;$("caIn").appendChild(caEl(q));g.cur=null;g.took=0;g.st="wait";g.shut=false;g.idle=0;g.said=0;
+function caNext(){const g=ca;if(!g||$("caCard").hidden||g.talk||performance.now()-g.at<900)return;sfx.tap();stopSpeech();$("caCard").hidden=true;const o=g.cur,i=o.i;
+  if(g.is3d&&ca3){const q=caNew(g,i,[o.k]);ca3.replacePrize(i,q);g.cur=null;g.took=0;g.idle=0;g.said=0;let ms=0;if(caRec().s>=CA.STAMP)ms=caStamp(g);if(g.win){caOdai(g);caOdShow();}else ngSeen(ngTarget(g.od));caNum();ca3.resetRound(true);ca3UI();g.nt=setTimeout(()=>{if(ca!==g)return;if(coN()<CA.COST){caDry(g,300);return;}say(caAsk());},Math.max(420,ms));return;}
+  o.e.remove();const q=caNew(g,i,[o.k]);q.in=.5;$("caIn").appendChild(caEl(q));g.cur=null;g.took=0;g.st="wait";g.shut=false;g.idle=0;g.said=0;
   let ms=0;if(caRec().s>=CA.STAMP)ms=caStamp(g);if(g.win){caOdai(g);caOdShow();}else ngSeen(ngTarget(g.od));/* もういちど こえに 出すので おぼえる */caNum();caBtn();caDraw(g);/* つぎに うごきだす 場所と むきは 毎回 かわる（いつも おなじ 1こばかりに ならない） */g.i=caStart();const go=()=>{if(ca!==g)return;g.st="move";g.t=0;g.p=CA.DW*.2;caBtn();if(coN()<CA.COST){caDry(g,400);return;}say(caAsk());};g.nt=setTimeout(go,Math.max(420,ms));}
 /* おだい 3こで スタンプ。シールが もらえる 時だけ、お祝いが すむまで まつ */
 function caStamp(g){const gift=coStampGift();save.cat.s=0;addStamp(1);sfx.stamp();const e=$("caSt");e.classList.remove("on");void e.offsetWidth;e.classList.add("on");clearTimeout(g.sq);g.sq=setTimeout(()=>e.classList.remove("on"),2000);return gift?3600:1500;}
 function caDry(g,ms){clearTimeout(g.dt);g.dt=setTimeout(()=>{if(ca!==g||coN()>=CA.COST)return;resLock();$("caNone").hidden=false;guideSay("べんきょうすると コインが もらえるよ。どれに する？");},ms);}
-window.addEventListener("resize",()=>{if(ca)requestAnimationFrame(()=>{if(!ca)return;$("caTap").dataset.m="";caLay();caBtn();});});
+window.addEventListener("resize",()=>{if(ca)requestAnimationFrame(()=>{if(!ca)return;if(ca.is3d){caLay3D();ca3UI();return;}$("caTap").dataset.m="";caLay();caBtn();});});
 /* スタンプちょう: コインおとしで あつめた もじの ずかん（入口は もじあそび。ひ53 オーナー「入口は1つだけ」） */
 function buildCoinBook(){const s=$("s-book");if(!$("coZg")){const z=document.createElement("div");z.className="co-zk";z.innerHTML='<h3>もじの ずかん <span id="coZn"></span></h3><div class="co-zg" id="coZg"></div>';s.insertBefore(z,$("verLabel"));}
   const got=coRec().got,g=$("coZg");$("coZn").textContent=KANA.filter(k=>got[k]).length+" / "+KANA.length;g.innerHTML="";
