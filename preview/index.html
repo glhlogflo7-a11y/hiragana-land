@@ -13,8 +13,8 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-55">
-<title>ひらがなランド しさくばん 1218-55</title>
+<meta name="app-version" content="1218-56">
+<title>ひらがなランド しさくばん 1218-56</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1595,7 +1595,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-55";
+const VERSION="1218-56";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -3313,7 +3313,8 @@ function showTraceHint(k){
 }
 /* ===== 1218-55: なぞる の じどう けし・おてほん中の ロック ===== */
 var trManualPending=0,trVoiceTimer=0,trFades=[],trFadeRaf=0;
-function trLocked(){return !!demoState||!!(typeof autoDemoTimer!=="undefined"&&autoDemoTimer)||(!!trManualPending&&trManualPending===guideThenToken);}
+var trRetry=null,trRetryLaunch=false;
+function trLocked(){return !!trRetry||!!demoState||!!(typeof autoDemoTimer!=="undefined"&&autoDemoTimer)||(!!trManualPending&&trManualPending===guideThenToken);}
 function trCue(mode){
  const c=$("trGateCue"),w=$("padwrap");if(!c||!w)return;
  w.classList.toggle("trace-locked",mode==="lock");
@@ -3387,7 +3388,62 @@ function trFadeClear(){
  drawPad();
  trFadeRaf=requestAnimationFrame(tick);
 }
+/* 1218-56: やりなおしは、やさしい ヒント → ふわっと けす → もういちど おてほん */
+function trStartRetry(k,text){
+ trCancelVoice();
+ if(trRetry)clearTimeout(trRetry.timer);
+ const rt={timer:0,start:performance.now(),hintDone:false,cleared:0};
+ trRetry=rt;
+ const valid=()=>trRetry===rt&&current==="trace"&&KANA[trIndex]===k&&!judged;
+ const later=()=>{rt.timer=setTimeout(run,100);};
+ const run=()=>{
+  rt.timer=0;
+  if(!valid()){
+   if(trRetry===rt){trRetry=null;if(!trLocked())trCue("");}
+   return;
+  }
+  const now=performance.now(),elapsed=now-rt.start;
+  if(!rt.spoken){
+   if(!voiceGuideOn()){
+    rt.spoken=true;rt.hintDone=true;
+   }else if(speechIdle()||elapsed>2500){
+    rt.spoken=true;
+    rt.hintAt=now;
+    const done=()=>{rt.hintDone=true;};
+    if(text===lastGuide.t&&Date.now()-lastGuide.at<700)done();
+    else{
+      lastGuide={t:text,at:Date.now()};guideLead=null;
+      say(text,done);
+    }
+   }
+  }
+  if(!rt.cleared&&elapsed>=800){
+   trFadeClear();rt.cleared=now;
+  }
+  if(rt.spoken&&!rt.hintDone&&now-rt.hintAt>1800+text.length*220)rt.hintDone=true;
+  if(rt.cleared&&now-rt.cleared>=400&&rt.hintDone){
+   if(speechIdle()&&rt.spoken){
+     trRetry=null;
+     trFades=[];drawPad();
+     if(hasTraceGuide(k)){trRetryLaunch=true;startTraceDemo();trRetryLaunch=false;}
+     else {$("trMsg").textContent="さあ、なぞってみよう！";trCue("ready");}
+     return;
+   }
+   if(!rt.idleSince)rt.idleSince=now;
+   if(now-rt.idleSince>3000){
+     trRetry=null;trFades=[];drawPad();
+     if(hasTraceGuide(k)){trRetryLaunch=true;startTraceDemo();trRetryLaunch=false;}
+     else {$("trMsg").textContent="さあ、なぞってみよう！";trCue("ready");}
+     return;
+   }
+  }
+  later();
+ };
+ trCue("");
+ rt.timer=setTimeout(run,0);
+}
 function trResetExtras(){
+ if(trRetry){clearTimeout(trRetry.timer);trRetry=null;}
  trPraiseToken++;
  trCancelVoice();trManualPending=0;trFades=[];
  if(trFadeRaf)cancelAnimationFrame(trFadeRaf);
@@ -3416,7 +3472,7 @@ function startTraceDemo(){
  const svg=$("traceOrderSvg");
  if(!svg)return;
  const prevMsg=$("trMsg").textContent;
- const st={cancelled:false,raf:0,timer:0,prevMsg:prevMsg,k:k};
+ const st={cancelled:false,raf:0,timer:0,prevMsg:prevMsg,k:k,retry:trRetryLaunch};
  drawing=null;
  demoState=st;
  trCancelVoice();trCancelPraise();trCue("lock");
@@ -3481,6 +3537,11 @@ function startTraceDemo(){
  }
  function runStep(){
   if(st.cancelled||demoState!==st)return;
+  if(st.retry&&!speechIdle()){
+   if(!st.voiceWait)st.voiceWait=performance.now();
+   if(performance.now()-st.voiceWait<1500){st.timer=setTimeout(runStep,100);return;}
+  }
+  st.voiceWait=0;
   if(stepIdx>=pathNodes.length){finishAll();return;}
   const node=pathNodes[stepIdx];
   const len=parseFloat(node.dataset.len)||100;
@@ -3524,7 +3585,7 @@ function startTraceDemo(){
 let traceHowLeft=false;
 function traceHow(){if(!traceHowLeft||current!=="trace"||drawing||strokes.length||judged||!speechIdle())return;traceHowLeft=false;guideSay("ゆびで なぞって、はなまるの ボタンを おしてね");}
 const trDemoBtn=$("trDemo");
-if(trDemoBtn)trDemoBtn.onclick=()=>{sfx.tap();cancelAutoDemo();
+if(trDemoBtn)trDemoBtn.onclick=()=>{if(trRetry)return;sfx.tap();cancelAutoDemo();
   /* 1218-19 ひ27: 「おてほん みるよ」の あとで はじめる（とちゅうで おすと とめる は いまのまま） */
   if(demoState){cancelGuideThen();trManualPending=0;startTraceDemo();guideSay("とめたよ");return;}
   if(trManualPending)return;
@@ -3732,7 +3793,7 @@ const endStroke=e=>{
       pass=true;
     }else{
       let fontOK=true;try{if(document.fonts&&document.fonts.check)fontOK=document.fonts.check(fontFor(100),k);}catch(_){}
-      if(!easy||!fontOK){const pix=judgeTrace(k,strokes);pass=pix.coverage>=0.55&&pix.outside<=0.35;}
+      if(!easy||!fontOK){const pix=judgeTrace(k,strokes);pass=pix.coverage>=0.45&&pix.outside<=0.45;}
     }
    }catch(_){}
    if(pass){checkTrace(true);return;}
@@ -3741,7 +3802,7 @@ const endStroke=e=>{
     const G=tjGuide(k);
     if(G&&strokes.length>=G.length){
       const easy=judgeTraceEasy(k,strokes);
-      if(easy&&!easy.pass&&easy.reason==="stray"&&easy.lenRatio>=0.5)checkTrace(true);
+      if(easy&&!easy.pass&&easy.stray>0.55&&easy.lenRatio>=0.7)checkTrace(true);
     }
    }catch(_){}
  }
@@ -3766,7 +3827,8 @@ function judgeTrace(k,strokesIn){
    うすい字に ぴったり かさねなくても、かきじゅんの せん（TRACE_GUIDES）の ちかくを せんの むきに そって とおれば なぞれた とする。
    ゆびで 字が かくれて ぜんたいが ずれても、ずれを もどして から みる。てん だけ・みじかい せん・ぐちゃぐちゃ・1かく ぬけは できた に しない */
 /* 1218-23 ひ31（オーナー ぜんぶ①・ふつう）: べつの字の すりぬけを へらす。かいた線の 75%いじょうが かきじゅんの せんに そって いること（UF）・1かくごとに 4わり（MINS 0.3→0.4） */
-const TJ={R:0.06,SD:0.07,COS:0.5,MAXSHIFT:0.08,FOLLOW:0.5,MINS:0.4,STRAY:0.3,LEN:0.3,UF:0.75,UF_W:4,G_FOLLOW:0.85,G_MINS:0.6,G_STRAY:0.12,STEP:0.01};
+/* 1218-56: 4さいの こが すこし ゆれても なぞれた ことに する。かきじゅんと かく むきは これまでどおり とわない */
+const TJ={R:0.07,SD:0.08,COS:0.45,MAXSHIFT:0.09,FOLLOW:0.47,MINS:0.37,STRAY:0.35,LEN:0.28,UF:0.70,UF_W:4,G_FOLLOW:0.85,G_MINS:0.6,G_STRAY:0.12,STEP:0.01};
 /* かいた線の てんの うち、かきじゅんの せん（ずれを もどした あと）の ちかく（R）を おなじ むき（|cos|>=COS、まえ と うしろ UF_W てんで ならす）で とおる わりあい */
 function tjUserFollow(G,strokes,dx,dy){
   const GS=tjSegs(G.map(g=>g.raw),0,0);let tot=0,ok=0;
@@ -3875,7 +3937,7 @@ function checkTrace(auto){
   let fontOK=true;try{if(document.fonts&&document.fonts.check)fontOK=document.fonts.check(fontFor(100),k);}catch(_){}
   let easy=null;try{easy=judgeTraceEasy(k,strokes);}catch(e){easy=null;}
   let pix=null;if(!easy||!fontOK){try{pix=judgeTrace(k,strokes);}catch(e){pix=null;}}
-  const pixPass=!!(pix&&pix.coverage>=0.55&&pix.outside<=0.35),pixGreat=!!(pix&&pix.coverage>=0.75&&pix.outside<=0.2);
+  const pixPass=!!(pix&&pix.coverage>=0.45&&pix.outside<=0.45),pixGreat=!!(pix&&pix.coverage>=0.75&&pix.outside<=0.2);
   const pass=(easy&&easy.pass)||pixPass;
   const great=pass&&((easy&&easy.great)||pixGreat);
   const r=Object.assign({},easy||{},pix?{coverage:pix.coverage,outside:pix.outside,ink:pix.ink}:{},{pass,great,fontOK,mode:easy?"easy":"pixel"});
@@ -3894,17 +3956,16 @@ function checkTrace(auto){
     $("trCount").textContent=trCountText();
   }else{
     sfx.ng();noteMiss(k);$("trCount").textContent=trCountText();$("trCount").classList.toggle("is-weak",!!traceWeak||isWeak(k));
-    const why=easy?easy.reason:(pix&&pix.coverage>=0.55?"stray":"short");
+    const why=easy?easy.reason:(pix&&pix.coverage>=0.45?"stray":"short");
     $("trMsg").textContent=why==="missing1"?"あと ひとつ せんが あるよ":why==="stray"?"はみだしちゃったね。もういちど！":"もうすこし うすい もじを なぞってみよう";
     const retryText=$("trMsg").textContent.replace("。"," ");
-    trFadeClear();
-    trQueueVoice(retryText,true,()=>!judged&&!trLocked()&&KANA[trIndex]===k);
+    trStartRetry(k,retryText);
   }
   window.__lastJudge=r;
 }
 $("trCheck").onclick=()=>{if(trLocked())return;cancelAutoDemo();cancelGuideThen();checkTrace();};
 $("trClear").onclick=()=>{if(trLocked())return;trCancelPraise();sfx.tap();cancelAutoDemo();cancelGuideThen();guideSay("けしたよ");strokes=[];judged=false;$("trResult").className="result";$("trMsg").textContent="";resetRainbowHue();clearSparks();stopTraceDemo(true);showTraceHint(KANA[trIndex]);drawPad();};
-$("trSay").onclick=()=>say(kanaTalk(KANA[trIndex]));
+$("trSay").onclick=()=>{if(trRetry||(demoState&&demoState.retry))return;say(kanaTalk(KANA[trIndex]));};
 /* 1218-17 オーナー お①: おてほん ちゅうに カードを おしたら おてほんを とめて ことばを よむ */
 /* じどう おてほんを まって いる あいだに カードを おしたら、よみなおして から おてほん */
 $("trWord").onclick=()=>{if(trLocked())return;const pend=!!autoDemoTimer;cancelAutoDemo();if(demoState)stopTraceDemo(false);sayWord(KANA[trIndex],pend);};
@@ -4935,7 +4996,7 @@ function fitWhack(){try{const f=$("wField");if(!f||!f.offsetParent)return;f.clas
 }catch(e){}}
 window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==="whack")fitWhack();});
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-55">しさくばん 1218-55</div>
+<div id="previewBadge" aria-label="しさくばん 1218-56">しさくばん 1218-56</div>
 <style>
 #previewBadge{position:fixed;z-index:2147483647;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
 </style>
