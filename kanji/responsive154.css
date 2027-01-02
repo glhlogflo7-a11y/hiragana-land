@@ -1,0 +1,43 @@
+/* Art approved for 1.5.4: every fitted part uses the same full transparent frame. */
+.wardrobe-avatar.fit154{aspect-ratio:3/4;width:min(100cqw,75cqh);height:min(133.333cqw,100cqh);background:transparent;overflow:visible;border-radius:0;flex:none;isolation:isolate}
+.fit154 .fit154-part,.pet-fit154 .fit154-part{position:absolute;inset:0;width:100%;height:100%;max-width:none;max-height:none;object-fit:fill;pointer-events:none}
+.wardrobe-shop .avatar-slot>.fit154{transform:none;max-width:100%;height:min(133.333cqw,100cqh)}
+.custom-dressed.battle-portrait .fit154{width:min(100cqw,75cqh);height:min(133.333cqw,100cqh)}
+.pet-fit154{background:transparent}
+.pet-fit154 .fit154-part{object-fit:contain}
+@media (orientation:portrait) and (max-width:760px){
+ .wardrobe-shop .outfit-preview{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+}
+
+/* 1.5.5: hint removes one wrong choice; the undressed girl uses the same fitted art in battle. */
+.AnswerBtn.hint-cut{opacity:.28;filter:grayscale(1);text-decoration:line-through;box-shadow:none}
+.custom-dressed.battle-portrait .fit154{transform:scale(1.2);transform-origin:50% 93%}
+.custom-dressed.battle-portrait .fit154.has-hat{transform:scale(1.06)}
+
+/* 1.5.5-r2 */
+.settings-row>span,.settings-buttons .action,.settings-buttons .primary{word-break:keep-all;overflow-wrap:normal;line-break:strict}
+.settings-row .switch{align-self:center;margin:0}
+@media (orientation:portrait){.settings-panel{row-gap:2px!important}.settings-row{min-height:46px!important;padding-top:1px;padding-bottom:1px}}
+@media (orientation:landscape) and (max-height:550px){
+ .settings-panel{column-gap:14px!important;row-gap:3px!important}
+ .settings-row{min-height:30px!important;padding-top:0;padding-bottom:0}
+ .settings-row .switch{min-height:30px!important;height:30px;padding-top:0;padding-bottom:0;line-height:1}
+ .settings-buttons .action,.settings-buttons .primary{min-height:36px!important;padding-top:2px;padding-bottom:2px}
+}
+.big-kanji,.dict-card .kk,.lesson-kanji,.AnswerBtn.kanji-option,.pieces{font-family:"Noto Sans JP","Noto Sans CJK JP","Hiragino Sans","Yu Gothic",Meiryo,sans-serif;font-weight:700}
+.dict-card .kk,.lesson-kanji{line-height:1.2}
+.big-kanji .q-okuri{font-size:.58em;margin-left:.04em}
+.big-kanji .q-main{font-size:1.12em}
+.nature-svg{width:1.6em;height:1.6em;vertical-align:middle;display:inline-block}
+.picture .nature-svg{width:1.5em;height:1.5em}
+.here-marker{display:inline-block;background:#e8453c;color:#fff;border-radius:999px;padding:1px 7px;font-size:calc(clamp(10px,1.8dvh,13px)*var(--f,1));font-weight:900;white-space:nowrap;line-height:1.3;box-shadow:0 2px #a3261f}
+.pet-kinds .action:disabled{opacity:1;color:#4f6b45;background:#f4efe3}
+.petcare-actions button:disabled{opacity:1;color:#6b6247;background:#f3eee2;box-shadow:none}
+.petcare-actions{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.petcare-actions .primary{grid-column:1/-1!important}
+.play-panel .feedback.good{flex-direction:column;gap:2px;word-break:keep-all;line-break:strict}
+.play-panel .feedback{word-break:keep-all;line-break:strict}
+.lesson-block.readings p{word-break:keep-all;line-break:strict}
+
+.settings-buttons .action{white-space:nowrap;font-size:calc(clamp(11px,3.1vw,15px)*var(--f,1))}
+@media (max-width:380px){.settings-buttons .action{padding-left:4px;padding-right:4px}}

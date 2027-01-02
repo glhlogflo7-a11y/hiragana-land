@@ -1,0 +1,9 @@
+KanjiVG — © Ulrich Apel and contributors; release r20260714.
+Source: https://kanjivg.tagaini.net/
+License: CC BY-SA 3.0 https://creativecommons.org/licenses/by-sa/3.0/
+strokes-vg.js is derived from ordered SVG paths, sampled and normalized to 100x100.
+KANJIDIC2 — Electronic Dictionary Research and Development Group.
+Source: https://www.edrdg.org/wiki/KANJIDIC_Project.html
+License: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/
+readings.js contains selected Japanese on/kun readings and stroke counts.
+These independent data files retain their respective licenses.

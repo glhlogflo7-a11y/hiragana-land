@@ -1,0 +1,45 @@
+/* 1.5.2: two large, easily found adventure entrances; visible steps and rewards. */
+.modes{grid-template-rows:repeat(4,minmax(0,1fr))}
+.adventure-primary{--light:#39c9b4;--color:#087e79;--deep:#09635d;background:linear-gradient(100deg,#08766ae6,#168b83c4),url('assets/150/scene-00.webp?v=1.5.5-r2') center/cover}
+.mission-primary{--light:#faac37;--color:#dd6d20;--deep:#a34815;background:linear-gradient(100deg,#b75c14e8,#ef9a2dcc),url('assets/150/scene-03.webp?v=1.5.5-r2') center/cover}
+.mission-badge{position:absolute;right:3px;top:3px;min-width:20px;height:20px;padding:0 4px;display:grid;place-items:center;border:2px solid white;background:#c72166;color:white;border-radius:99px;font-size:12px;line-height:1}
+.feature-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+.feature-nav .feature-btn:nth-child(1){background:#ffede0}
+.feature-nav .feature-btn:nth-child(2){background:#fce6f6}
+.feature-nav .feature-btn{flex-direction:row;min-height:var(--touch-size)}
+.map-instruction{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff1b8;border:2px solid #e6bb55;border-radius:12px;padding:4px 7px;flex:0 0 auto;font-size:calc(clamp(12px,2.5dvh,18px)*var(--f));color:#715019}
+.map-instruction .action{min-height:28px;padding:2px 7px;flex:none}
+.map-node.next-stage{border:3px solid #ffcf37;box-shadow:0 4px #b87c13,0 0 0 3px #fff2a0,0 0 12px #ffd23d;background:linear-gradient(#fff7bb,#ffcf68)}
+.map-node .stage-reward{font-size:calc(clamp(10px,1.9dvh,14px)*var(--f));font-weight:900;white-space:nowrap}
+.map-node.locked .stage-reward{opacity:.8}
+.mission-head{font-size:calc(clamp(11px,2.25dvh,17px)*var(--f))}
+.mission-head b{font-size:.88em;color:#976014;text-wrap:balance}
+.mission-card{grid-template-rows:auto auto auto;gap:5px;position:relative}
+.mission-card>.claim-btn{grid-column:2;grid-row:1/4;min-width:0}
+.mission-card>.mission-reward{grid-column:1;grid-row:3;justify-self:start;font-weight:850;font-size:calc(clamp(11px,2.1dvh,15px)*var(--f));color:#83551c}
+.mission-card .mission-label{font-size:calc(clamp(12px,2.35dvh,17px)*var(--f))}
+.mission-card .mission-label strong{text-align:left;line-height:1.15}
+.mission-card .mission-start{background:#e1f3d5;border-color:#88b96e;color:#365e2e;box-shadow:0 3px #75a76a}
+.mission-card.mission-ready{background:#fff2b7;border-color:#f5bc32}
+.mission-card.claimed{background:#e8f7df;border-color:#9fc98c}
+.mission-card .claim-ready{background:#ffce62;border-color:#e7a72a}
+.extra-panel{position:relative}
+.pen-toolbar{display:grid;grid-template-columns:1.35fr 1.1fr 1.15fr auto;gap:4px;align-items:center}
+.pen-toolbar>label{display:none}
+.pen-toolbar select{width:100%;font-size:calc(clamp(10px,1.8dvh,13px)*var(--f));padding:3px}
+.pen-toolbar .trace-undo{max-width:100%;width:100%;font-size:calc(clamp(10px,1.8dvh,13px)*var(--f));line-height:1.1}
+.pen-toolbar .trace-guide{min-height:28px;padding:3px 7px;font-size:calc(14px*var(--f))}
+.fitted-avatar{background:transparent}
+.fitted-avatar:before{content:"";position:absolute;bottom:7%;left:37%;width:38%;height:6%;background:radial-gradient(ellipse,#593f385c,transparent 72%);z-index:0}
+.fitted-avatar .backpack-behind img{left:33%;top:34%;width:24%;height:29%;transform:rotate(-10deg)}
+.bag-straps{position:absolute;inset:0;z-index:3;pointer-events:none}
+.bag-straps i{position:absolute;background:linear-gradient(90deg,#573b352e,var(--bag-color) 35%,var(--bag-color) 74%,#fff5);border-radius:8px;box-shadow:inset 1px 0 #fff5,0 1px 1px #3b2b3b40}
+.backpack-strap i{left:52.3%;top:37.1%;width:2.4%;height:12%;transform:rotate(-12deg);transform-origin:top center}
+.pouch-strap i{left:62%;top:38%;width:1.65%;height:24%;transform:rotate(26deg);transform-origin:top center;background:linear-gradient(90deg,#ba4274,#ff82b4,#c94a78)}
+.fitted-avatar .pouch-front img{left:49%;top:56%;width:18%;height:19%;transform:rotate(-10deg)}
+.fitted-avatar .wear-hat .wear-prop{left:39%;top:-2.5%;width:31%;height:23%;transform:rotate(-12deg)}
+.fitted-avatar .wear-strawhat .wear-prop{left:39%;top:0%;width:31%;height:18%;transform:rotate(-12deg)}
+@media(max-height:560px) and (orientation:portrait){.play-side .modes{gap:5px}.play-side .mode span.desc{display:none}.feature-nav .feature-btn{min-height:27px}.map-node{gap:2px;padding:4px 3px}.map-node .map-stars{font-size:calc(11px*var(--f))}.map-instruction{padding:2px 5px}.mission-card{gap:3px}.mission-card .claim-btn{min-height:30px;padding:3px}.mission-head b{font-size:.8em}}
+@media(orientation:landscape) and (max-height:500px){.modes{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}.play-side .mode{padding-left:4px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0}.play-side .mode .em{position:static;transform:none;font-size:calc(16px*var(--f));line-height:1}.play-side .mode strong{font-size:calc(14px*var(--f));line-height:1.15}.play-side .mode span.desc{display:none}.mission-card{grid-template-rows:auto auto auto auto}.mission-card>.claim-btn{grid-column:1;grid-row:4;min-height:26px}.map-node{gap:2px}.map-node .map-stars{font-size:calc(11px*var(--f))}}
+@media(max-width:340px){.mission-primary strong{font-size:calc(13px*var(--f))}.pen-toolbar .trace-undo{font-size:calc(10px*var(--f))}.pen-toolbar select{padding:2px}.pen-toolbar .trace-guide{padding:2px 4px}}
+html.layout-flow .play-side .modes{grid-template-rows:none;grid-auto-rows:minmax(64px,auto)}

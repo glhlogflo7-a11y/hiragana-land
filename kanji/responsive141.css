@@ -1,0 +1,69 @@
+/* Ver.1.4.1: full art, separate HP, real back navigation and viewport fit. */
+.topbar .brand-icon{flex-shrink:0}
+.top-actions .back-btn,.top-actions .home-btn{display:flex;align-items:center;justify-content:center;gap:3px;min-height:48px;padding:5px 9px;font-size:calc(clamp(12px,2.5dvh,17px)*var(--font-compensation,1)*var(--platform-font-scale,1));line-height:1.15}
+.top-actions .home-btn{min-width:76px;background:#fff2c8;border-color:#fff}
+.top-actions .home-btn>span:first-child,.top-actions .back-btn>span:first-child{font-size:calc(22px*var(--font-compensation,1)*var(--platform-font-scale,1))}
+.topbar .home-label{display:inline}
+.topbar .nav-label,.topbar .home-label{white-space:nowrap}
+.topbar .smallbrand{flex-shrink:1}
+.battle-scene,.mode-battle .battle-scene{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:4px;height:clamp(96px,27dvh,240px);padding:5px 7px;overflow:visible}
+.battle-hp{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;color:#824026;font-size:calc(clamp(11px,2dvh,15px)*var(--font-compensation,1)*var(--platform-font-scale,1));line-height:1.2;font-weight:900}
+.battle-hp span{white-space:nowrap}
+.battle-hp progress{width:min(34%,150px);min-width:25px;height:9px;accent-color:#df7352;}
+.battle-stage{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);flex:1 1 0;min-height:0;gap:5px;align-items:stretch;justify-items:stretch}
+.battle-stage .battle-portrait{display:grid;place-items:center;min-width:0;min-height:0;position:relative;overflow:visible;container-type:size}
+.battle-stage .battle-sprite{display:block;width:100%;height:100%;max-width:min(100cqw,100cqh);max-height:100%;object-fit:contain;border-radius:9px;user-select:none}
+.battle-stage .battle-spark{align-self:center;font-size:calc(clamp(17px,4.5dvh,38px)*var(--font-compensation,1)*var(--platform-font-scale,1))}
+.battle-portrait.hit .battle-sprite{animation:hit .45s}
+.install-panel{justify-content:space-evenly;overflow:auto}
+.install-lead{display:flex;align-items:center;gap:12px}
+.install-lead img{width:clamp(48px,12dvh,92px);height:auto;border-radius:15px}
+.install-lead h2{font-size:calc(clamp(15px,3dvh,22px)*var(--font-compensation,1)*var(--platform-font-scale,1));margin:0;color:#356d45}
+.install-panel p{font-size:calc(clamp(12px,2.1dvh,16px)*var(--font-compensation,1)*var(--platform-font-scale,1));line-height:1.4;margin:4px 0}
+.install-steps{padding:8px;background:#eef7e2;border-radius:12px;color:#426442}
+.install-steps b{font-size:calc(clamp(13px,2.3dvh,17px)*var(--font-compensation,1)*var(--platform-font-scale,1))}
+.install-ok{color:#238a45}
+#app {padding-top:max(clamp(7px,1.5dvh,14px),env(safe-area-inset-top));padding-left:max(clamp(10px,3vw,34px),env(safe-area-inset-left));padding-right:max(clamp(10px,3vw,34px),env(safe-area-inset-right))}
+@media(max-width:500px){
+ .in-game-nav .brand{gap:3px}
+ .in-game-nav .brand-icon{width:31px;height:31px}
+ .in-game-nav .smallbrand{font-size:calc(12px*var(--font-compensation,1)*var(--platform-font-scale,1))}
+ .in-game-nav .smallbrand b{font-size:calc(13px*var(--font-compensation,1)*var(--platform-font-scale,1))}
+ .in-game-nav .top-actions{gap:4px}
+ .in-game-nav .gem-count{padding:4px 5px;font-size:calc(12px*var(--font-compensation,1)*var(--platform-font-scale,1))}
+ .in-game-nav .top-actions .small-btn{padding:3px 5px}
+ .in-game-nav .top-actions .home-btn,.in-game-nav .top-actions .back-btn{flex-direction:column;gap:1px;min-height:46px;font-size:calc(11px*var(--font-compensation,1)*var(--platform-font-scale,1))}
+ .in-game-nav .top-actions .home-btn{min-width:55px}
+ .in-game-nav .top-actions .back-btn{min-width:43px}
+}
+@media(max-width:340px){.in-game-nav .brand-icon{display:none}.in-game-nav .topbar{gap:3px}.in-game-nav .top-actions{gap:3px}}
+@media(max-height:610px) and (orientation:portrait){.battle-scene,.mode-battle .battle-scene{height:clamp(82px,23dvh,140px)}}
+@media(orientation:landscape) and (max-height:550px){
+ .topbar .top-actions .home-btn,.topbar .top-actions .back-btn{min-height:42px}
+ .mode-battle>.battle-scene{display:flex;grid-column:1;grid-row:2;align-self:stretch;height:100%;min-height:0;padding:3px}
+ .battle-stage{gap:2px}
+ .battle-hp{flex-wrap:wrap;gap:1px}
+ .battle-hp progress{width:70%;height:5px}
+ .battle-stage .battle-spark{font-size:16px}
+ .game-panel.play-panel.mode-battle{grid-template-columns:minmax(0,1.4fr) minmax(0,1.1fr) minmax(0,1.5fr)}
+ .mode-battle>.question-display{grid-column:2}
+ .mode-battle>.answers{grid-column:3}
+ .install-panel{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px!important;align-items:center}
+ .install-steps{grid-column:2;grid-row:1/4}
+}
+html.layout-flow .mode-battle .battle-scene{height:clamp(120px,30dvh,240px)}
+html.layout-flow .install-panel{display:flex!important}
+@media(max-width:340px) and (max-height:490px){
+ .audio-panel .sound-levels{gap:3px}
+ .audio-panel .sound-level{padding:3px 5px;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:3px;font-size:calc(11px*var(--f))}
+ .audio-panel .sound-level span{white-space:nowrap}
+ .audio-panel .music-list{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:4px}
+ .audio-panel .music-list .action{min-height:32px;padding:2px;font-size:calc(10px*var(--f))}
+ .audio-panel .actions>*{min-height:32px;padding:3px 6px}
+}
+@media(min-width:1100px){
+ .hero-left{height:auto;min-height:0}
+ .hero-copy{padding-top:16px}
+ .hero-speech{bottom:12px}
+}
+@media(min-width:1100px){.hero-title{line-height:1.35;padding-bottom:3px}}

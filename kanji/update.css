@@ -1,0 +1,15 @@
+/* Ver.1.4.1: compact, child-friendly update status and progress panel. */
+.footer .update-link{font:inherit;color:inherit;background:transparent;border:0;box-shadow:none;padding:0;min-height:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer;line-height:inherit}
+.footer .update-link:focus-visible{outline:2px solid #2079be;outline-offset:2px}
+.update-panel{display:flex;flex-direction:column;justify-content:space-between;gap:10px;text-align:center}
+.update-card{display:grid;justify-items:center;gap:8px;background:linear-gradient(145deg,#e0f7e3,#f2ffdc);border:2px solid #9fcb91;padding:clamp(10px,2.6dvh,20px);border-radius:18px;color:#356943}
+.update-card strong{font-size:calc(clamp(18px,4dvh,29px)*var(--f))}
+.update-card p,.update-explain p{font-size:calc(clamp(13px,2.6dvh,18px)*var(--f));line-height:1.45;overflow-wrap:anywhere}
+.update-card progress{width:100%;height:14px;accent-color:#4eaa64}
+.update-flower{font-size:calc(clamp(34px,8dvh,65px)*var(--f));line-height:1.05}
+.update-explain{background:#fff5d8;border-radius:15px;padding:10px 12px;text-align:left;line-height:1.35;display:grid;gap:6px}
+.update-actions{display:flex;gap:8px;flex:0 0 auto}
+.update-actions button{flex:1;min-width:0;white-space:normal}
+@media (orientation:landscape) and (max-height:550px){.update-panel{display:grid!important;grid-template-columns:1fr 1fr;min-height:0}.update-card,.update-explain{align-content:center}.update-actions{grid-column:1/-1}.update-flower{display:none}}
+
+.update-panel [hidden]{display:none!important}

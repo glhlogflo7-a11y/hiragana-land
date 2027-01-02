@@ -1,0 +1,15 @@
+/* Rewards and feedback stay within the existing fitted panels. */
+.reward-line{display:flex;align-items:center;justify-content:center;gap:.45em;flex-wrap:wrap;line-height:1.12;margin-top:3px;font-size:.9em}
+.reward-amount,.reward-total{display:inline-block;color:#94520a;background:#fff8d5;border:2px solid #eac34b;border-radius:12px;padding:.14em .4em;font-weight:900;white-space:nowrap;font-size:1.42em}
+.reward-line span{color:#3b6541;font-weight:800}
+.pet-milestone{display:block;color:#6b4698;font-size:.84em;padding-top:2px}
+.result{position:relative}.result .reward-total{display:block;width:fit-content;margin:0 auto 3px;font-size:1.8em;line-height:1.1}
+.result .medal{line-height:1.15}
+.gem-flight{position:fixed;z-index:100;pointer-events:none;font-size:28px;line-height:1;animation:gemFly .85s cubic-bezier(.33,.1,.45,1) both}
+@keyframes gemFly{0%{transform:translate(-50%,-50%) scale(.75);opacity:0}16%{opacity:1;transform:translate(-50%,-50%) scale(1.25)}85%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.45)}}
+.magic-hit .battle-spark{animation:magicFlash .7s ease-out both}.magic-hit .battle-portrait.hit{animation:monsterShake .55s ease-out both}.monster-down .battle-portrait.hit{animation:monsterDown .8s ease-out both;opacity:.52}
+@keyframes magicFlash{0%{transform:scale(.7);filter:brightness(1)}40%{transform:scale(1.6);filter:brightness(1.5) drop-shadow(0 0 9px #f9c747)}100%{transform:scale(1);filter:none}}
+@keyframes monsterShake{0%,100%{transform:translateX(0)}25%{transform:translateX(4px)}50%{transform:translateX(-4px)}75%{transform:translateX(2px)}}
+@keyframes monsterDown{0%{opacity:1;transform:scale(1)}100%{opacity:.52;transform:scale(.88)}}
+@media(prefers-reduced-motion:reduce){.magic-hit .battle-spark,.magic-hit .battle-portrait.hit,.monster-down .battle-portrait.hit{animation:none}.gem-flight{display:none}}
+@media(max-height:490px){.reward-line{gap:.22em;margin-top:1px}.reward-amount{padding:0 .22em;font-size:1.18em}.result .reward-total{font-size:1.5em}}

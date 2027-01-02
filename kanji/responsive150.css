@@ -1,0 +1,57 @@
+/* 1.5.0: modular fitted transparent character art, new environments and learning feedback. */
+.fitted-avatar{background:radial-gradient(ellipse at 50% 88%,#c8ad9e80,transparent 25%),transparent;overflow:hidden;isolation:isolate}
+.fitted-avatar .wardrobe-base{z-index:2;filter:drop-shadow(0 2px 2px #42293240);border-radius:0}
+.fitted-avatar .wear150{z-index:3}
+.fitted-avatar .wear150 img{filter:drop-shadow(0 1px 1px #412c2144);object-fit:contain}
+.fitted-avatar .wear-hair .wear-prop{left:40.5%;top:11%;width:16%;height:17%;transform:rotate(-13deg)}
+.fitted-avatar .wear-headband .wear-prop{left:42%;top:7%;width:26%;height:20%;transform:rotate(-9deg)}
+.fitted-avatar .wear-hat .wear-prop{left:37%;top:-1%;width:36%;height:28%;transform:rotate(-10deg);filter:drop-shadow(0 2px 1px #34232170)}
+.fitted-avatar .wear-strawhat .wear-prop{left:39%;top:1%;width:33%;height:20%;transform:rotate(-11deg)}
+.fitted-avatar .backpack-behind{z-index:1}
+.fitted-avatar .backpack-behind img{left:29%;top:42%;width:29%;height:29%;transform:rotate(-12deg)}
+.fitted-avatar .pouch-front img{left:55%;top:36%;width:19%;height:29%;transform:rotate(13deg)}
+.fitted-avatar .wear-socks,.fitted-avatar .wear-shoes{z-index:3}
+.fitted-avatar .wear-socks i{clip-path:polygon(45% 73%,51.5% 76%,48.7% 82%,43% 80%);opacity:.9;mix-blend-mode:multiply}
+.fitted-avatar .wear-socks b{clip-path:polygon(59% 77%,65% 77%,65.3% 83%,58.6% 82%);opacity:.9;mix-blend-mode:multiply}
+.fitted-avatar .wear-ribbonsocks em{left:60%;top:78%;width:4%;height:2%}
+.fitted-avatar .wear-shoes i{clip-path:polygon(42% 75%,46% 78%,51% 80%,51% 85%,49% 89%,45% 91%,40% 88%,39% 84%,39% 80%);mix-blend-mode:color}
+.fitted-avatar .wear-shoes b{clip-path:polygon(58% 81%,65% 81%,69% 84%,73% 86%,73% 89%,69% 90%,62% 90%,58% 89%,57% 86%);mix-blend-mode:color}
+.fitted-avatar .wear-boots em{left:58%;top:77%;width:7%;height:9%;border-radius:8% 8% 25% 25%;background:linear-gradient(90deg,#ca9015,#f9e49b,#d8a52d);box-shadow:inset 0 1px #a37926;opacity:.9}
+.fitted-avatar .wear-sandals em{left:63%;top:85%;width:6%;height:2%;background:#b17de0;transform:rotate(-9deg);box-shadow:none}
+.wardrobe-shop .outfit-preview{background:linear-gradient(105deg,#fff2de44,#fff7e9ee 74%),url('assets/150/scene-04.webp?v=1.5.5-r2') center/cover;border:2px solid #e5b88f}
+.wardrobe-shop .avatar-slot{background:transparent;overflow:hidden}
+.wardrobe-shop .shop-caption,.wardrobe-shop .shop-caption-note{overflow-wrap:normal;word-break:keep-all;line-break:strict;line-height:1.18}
+.wardrobe-shop .shop-caption-note{font-size:calc(clamp(12px,2.1dvh,16px)*var(--f));white-space:nowrap}
+.wardrobe-shop .shop-caption{font-size:calc(clamp(12px,2.15dvh,16px)*var(--f));text-wrap:balance}
+.wardrobe-shop .shop-item strong{word-break:keep-all;overflow-wrap:normal;text-wrap:balance}
+.wardrobe-shop .shop-heading b{font-size:.8em}
+.map-scene .map150{width:100%;height:100%;object-fit:cover;filter:saturate(1.05)}
+.chapter150{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:4px;align-items:center}
+.chapter150 .action{font-size:calc(clamp(10px,1.8dvh,14px)*var(--f));padding:3px;min-width:0}
+.chapter150 b{font-size:calc(clamp(10px,1.8dvh,14px)*var(--f));white-space:nowrap}
+.map-node.node-7,.map-node.node-11{background:linear-gradient(#fff2ca,#dacabf);border-color:#fbb365}
+.scenic-battle.terrain-0{background:linear-gradient(#f0ffda50,#ecffd888),url('assets/150/scene-00.webp?v=1.5.5-r2') center/cover}
+.scenic-battle.terrain-1{background:linear-gradient(#e7faff44,#bceefbb0),url('assets/150/scene-01.webp?v=1.5.5-r2') center/cover}
+.scenic-battle.terrain-2{background:linear-gradient(#e7eeff44,#c2ddff80),url('assets/150/scene-02.webp?v=1.5.5-r2') center/cover}
+.scenic-battle.terrain-3{background:linear-gradient(#fff0eb44,#fde7bb80),url('assets/150/scene-03.webp?v=1.5.5-r2') center/cover}
+.scenic-battle .battle-hp span{font-size:calc(clamp(10px,2dvh,16px)*var(--f));text-wrap:balance}
+.battle-stage{position:relative}
+.battle-spark{z-index:4}
+.scenic-battle .battle-portrait.hit{animation:foe150 .58s ease-out}
+.special-magic .battle-spark{animation:supermagic150 .7s ease-out;text-shadow:0 0 10px #ffde6f,0 0 21px #fff}
+.special-magic .battle-stage:after{content:"";position:absolute;pointer-events:none;z-index:3;inset:8% 10%;border-radius:50%;border:5px solid #ffe69d;box-shadow:0 0 16px #ffe9a0,inset 0 0 16px #f3fafa;animation:ring150 .8s ease-out both}
+.boss-phase{filter:drop-shadow(0 0 5px #ffe88b)}
+.monster-down .battle-portrait:last-child{animation:down150 .65s ease-out both}
+@keyframes supermagic150{0%{transform:scale(.3)}55%{transform:scale(1.8) rotate(-15deg)}100%{transform:scale(1)}}
+@keyframes ring150{0%{transform:scale(.2);opacity:.9}100%{transform:scale(1.12);opacity:0}}
+@keyframes foe150{0%,100%{transform:translateX(0)}35%{transform:translateX(5%) rotate(2deg)}70%{transform:translateX(-3%)}}
+@keyframes down150{to{transform:scale(.88) translateY(4%);opacity:.55}}
+.trace-undo{min-height:24px!important;max-width:55%;font-size:calc(clamp(10px,1.65dvh,13px)*var(--f));padding:3px 5px!important}
+.pen-toolbar{gap:4px;flex-wrap:wrap}
+.petcare-actions{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.petcare-actions .primary{grid-column:span 2}
+.petcare-actions button{min-width:0;min-height:26px;padding:4px;line-height:1.15;font-size:calc(clamp(10px,2dvh,15px)*var(--f))}
+.petcare-actions button:last-child{grid-column:auto}
+@media(max-height:530px){.chapter150 .action,.petcare-actions button,.trace-undo{font-size:calc(10px*var(--f));min-height:23px!important}}
+@media(prefers-reduced-motion:reduce){.special-magic .battle-stage:after,.special-magic .battle-spark,.scenic-battle .battle-portrait.hit,.monster-down .battle-portrait:last-child{animation:none}}
+.fitted-avatar .wear-hair.hat-compatible img{left:36.5%;top:17.5%;width:13%;height:14%}

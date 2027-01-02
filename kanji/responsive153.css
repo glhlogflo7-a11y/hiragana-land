@@ -1,0 +1,13 @@
+/* 1.5.3 — perspective-correct accessory layers. All transforms share the original 512px character frame. */
+.fit153 .fitted153{position:absolute;pointer-events:none;object-fit:fill;max-width:none;max-height:none;filter:none}
+.fit153 .pack153{left:40.1%;top:37.9%;width:21.7%;height:21.7%;z-index:1;transform:rotate(-5deg)}
+.fit153 .strap153{left:51.6%;top:36.4%;width:6.5%;height:13.9%;z-index:3;transform:rotate(-9deg);transform-origin:50% 10%}
+.fit153 .pouch153{left:45.8%;top:35.8%;width:21.3%;height:27.8%;z-index:3}
+.fit153 .hat153{left:34.9%;z-index:6;width:40.1%}
+.fit153 .hat153-magichat{top:0%;height:24.6%}
+.fit153 .hat153-strawhat{top:4%;height:20.7%}
+.fit153 .wear-hair.hat-compatible img{left:40.2%;top:17.2%;width:12.8%;height:12.8%}
+.wardrobe-shop .avatar-slot>.fit153{transform:translate(-8%,2%) scale(1.06);transform-origin:center}
+@media (orientation:portrait) and (max-width:760px) {
+ .wardrobe-shop .outfit-preview{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+}

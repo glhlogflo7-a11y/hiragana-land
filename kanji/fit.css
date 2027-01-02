@@ -1,0 +1,80 @@
+/* v1.1.1 — keep Android WebView's automatic text inflation out of fixed game geometry.
+   Manual browser zoom remains available. --platform-font-scale is a neutral
+   multiplication hook used only by the local layout regression harness. */
+html,body,#app { -webkit-text-size-adjust:100%; text-size-adjust:100%; }
+:root { --font-compensation:1; --platform-font-scale:1; }
+#app { min-width:0; }
+button,input { min-width:0; }
+.topbar .brand { min-width:0; flex:1 1 auto; }
+.topbar .top-actions { flex:0 0 auto; }
+.topbar .smallbrand { min-width:0; }
+.footer { overflow-wrap:anywhere; }
+.grade-top .section-label { min-width:0; }
+.mode .mode-short,.mode .mode-long { min-width:0; overflow-wrap:anywhere; }
+.utility { overflow-wrap:anywhere; }
+.actions button { min-width:0; }
+.question-display { container-type:size; }
+.question-display .prompt { max-width:100%; }
+.question-display .big-kanji {
+  font-size:calc(min(clamp(34px,13dvh,116px),100cqw / var(--chars,1),60cqh) * var(--font-compensation,1) * var(--platform-font-scale,1));
+  overflow-wrap:anywhere; text-align:center;
+}
+.mode-battle .question-display .big-kanji {
+  font-size:calc(min(clamp(30px,9.5dvh,84px),94cqw / var(--chars,1),55cqh) * var(--font-compensation,1) * var(--platform-font-scale,1));
+}
+.mode-nature .question-display .big-kanji {
+  font-size:calc(min(clamp(32px,12dvh,110px),94cqw / var(--chars,1),46cqh) * var(--font-compensation,1) * var(--platform-font-scale,1));
+}
+.mode-nature .question-display .picture { font-size:calc(min(clamp(24px,8dvh,56px),25cqh) * var(--font-compensation,1) * var(--platform-font-scale,1)); }
+.question-display .pieces { font-size:calc(min(clamp(24px,7.6dvh,54px),40cqh) * var(--font-compensation,1) * var(--platform-font-scale,1)); max-width:100%; overflow-wrap:anywhere; }
+@media(max-width:760px) and (orientation:portrait) {
+  /* Title and child label have real separate grid rows, so cannot cover each other. */
+  .hero-left { display:grid; grid-template-columns:minmax(0,1fr) 44%; grid-template-rows:auto auto; align-content:center; }
+  .hero-copy { grid-column:1;grid-row:1;max-width:none;padding:3px 7px 0;min-width:0; }
+  .hero-title { white-space:nowrap; font-size:calc(clamp(23px,5.4vw,34px) * var(--font-compensation,1) * var(--platform-font-scale,1)); }
+  .hero-speech { grid-column:1;grid-row:2;position:relative;left:auto;right:auto;bottom:auto;width:auto;margin:3px 5px 3px 6px;padding:3px 5px;align-self:center; }
+  .hero-speech strong { font-size:calc(clamp(12px,3.3vw,14px) * var(--font-compensation,1) * var(--platform-font-scale,1)); }
+  .hero-art { width:44%; }
+  .hero-speech .hero-greeting { display:none; }
+  .topbar .home-label { display:none; }
+}
+@media(max-width:370px) {
+  .topbar .brand-icon { width:32px;height:32px; }
+  .topbar .top-actions { gap:5px; }
+  .topbar .small-btn { min-width:35px; }
+}
+/* Last-resort readable flow for impossibly small viewports or a browser that
+   overrides every declared font size. Never hide a question or its controls. */
+html.layout-flow,html.layout-flow body { height:auto; min-height:100%; overflow:auto; }
+html.layout-flow #app { height:auto; min-height:100dvh; }
+html.layout-flow .topbar { flex-wrap:wrap; }
+html.layout-flow .topbar .brand { flex:1 1 150px; }
+html.layout-flow .hero,html.layout-flow .screen { flex:0 0 auto; min-height:0; }
+html.layout-flow .hero { grid-template-rows:auto; }
+html.layout-flow .hero-left { min-height:155px;height:auto; grid-template-rows:auto auto; }
+html.layout-flow .hero-copy { position:relative; }
+html.layout-flow .hero-title { white-space:normal; overflow-wrap:anywhere; }
+html.layout-flow .hero-speech { position:relative; grid-row:2; left:auto;right:auto;bottom:auto; width:auto; margin:8px; align-self:center; }
+html.layout-flow .grade-top { flex-wrap:wrap; }
+html.layout-flow .grades { flex-wrap:wrap; }
+html.layout-flow .grade { min-height:52px; min-width:70px; }
+html.layout-flow .play-side .modes { flex:0 0 auto; grid-template-rows:none; grid-auto-rows:minmax(64px,auto); }
+html.layout-flow .mode { min-height:64px; height:auto; overflow:visible; }
+html.layout-flow .screen>.panel,html.layout-flow .screen>.game-panel { flex:0 0 auto; }
+html.layout-flow .game-panel.play-panel { display:flex; flex-direction:column; align-items:stretch; }
+html.layout-flow .question-display { flex:0 0 auto; container-type:inline-size; min-height:130px; padding:10px 0; }
+html.layout-flow .question-display .big-kanji { font-size:calc(min(80px,92cqw / var(--chars,1)) * var(--font-compensation,1) * var(--platform-font-scale,1)); }
+html.layout-flow .question-display .picture {font-size:calc(40px * var(--font-compensation,1) * var(--platform-font-scale,1))}
+html.layout-flow .question-display .pieces {font-size:calc(35px * var(--font-compensation,1) * var(--platform-font-scale,1))}
+html.layout-flow .battle-scene { height:90px; }
+html.layout-flow .trace-slot { flex:none; min-height:210px; height:clamp(210px,45dvh,340px); }
+html.layout-flow .trace-wrap { min-width:120px;min-height:120px; }
+html.layout-flow .dict-grid { flex:0 0 auto; grid-template-rows:repeat(var(--dict-rows,3),minmax(64px,auto)); }
+html.layout-flow .dict-card { min-height:64px; height:auto; }
+html.layout-flow .stats-grid { flex:none; grid-template-rows:auto; grid-auto-rows:minmax(80px,auto); }
+html.layout-flow .settings-panel { display:flex!important; flex-direction:column; }
+html.layout-flow .settings-row { min-height:52px; }
+html.layout-flow .settings-buttons { flex:none; }
+html.layout-flow .info-panel .info-row { min-height:0; }
+html.layout-flow .result { gap:10px!important; }
+@media(max-width:760px) { html.layout-flow .hero { grid-template-columns:1fr;grid-template-rows:auto auto; } }

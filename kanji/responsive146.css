@@ -1,0 +1,115 @@
+/* v1.4.6: artwork kept as local WebP assets, child-friendly visible shop categories.
+   Product illustrations are from original, accurately sliced texture sheets. */
+.brand-icon{overflow:hidden;padding:0;background:#fff0bb}
+.brand-icon img{width:100%;height:100%;object-fit:contain}
+.hero-left{background:linear-gradient(135deg,#fff7c2,#a4e8dd);border-color:#fff5c9}
+.hero-left:has(.custom-art){background:linear-gradient(100deg,#fff7cfdd 5%,#d2f5d888 70%),url('assets/146/scene-03.webp?v=1.5.5-r2') center/cover}
+.hero-left .default-hero{inset:0;width:100%;height:100%;background:url('assets/battle-0.png?v=1.5.5-r2') right center/auto 100% no-repeat;box-shadow:none;border:0;border-radius:0;z-index:0;overflow:hidden}
+.hero-scenic{width:100%;height:100%;display:block;object-fit:cover;object-position:66% 35%}
+.default-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fffbe2d9 0%,#fffbe2b8 31%,#fffbe200 60%);pointer-events:none}
+.hero-copy,.hero-speech{z-index:2}
+.hero-kicker{color:#e62c73;text-shadow:0 2px #fff,1px 0 #fff,-1px 0 #fff,0 -1px #fff,0 3px 1px #683b3044}
+.hero-title{color:#ffdf52;-webkit-text-stroke:1.2px #963742;text-shadow:0 1px #fff3a9,0 2px #f8a322,0 4px #be5a22,0 5px #8d3a38,0 6px 2px #65332e77;filter:drop-shadow(0 1px 0 white);padding-bottom:3px}
+.hero-left .flower{display:none}
+.hero-left .hero-speech{background:#fffdf4f2;border-color:#f2a2c9}
+.hero-left .custom-art{background:transparent}
+@media(orientation:portrait) and (max-width:760px){
+ .hero-left .default-hero{inset:0;width:100%;height:100%}
+ .hero-scenic{object-position:64% 34%}
+ .default-hero::after{background:linear-gradient(90deg,#fffce3ed 0%,#fffce3c4 36%,#fffce300 61%)}
+ .hero-copy{text-align:left}
+}
+@media(orientation:landscape), (min-width:761px){
+ .hero-left .default-hero{inset:0;width:100%;height:100%}
+ .hero-scenic{object-position:70% center}
+ .default-hero::after{background:linear-gradient(180deg,#ffffe5ef 0%,#ffffe5a8 19%,#ffffe500 42%,#ffffe500 77%,#ffffe5bc 100%)}
+}
+html.layout-flow .hero-left .default-hero{min-height:0}
+/* Seven visible, labelled one-tap categories; no hidden dropdown. */
+.shop-directory{flex:none;display:flex;flex-direction:column;gap:4px;min-width:0}
+.shop-heading{display:flex;justify-content:space-between;align-items:center;gap:5px;color:#586338;font-size:calc(clamp(12px,2.1dvh,16px)*var(--f));line-height:1.15}
+.shop-heading b{white-space:nowrap;color:#815a32;font-size:.9em}
+.shop-categories{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;min-width:0}
+.shop-category{display:flex;min-width:0;align-items:center;justify-content:center;gap:3px;border:2px solid #e6ca8b;box-shadow:0 2px #c9ae71;border-radius:10px;background:linear-gradient(#fffef4,#ffefc2);color:#704521;font-size:calc(clamp(12px,1.85dvh,14px)*var(--f));font-weight:900;line-height:1.12;padding:3px 2px;min-height:35px;white-space:normal}
+.shop-category.selected{background:linear-gradient(#fff6ac,#ffc44b);border-color:#e89521;color:#773b0d;box-shadow:0 2px #c08221;outline:1px solid #fff}
+.category-pic{display:block;width:clamp(17px,3.8dvh,30px);height:clamp(17px,3.8dvh,30px);flex:0 0 auto;object-fit:contain}
+.shop-category span{overflow-wrap:anywhere;min-width:0;text-align:center}
+.wardrobe-shop .shop-expanded{gap:7px}
+.wardrobe-shop .shop-item{display:flex;flex-direction:column;gap:2px;min-height:0;background:linear-gradient(#fffcf5,#fff1be);padding:4px;overflow:hidden}
+.wardrobe-shop .product-pic{display:block;object-fit:contain;width:min(100%,120px);height:0;min-height:16px;flex:1 1 0;max-height:100px}
+.wardrobe-shop .shop-item strong{flex:none;line-height:1.15}
+.wardrobe-shop .shop-item .item-price{flex:none;font-size:calc(clamp(12px,2.1dvh,15px)*var(--f))}
+.wardrobe-shop .shop-item.equipped{background:linear-gradient(#f4fff0,#d7f2c4);border-color:#77ba6b}
+.wardrobe-shop .shop-item.trying{background:linear-gradient(#fffde8,#ffdc83);border-color:#f1a51d}
+.wardrobe-shop .outfit-preview{background:linear-gradient(135deg,#e1fbf3,#e6f3bb);border-color:#d4e4af}
+.wardrobe-shop .feature-foot{gap:3px}
+.wardrobe-shop .feature-foot .extra-note{font-size:calc(clamp(12px,1.8dvh,14px)*var(--f))}
+.wardrobe-shop .feature-foot .action{min-height:30px;padding:3px 8px}
+@media(orientation:portrait) and (max-width:760px){
+ .shop-categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 5px}
+ .shop-category{min-height:clamp(31px,5.4dvh,43px)}
+ .shop-category:last-child{grid-column:3/5}
+ .wardrobe-shop .shop-heading{gap:4px}
+ .screen>.wardrobe-shop{gap:7px;padding:clamp(5px,1.25dvh,13px)}
+ .wardrobe-shop .shop-expanded{gap:6px}
+}
+@media(orientation:portrait) and (min-height:530px) and (max-width:760px){
+ .wardrobe-shop .shop-expanded{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,.88fr) minmax(0,1.12fr)}
+ .wardrobe-shop .shop-item strong{font-size:calc(clamp(12px,2.15dvh,17px)*var(--f))}
+ .wardrobe-shop .shop-item .item-price{font-size:calc(clamp(12px,2.1dvh,16px)*var(--f))}
+ .wardrobe-shop .outfit-preview{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:3px;padding:4px}
+}
+@media(max-height:529px){
+ .shop-category{min-height:26px;font-size:calc(12px*var(--f));padding:2px 1px;border-radius:7px}
+ .shop-categories{gap:3px}
+ .category-pic{width:17px;height:17px}
+ .shop-heading{font-size:calc(12px*var(--f))}
+ .shop-directory{gap:3px}
+ .screen>.wardrobe-shop{gap:5px;padding:5px}
+ .wardrobe-shop .shop-item{padding:2px;gap:1px}
+ .wardrobe-shop .shop-item .product-pic{min-height:10px;max-height:62px}
+ .wardrobe-shop .feature-foot .action{min-height:24px;padding:2px 4px}
+ .wardrobe-shop .feature-foot .extra-note{font-size:calc(12px*var(--f))}
+}
+html.layout-flow .wardrobe-shop .shop-expanded{min-height:340px}
+html.layout-flow .wardrobe-shop .shop-item{min-height:100px}
+html.layout-flow .wardrobe-shop .product-pic{height:60px;min-height:45px}
+/* Four fully rendered dress models. Accessory layers are separate to preserve any combination. */
+.garment-rendered i,.garment-rendered b,.garment-rendered em{display:none}
+.wear-prop{position:absolute;object-fit:contain;pointer-events:none;filter:drop-shadow(0 1px 1px #52393744)}
+.wear-hair:has(.wear-prop) i,.wear-hat:has(.wear-prop) i,.wear-pouch:has(.wear-prop) b{display:none}
+.wear-hair .wear-prop{left:25%;top:6%;width:17%;height:17%;transform:rotate(-12deg)}
+.wear-headband .wear-prop{left:29%;top:0%;width:32%;height:22%;transform:rotate(-8deg)}
+.wear-hat .wear-prop{left:23%;top:0%;width:40%;height:28%;transform:rotate(-9deg)}
+.wear-pouch .wear-prop{left:34%;top:42%;width:19%;height:23%;transform:rotate(-8deg)}
+.wear-boots em{left:51%;top:79%;width:8%;height:9%;border-radius:10% 10% 20% 20%;background:linear-gradient(100deg,#dc9520 0%,#fff0a5 38%,#edb32c 75%);box-shadow:inset 0 2px #b48020}
+.wear-boots i{background:#f6b92d;mix-blend-mode:color}
+.wear-sandals em{background:linear-gradient(90deg,#ae60c8,#e6b4f2,#ab64c8)}
+.pet-art146{object-fit:contain;display:block}
+.pet-wear:has(.pet-accessory-pic){border:0;background:transparent;box-shadow:none;width:28%;height:28%;filter:none}
+.pet-accessory-pic{width:100%;height:100%;object-fit:contain}
+.pet-wear-petCollar:has(.pet-accessory-pic){left:36%;top:44%;width:27%;height:17%;transform:rotate(-5deg)}
+.pet-wear-petWear:has(.pet-accessory-pic){left:33%;top:60%;width:36%;height:28%}
+.pet-wear-petToy:has(.pet-accessory-pic){right:4%;bottom:5%;width:26%;height:26%;background:none}
+.pet-wear.waiting:has(.pet-accessory-pic){top:auto;bottom:5%;width:22%;height:22%;background:none;transform:none}
+.pet-wear-petCollar.waiting:has(.pet-accessory-pic){left:5%}
+.pet-wear-petWear.waiting:has(.pet-accessory-pic){left:28%}
+/* Scenic battle with the three friendly new guardians, exact full-body containment. */
+.scenic-battle{background:linear-gradient(#ceeef8af,#f1ffd293),url('assets/146/scene-03.webp?v=1.5.5-r2') center 58%/cover;border-color:#ffefc8}
+.scenic-battle .battle-hp{position:relative;z-index:1}
+.scenic-battle .battle-spark{color:#ffd241;text-shadow:0 1px white,0 0 8px #fff,0 0 16px #ffe083;position:relative}
+.scenic-battle .battle-spark::before{content:"";position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(circle,#fff9ad9c,transparent 65%);pointer-events:none;z-index:-1}
+.magic-hit.scenic-battle .battle-spark::before{animation:magic146 .55s ease-out both}
+@keyframes magic146{0%{transform:scale(.35);opacity:.3}45%{transform:scale(1.9);opacity:1}100%{transform:scale(1.05);opacity:0}}
+@media(prefers-reduced-motion:reduce){.magic-hit.scenic-battle .battle-spark::before{animation:none}}
+/* The face must stay entirely visible in shallow phone banners. */
+@media(orientation:portrait) and (max-width:760px){
+ .hero-scenic{object-position:64% 4%}
+}
+@media(orientation:portrait) and (min-height:530px) and (max-width:760px){
+ .shop-category{flex-direction:column;gap:1px;min-height:clamp(40px,6.5dvh,48px);font-size:calc(clamp(12px,1.85dvh,14px)*var(--f));padding:2px}
+ .shop-category .category-pic{width:clamp(19px,3.6dvh,27px);height:clamp(19px,3.6dvh,27px)}
+ .shop-category span{white-space:normal;line-height:1.1}
+}
+.wardrobe-shop .shop-items:has(.shop-item:nth-child(2):last-child){grid-template-rows:minmax(0,1fr)}
+.wardrobe-shop .shop-items .shop-item:nth-child(3):last-child{grid-column:1/-1}
