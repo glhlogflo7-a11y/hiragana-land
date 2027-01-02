@@ -13,7 +13,7 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-69">
+<meta name="app-version" content="1218-70">
 <title>ひらがなランド</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
@@ -1113,8 +1113,17 @@ body.res-lock :is(#coNone,#caNone){pointer-events:none!important}
  #s-catch.is3d #ca3Badge.s1{font-size:11px;padding:3px 5px}
 }
 /* ===== 1218-55: おてほんが おわってから なぞる ===== */
-#trGateCue{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:6;pointer-events:none;white-space:nowrap;padding:6px 16px;border-radius:999px;background:rgba(255,250,240,.94);border:2px solid #cbb9ec;color:#65479a;font:800 15px/1.3 var(--ui);box-shadow:0 2px 6px rgba(80,50,120,.10)}
+/* 1218-70 ひ57: ふだは 右上。下だと 字の おわりが かくれる */
+#trGateCue{position:absolute;right:8px;top:5px;z-index:6;pointer-events:none;white-space:nowrap;padding:3px 11px;border-radius:999px;background:rgba(255,250,240,.94);border:2px solid #cbb9ec;color:#65479a;font:800 13px/1.3 var(--ui);box-shadow:0 2px 6px rgba(80,50,120,.10)}
 #trGateCue[hidden]{display:none}
+/* はなまるが 右上に ある時は、その 左に 出す。まいすうの 札と かさなる 時は、ふだが 出ている間だけ 札を かくす */
+.result.to-corner~#trGateCue{right:73px}
+.padwrap.has-cue .result.to-corner~.tr-count{visibility:hidden}
+@media (max-width:340px),(orientation:portrait) and (max-height:640px),(orientation:landscape) and (max-height:520px){
+ #trGateCue{right:5px;font-size:11px;padding:3px 7px}
+ .result.to-corner~#trGateCue{font-size:10px;padding:3px 6px}
+ .padwrap.has-cue .tr-count{visibility:hidden}
+}
 #trGateCue.ready{background:rgba(239,250,237,.96);border-color:#9bd3a6;color:#326f43}
 #padwrap.trace-locked{box-shadow:0 4px 0 var(--line),0 0 0 2px #d8ccef}
 #padwrap.trace-locked #pad{cursor:default}
@@ -1721,7 +1730,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-69";
+const VERSION="1218-70";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -4294,7 +4303,7 @@ function trCue(mode){
  const c=$("trGateCue"),w=$("padwrap");if(!c||!w)return;
  w.classList.toggle("trace-locked",mode==="lock");
  w.setAttribute("aria-busy",mode==="lock"?"true":"false");
- c.hidden=!mode;
+ c.hidden=!mode;w.classList.toggle("has-cue",!!mode);
  c.className=mode==="ready"?"ready":"";
  c.textContent=mode==="lock"?"おてほんを みてね":mode==="ready"?"さあ、なぞってみよう！":"";
 }
