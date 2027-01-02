@@ -13,8 +13,8 @@ var c=s===1?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable
 if(m.getAttribute('content')!==c)m.setAttribute('content',c);document.documentElement.setAttribute('data-fit',s.toFixed(2));}catch(e){}}
 fit();window.addEventListener('orientationchange',function(){setTimeout(fit,250);});})();</script>
 <meta name="theme-color" content="#FFFBF4">
-<meta name="app-version" content="1218-68">
-<title>ひらがなランド しさくばん 1218-68</title>
+<meta name="app-version" content="1218-69">
+<title>ひらがなランド しさくばん 1218-69</title>
 <!-- 1218-22 ひ30: 電波なしでも ひらけるように。字の形（Klee One・Zen Maru Gothic）は つかう字だけ 切り出して fonts/ に おく（SIL OFL 1.1） -->
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
@@ -1721,7 +1721,7 @@ const ROWS=[
  ["た","ち","つ","て","と"],["な","に","ぬ","ね","の"],["は","ひ","ふ","へ","ほ"],
  ["ま","み","む","め","も"],["や","","ゆ","","よ"],["ら","り","る","れ","ろ"],["わ","","を","","ん"]];
 const KANA=ROWS.flat().filter(Boolean);
-const VERSION="1218-68";
+const VERSION="1218-69";
 const WORDS={
  "あ":["あめ","☔"],"い":["いぬ","🐶"],"う":["うさぎ","🐰"],"え":["えんぴつ","✏️"],"お":["おにぎり","🍙"],
  "か":["かに","🦀"],"き":["きりん","🦒"],"く":["くま","🐻"],"け":["けいと","🧶"],"こ":["こおり","🧊"],
@@ -2385,7 +2385,7 @@ window.addEventListener("resize",()=>{if(co)requestAnimationFrame(coSize);});
    ・とれるのは 毎回 くじで 4回に 1回（CA.P。cap＝カプセル、nui＝キャラ。わりあいを かえる 所は ここだけ）。「つぎは かならず とれる」は なし
    ・とれない 時は もち上げて すこし はこんだ あと すべって 落ち、ころがって 止まる（はなす 高さと ころがる 向きは 毎回 ちがう）。「はずれ」とは いわない
    ・字は かならず ngPick を とおす。とった 字は コインおとしと おなじ ずかん（save.coin.got）に 入る */
-const CA={N:6,N3:15,SP:67.5,DW:1,TR:.6,P:{cap:1/4,nui:1/4},HIT:6,GET:3,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:8/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:1.07,grab:.3,up:1.00,carry:.85,open:.18}};
+const CA={N:6,N3:9,SP:67.5,DW:1,TR:.6,P:{cap:1/4,nui:1/4},HIT:6,GET:3,COST:1,STAMP:3,NUI:3/* 2D の 6この うち キャラの 数 */,NUI3:4/* 3D の 9この うち キャラの 数 */,HIMA:.2/* キャラを えらぶ 時に ひまりちゃんに する わりあい */,IDLE:9,GLOW:14,T:{down:1.07,grab:.3,up:1.00,carry:.85,open:.18}};
 /* え: ジェミニーの えが きたら、ここの 名前と 下の CA_FIT だけ かえる */
 const CA_PIC={bg:"img/g-catch-bg.webp",hako:"img/g-catch-hako.webp",armA:"img/g-catch-arm-a.webp",armB:"img/g-catch-arm-b.webp",cap:["img/g-catch-cap-1.webp","img/g-catch-cap-2.webp","img/g-catch-cap-3.webp","img/g-catch-cap-4.webp","img/g-catch-cap-5.webp","img/g-catch-cap-6.webp"],nui:{"ひ":"img/himari-60-256.webp","ね":"img/g-catch-neko.webp","く":"img/g-catch-kuma.webp","う":"img/g-catch-usagi.webp","わ":"img/g-catch-wani.webp","い":"img/g-catch-inu.webp","か":"img/g-catch-kani.webp","き":"img/g-catch-kirin.webp","さ":"img/g-catch-sakana.webp","し":"img/g-catch-sika.webp","ち":"img/g-catch-cho.webp","ぬ":"img/g-catch-nui.webp","へ":"img/g-catch-hebi.webp","む":"img/g-catch-musi.webp","ゆ":"img/g-catch-yuki.webp"}};
 const CA_COL=["#c2255c","#1c62a0","#835300","#1c7046","#6a3fa6","#b8430c"];
@@ -2407,7 +2407,7 @@ const caArmS=d=>CA_FIT.armSBack+(CA_FIT.armSFront-CA_FIT.armSBack)*d;
 const caIY=i=>caDepY(CA_SLOT[i][1],false),caPX=n=>CA_SLOT[Math.max(0,Math.min(CA.N-1,Math.round(n)))][0];
 let ca=null;const caImg={};
 
-/* 1218-67: 5かい つづけて はずれたら チャンス。あたるまで 2かいに 1かい */
+/* 1218-69: 5かい つづけて はずれたら チャンス。あたるまで 2かいに 1かい */
 let caChancePreview=null,caChanceAnnounce="";
 function caChanceOn(){if(caChancePreview!==null)return !!caChancePreview;const r=caRec();return !!r.ch||r.ms>=5;}
 function caChanceP(){return caChanceOn()?0.5:0.25;}
@@ -2452,42 +2452,9 @@ function caPick(vis,nui){const no=k=>!vis.includes(k)&&!(k==="を"&&vis.includes
   if(nui){const N=Object.keys(CA_PIC.nui).filter(no);return (Math.random()<CA.HIMA&&N.includes("ひ")&&ngPick(["ひ"],h))||ngPick(N,h);}const got=coRec().got,F=KANA.filter(no),w=Math.random()<.3?weakList().filter(no):[],n=Math.random()<.6?F.filter(k=>!got[k]):[];
   return (w.length&&ngPick(w,h,ngLast))||(n.length&&ngPick(n,h,ngLast))||ngPick(F,h,ngLast)||ngPick(F,vis);}
 function caNew(g,i,last){const vis=g.it.filter((o,j)=>o&&j!==i).map(o=>o.k).concat(last||[]);let k=null,nui=false;if(g.it.filter((o,j)=>o&&j!==i&&o.nui).length<(g.is3d?CA.NUI3:CA.NUI)){k=caPick(vis,true);nui=!!k;}if(!k)k=caPick(vis);
-  if(g.is3d){
-   const hard=[...new Set(vis.concat(ngTg))].filter(Boolean);
-   const visible=g.it.filter((o,j)=>o&&j!==i).map(o=>o.k).filter(Boolean);
-   const used=new Set(vis.filter(Boolean));
-   const candidates=KANA.filter(c=>c&&!used.has(c)&&!(c==="を"&&used.has("お"))&&!(c==="お"&&used.has("を"))&&!ngBad(c,hard));
-   const room=c=>{const h=hard.concat([c]);let n=0;for(const d of candidates)if(d!==c&&!ngBad(d,h))n++;return n;};
-   // あとに えらべる 字が すくなく なりすぎない ように、もとから えらぶ 字を 見なおす
-   if(visible.length>=1){
-     const current=k&&candidates.includes(k)?room(k):-1;
-     let best=-1;
-     const scores=candidates.map(c=>{const n=room(c);if(n>best)best=n;return {c,n};});
-     if(!k||current<best-(visible.length<5?6:3)){
-       const pool=scores.filter(o=>o.n>=best-2).map(o=>o.c);
-       if(pool.length)k=ngPick(pool,hard)||pool[0];
-     }
-   }else if(!k&&candidates.length)k=ngPick(candidates,hard);
-   // ほかに 字が なければ、いま 見えていない 直前の 字を つかう
-   if(!k&&last&&last.length){
-     const h=[...new Set(visible.concat(ngTg))];
-     const again=KANA.filter(c=>c&&!visible.includes(c)&&!(c==="を"&&visible.includes("お"))&&!(c==="お"&&visible.includes("を"))&&!ngBad(c,h));
-     if(again.length)k=ngPick(again,h);
-   }
-   // どうしても 新しい 字が ない ときも、字の ない 景品は つくらない
-   if(!k){
-     const pool=visible.filter(c=>c!==g.od&&!vis.slice(visible.length).includes(c));
-     const choices=pool.length?pool:visible;
-     if(choices.length){
-       const shuffled=shuffle(choices.slice());
-       shuffled.sort((a,b)=>visible.filter(c=>c===a).length-visible.filter(c=>c===b).length);
-       k=shuffled[0];
-     }
-   }
-  }
   const u=g.it.filter((o,j)=>o&&j!==i&&!o.nui).map(o=>o.c),c=shuffle(([0,1,2,3,4,5].filter(x=>!u.includes(x)).length?[0,1,2,3,4,5].filter(x=>!u.includes(x)):[0,1,2,3,4,5]))[0];const sl=CA_SLOT[i]||CA_SLOT[i%CA_SLOT.length],d=sl[1],yy=caDepY(d,nui);return g.it[i]={k,nui:caWordHas(k),c,i,x:sl[0],y:yy,hx:sl[0],hy:yy,d,s:caDepS(d),a:0,in:0,e:null};}
 /* おだい: いま 見えている 中から。すぐ前の こえと よくない 組に ならない 字（見えている 字は もう しらべて ある）。まだ とって いない 字・にがてな 字を さきに */
-function caOdai(g){const A=g.it.map(o=>o.k).filter(k=>!g.is3d||!!k),B=A.filter(k=>k!==g.od),L=B.length?B:A,ok=L.filter(k=>!ngBad(k,ngTg.filter(x=>x!==k))),P=ok.length?ok:L,got=coRec().got,q=P.filter(k=>!got[k]||isWeak(k)),t=(q.length&&Math.random()<.7?shuffle(q.slice()):shuffle(P.slice()))[0];g.od=t;g.miss=0;ngSeen(ngTarget(t));return t;}
+function caOdai(g){const A=g.it.map(o=>o.k),B=A.filter(k=>k!==g.od),L=B.length?B:A,ok=L.filter(k=>!ngBad(k,ngTg.filter(x=>x!==k))),P=ok.length?ok:L,got=coRec().got,q=P.filter(k=>!got[k]||isWeak(k)),t=(q.length&&Math.random()<.7?shuffle(q.slice()):shuffle(P.slice()))[0];g.od=t;g.miss=0;ngSeen(ngTarget(t));return t;}
 function caAsk(){return ca&&ca.od?wordTalk(ca.od)+"どこかな？":"";}
 var caBonus=null;
 function caBonusClear(){if(caBonus)clearTimeout(caBonus.timer);caBonus=null;}
@@ -3014,7 +2981,7 @@ function caStep(g,dt){const F=CA_FIT,T=CA.T,o=g.cur,iy=o?o.hy:caDepY(g.d),y0=caA
   return ev;}
 function caRel(g){g.fell=1;g.vy=0;g.shut=false;}
 /* ボタンを おした: いちばん 近い 1こへ。とれるかは ここで くじ（CA.P）。つかむ 所と はなす 所は 毎回 すこし ちがう */
-function caUnder(g){let best=null,bd=1e9;for(const o of g.it){if(!o)continue;const dx=g.x-o.x,dd=(g.d-o.d)*CA_FIT.depth,dist=Math.hypot(dx,dd);if(dist<bd||(best&&Math.abs(dist-bd)<.001&&o.k===g.od)){bd=dist;best=o;}}return best&&bd<=CA_FIT.hit?best:null;}
+function caUnder(g){let best=null,bd=1e9;for(const o of g.it){if(!o)continue;const dx=g.x-o.x,dd=(g.d-o.d)*CA_FIT.depth,dist=Math.hypot(dx,dd);if(dist<bd){bd=dist;best=o;}}return best&&bd<=CA_FIT.hit?best:null;}
 function caGrab(g){const R=Math.random,hit=caUnder(g);g.sp=null;g.ax=g.x;g.ad=g.d;g.d0=g.d;g.y0=caArmY(g.d);g.x0=g.x;g.t=0;g.fell=g.took=g.hit=0;g.idle=0;g.st="down";
   if(!hit){g.cur=null;g.slip=true;g.off=0;g.rel=1;g.tilt=0;return;}
   g.cur=hit;g.slip=false;g.off=0;g.rel=1;g.tilt=.2+R()*.2;}
@@ -3311,7 +3278,7 @@ function caOpen3D(g){
   const S=$("s-catch");S.classList.add("is3d");g.is3d=true;
   caBind3D();caSnd();
   if(caRec().s>=CA.STAMP)caStamp(g);
-  for(let attempt=0;attempt<8;attempt++){g.it=Array(CA.N3).fill(null);shuffle([...Array(CA.N3).keys()]).forEach(i=>caNew(g,i));const letters=g.it.map(o=>o&&o.k);if(letters.every(Boolean)&&new Set(letters).size===letters.length)break;}
+  shuffle([...Array(CA.N3).keys()]).forEach(i=>caNew(g,i));
   caOdai(g);caOdShow();caNum();caLay3D();ca3UI();
   if(coN()<CA.COST)caDry(g,300);
   const startMod=(mod)=>{
@@ -3365,119 +3332,12 @@ function caOpen2D(){caStop();const S=$("s-catch"),T=$("caTap");S.classList.remov
   let a=performance.now();const lp=n=>{if(ca!==g)return;g.raf=requestAnimationFrame(lp);if(document.hidden){a=n;return;}const elapsed=Math.max(0,(n-a)/1000),dt=Math.min(.05,elapsed);if(dt<1/70)return;a=n;caTick(g,dt,elapsed);};g.raf=requestAnimationFrame(lp);caChanceEnter();}
 function caSnd(){coOto();$("caOto").innerHTML=$("coOto").innerHTML;$("caOto").setAttribute("aria-label",$("coOto").getAttribute("aria-label"));}
 function caStop(){caFreeCancelVoice();if(typeof caBonus!=="undefined"&&caBonus)caBonusClear();if(typeof caCoinTimer!=="undefined")clearInterval(caCoinTimer);const timer2d=document.getElementById("ca2Timer");if(timer2d)timer2d.hidden=true;const pr=document.getElementById("caPraise");if(pr)pr.hidden=true;document.querySelectorAll("#caConfetti").forEach(x=>x.remove());if(ca3)ca3.stop();if(!ca)return;const g=ca;ca=null;cancelAnimationFrame(g.raf);clearTimeout(g.dt);clearTimeout(g.nt);clearTimeout(caMsg.t);clearTimeout(g.sq);g.it.forEach(o=>o&&o.e&&o.e.remove());if(caRec().s>=CA.STAMP){save.cat.s=0;addStamp(1);}}
-
-function caPile2DMeasure(o){
-  const img=o.e&&o.e.querySelector("img");
-  if(!img||!img.complete||!img.naturalWidth||!ca||!ca.u)return false;
-  const key=img.naturalWidth+"x"+img.naturalHeight+":"+(img.currentSrc||img.src).slice(-24);
-  if(o._pbKey===key&&o._pbS&&Math.abs(o._pbS-o.s)<0.001)return true;
-  try{
-    const c=o._pbC||(o._pbC=document.createElement("canvas"));
-    const w=img.naturalWidth,h=img.naturalHeight;c.width=w;c.height=h;
-    const g=c.getContext("2d",{willReadFrequently:true});g.clearRect(0,0,w,h);g.drawImage(img,0,0);
-    const d=g.getImageData(0,0,w,h).data;
-    let x0=w,y0=h,x1=-1,y1=-1;
-    for(let j=0;j<h;j++)for(let i=0;i<w;i++)if(d[(j*w+i)*4+3]>50){if(i<x0)x0=i;if(i>x1)x1=i;if(j<y0)y0=j;if(j>y1)y1=j;}
-    if(x1<x0)return false;
-    const ir=img.getBoundingClientRect(),er=o.e.getBoundingClientRect(),u=ca.u||1;
-    const sx=ir.width/w/u, sy=ir.height/h/u;
-    const left=(ir.left-er.left)/u+x0*sx, right=(ir.left-er.left)/u+(x1+1)*sx;
-    const top=(ir.top-er.top)/u+y0*sy, bot=(ir.top-er.top)/u+(y1+1)*sy;
-    o._pb={left,right,top,bot};o._pbKey=key;o._pbS=o.s;
-    return true;
-  }catch(e){return false;}
-}
-function caPile2DBox(o){
-  const m=o._pb||{left:-70*o.s,right:70*o.s,top:-150*o.s,bot:20*o.s};
-  const y=o.hy!=null?o.hy-(o.lift||0):o.y;
-  return {l:o.x+m.left,r:o.x+m.right,t:y+m.top,b:y+m.bot,m,y};
-}
-function caPile2DOverlap(a,c){
-  const A=caPile2DBox(a),C=caPile2DBox(c);
-  const ox=Math.min(A.r,C.r)-Math.max(A.l,C.l), oy=Math.min(A.b,C.b)-Math.max(A.t,C.t);
-  return ox>3&&oy>3?Math.min(ox,oy):0;
-}
-function caPile2DChute(o){
-  const B=caPile2DBox(o);
-  return B.l<455&&B.b>1160&&(o.d||0)>0.22;
-}
-function caPile2D(g,dt){
-  if(!g||g.is3d)return;
-  const items=g.it.filter(o=>o&&o.e&&o!==g.cur);
-  if(!items.length)return;
-  let ready=true;
-  for(const o of items){if(o.lift==null)o.lift=0;if(!caPile2DMeasure(o))ready=false;}
-  if(!ready)return;
-  g._p2t=(g._p2t||0)-dt;
-  if(g._p2t<=0){
-    g._p2t=0.30;
-    const placed=[];
-    const order=items.slice().sort((a,c)=>(a.lift||0)-(c.lift||0)||(a.d||0)-(c.d||0));
-    const fits=(t)=>{
-      const B=caPile2DBox(t);
-      if(B.l<150||B.r>930)return false;
-      if(caPile2DChute(t))return false;
-      for(const q of placed)if(caPile2DOverlap(t,q)>0)return false;
-      return true;
-    };
-    for(const o of order){
-      let best=null,bestD=1e9;
-      const d0=o.d||0;
-      for(let d=0;d<=1.001;d+=0.08){
-        for(let x=180;x<=900;x+=12){
-          const t={x,d,lift:0,s:caDepS(d),hy:caDepY(d,o.nui),_pb:o._pb,nui:o.nui};
-          // 大きさが おくゆきで かわるので、はかった はこの を あわせる
-          if(o._pb&&o._pbS){const k=t.s/o._pbS;t._pb={left:o._pb.left*k,right:o._pb.right*k,top:o._pb.top*k,bot:o._pb.bot*k};}
-          if(!fits(t))continue;
-          const dist=Math.abs(x-o.x)+Math.abs(d-d0)*180;
-          if(dist<bestD){bestD=dist;best=t;}
-        }
-      }
-      if(!best){
-        for(const c of placed){
-          for(const dx of [0,-18,18,-36,36]){
-            const t={x:c.x+dx,d:c.d,lift:0,s:caDepS(c.d),hy:caDepY(c.d,o.nui),_pb:o._pb,nui:o.nui};
-            if(o._pb&&o._pbS){const k=t.s/o._pbS;t._pb={left:o._pb.left*k,right:o._pb.right*k,top:o._pb.top*k,bot:o._pb.bot*k};}
-            const CB=caPile2DBox(c);
-            // 上の けいひんの したが、下の けいひんの うえ に のる
-            const wantBottom=CB.t-4;
-            const y=wantBottom-t._pb.bot;
-            t.lift=t.hy-y;
-            if(t.lift<0)t.lift=0;
-            const B=caPile2DBox(t);
-            if(B.l<150||B.r>930||B.t<500)continue;
-            if(caPile2DChute(t))continue;
-            let hit=false;
-            for(const q of placed)if(q!==c&&caPile2DOverlap(t,q)>0){hit=true;break;}
-            if(hit)continue;
-            const dist=Math.abs(t.x-o.x)+t.lift*0.4+40;
-            if(dist<bestD){bestD=dist;best=t;}
-          }
-        }
-      }
-      if(!best)best={x:o.x,d:o.d,lift:o.lift||0};
-      o._tx=best.x;o._td=best.d;o._tl=best.lift||0;
-      placed.push({x:best.x,d:best.d,lift:best.lift||0,hy:best.hy!=null?best.hy:caDepY(best.d,o.nui),s:best.s||caDepS(best.d),_pb:best._pb||o._pb,nui:o.nui});
-    }
-  }
-  const sp=220*Math.min(0.05,dt);
-  for(const o of items){
-    if(o._tx==null)continue;
-    const dx=o._tx-o.x; o.x+=Math.max(-sp,Math.min(sp,dx)); o.hx=o.x;
-    const dd=o._td-(o.d||0); o.d=(o.d||0)+Math.max(-sp/400,Math.min(sp/400,dd));
-    o.s=caDepS(o.d); o.hy=caDepY(o.d,o.nui);
-    const dl=o._tl-(o.lift||0); o.lift=(o.lift||0)+Math.max(-sp,Math.min(sp,dl));
-    if(o.lift<0.5)o.lift=0;
-    o.y=o.hy-(o.lift||0);
-  }
-}
-
 function caTick(g,dt,timerDt=dt){if(!$("caNone").hidden)return;
  if(!g.is3d&&g.st==="move"&&g.paid){g.remaining=Math.max(0,g.remaining-timerDt);if(g.remaining<=0)caDrop2D(g);else ca2TimerUI(g);}
  const was=g.idle;if(g.st==="move")g.idle+=dt;const ev=caStep(g,dt);
   if(ev==="shut")sfx.pop();else if(ev==="take")caTake(g);else if(ev==="pop")sfx.pop();else if(ev==="miss"){caChanceMiss();caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="slip"){sfx.pop();}else if(ev==="back"){caChanceMiss();caMissMsg();if(coN()<CA.COST)caDry(g,500);}else if(ev==="luckyland"){caTake(g);sfx.pop();caGot(g);}else if(ev==="land")caGot(g);
   if(g.st==="move"&&g.idle>CA.IDLE&&!g.said){g.said=1;if(!g.paid)guideSay(caAsk()+" スタートを おしてね");}
-  caPile2D(g,dt);caDraw(g);if(ev||(was<=4&&g.idle>4)||g.st!==g.ls){g.ls=g.st;caBtn();}}
+  caDraw(g);if(ev||(was<=4&&g.idle>4)||g.st!==g.ls){g.ls=g.st;caBtn();}}
 /* 「かに ゲット！」の カード（コインおとしと おなじ わく） */
 function caGot(g){const o=g.cur,k=o.k,word=caPrizeWord(k),w=word||k,n=[...w].length,rb=[...w+" ゲット！"],rm=(rb.length-1)/2,rs=Math.min(56,372/(n+4));
   $("caRb").innerHTML=rb.map((c,i)=>{const d=(i-rm)*rs;return `<span style="transform:translateY(calc(var(--u)*${(d*d/2160).toFixed(1)})) rotate(${(d/19).toFixed(1)}deg)">${c===" "?"&nbsp;":c}</span>`;}).join("");$("caRb").style.setProperty("--rs",rs);
@@ -5856,7 +5716,7 @@ $("installBtn").onclick=async()=>{sfx.tap();const ev=installEvt;if(!ev)return;in
 function updateOfflineState(){const el=$("offlineState");if(!el)return;
   const set=(t,ok)=>{el.textContent="電波なしの じゅんび："+t;el.classList.toggle("is-ready",!!ok);};
   if(!("serviceWorker" in navigator)||!window.caches){set("この ブラウザでは できません",false);return;}
-  caches.keys().then(ks=>{const k=ks.indexOf("preview-hiraland-1218-68")>=0;
+  caches.keys().then(ks=>{const k=ks.indexOf("preview-hiraland-1218-69")>=0;
     set(k?"できたよ（ネットが なくても ひらけます）":"まだ（ネットが ある ときに いちど ひらいてね）",k);}).catch(()=>set("かくにん できませんでした",false));}
 function closeAdult(){closeReset();const m=$("adultModal");if(m&&!m.hidden){m.hidden=true;stopSpeech();}}
 /* 1218-09 ひ17: なぞりの ふとさ と スタンプを けす（2かい かくにん） */
@@ -6170,15 +6030,6 @@ window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==
    if(badge){const r=badge.getBoundingClientRect();box.style.top=Math.round(r.top+r.height/2)+"px";box.style.right=Math.round(innerWidth-r.left+3)+"px";}
    const screen=current;
    const game=screen==="catch"||screen==="coin";
-   const onCatch3D=screen==="catch"&&typeof ca!=="undefined"&&ca&&ca.is3d&&typeof ca3!=="undefined"&&ca3&&ca3.renderer;
-   box.style.flexDirection=onCatch3D?"row":"";
-   if(onCatch3D){
-     // 景品とカメラのボタンに重ならないよう、筐体の下側にならべる
-     const r=ca3.renderer.domElement.getBoundingClientRect();
-     box.style.top=Math.round(r.top+r.height*.91)+"px";
-     box.style.right=Math.round(innerWidth-r.right+24)+"px";
-   }
-   box.classList.toggle("at-bottom",!!onCatch3D);
    const overlay=screen==="catch"?!$("caNone").hidden:screen==="coin"?$("coNone").hidden===false:false;
    zero.hidden=!game||overlay;
    const detail=screen==="table"&&$("ov").classList.contains("on");
@@ -6268,18 +6119,17 @@ window.addEventListener("resize",()=>{if(typeof current!=="undefined"&&current==
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",sync);else sync();
 })();
 </script>
-<div id="previewBadge" aria-label="しさくばん 1218-68">しさくばん 1218-68</div>
+<div id="previewBadge" aria-label="しさくばん 1218-69">しさくばん 1218-69</div>
 <style>
 
-#previewTests{position:fixed;z-index:2147483646;right:0;top:108px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;pointer-events:none;max-width:calc(100vw - 16px)}
+#previewTests{position:fixed;z-index:2147483646;right:0;top:calc(50% + 80px);display:flex;flex-direction:column;align-items:flex-end;transform:translateY(-50%);gap:4px;pointer-events:none;max-width:calc(100vw - 16px)}
 #previewTests button,#previewTestMsg{pointer-events:auto;border:2px solid #fff;border-radius:12px 0 0 12px;background:#5c3078;color:#fff;padding:7px 9px;font:700 12px/1.3 var(--ui,sans-serif);box-shadow:0 2px 6px #0004;white-space:nowrap}
 #previewTests [hidden]{display:none!important}
 #previewTests button{writing-mode:horizontal-tb;padding:5px 7px;font-size:11px;min-width:0;min-height:28px;border-radius:10px}
 #previewTestMsg{position:absolute;right:0;top:100%;margin-top:4px;width:max-content}
 #previewTestMsg{background:#fff;color:#5c3078;white-space:normal;max-width:240px}
-#previewBadge{top:78px}
-#previewBadge{position:fixed;z-index:2147483647;right:0;top:78px;writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
-#previewTests.at-bottom #previewTestMsg{top:auto;bottom:100%;margin-top:0;margin-bottom:4px}
+#previewBadge{top:50%}
+#previewBadge{position:fixed;z-index:2147483647;right:0;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;pointer-events:none;padding:5px 2px;border-radius:6px 0 0 6px;background:rgba(92,48,120,.88);color:#fff;font:700 10px/1.2 sans-serif;letter-spacing:.04em}
 </style>
 </body>
 </html>
